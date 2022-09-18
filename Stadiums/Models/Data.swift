@@ -9,6 +9,8 @@
 import UIKit
 import SwiftUI
 import CoreLocation
+import ImageIO
+
 // This is the model, from which we extract data from the JSON
 let stadiumData: [Stadium] = load("stadiumData.json")
 // stadiumData is our variable for this

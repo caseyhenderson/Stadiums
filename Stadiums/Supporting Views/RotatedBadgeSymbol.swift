@@ -12,7 +12,7 @@ struct RotatedBadgeSymbol: View {
     let angle: Angle
     
     var body: some View {
-        BadgeSymbol()
+        VisitedBadgeSymbol()
         .padding(-60)
         .rotationEffect(angle, anchor: .bottom)
     }

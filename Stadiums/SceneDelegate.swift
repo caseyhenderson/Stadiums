@@ -12,7 +12,10 @@ import SwiftUI
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
-
+//    let firstLaunch = UserDefaults.standard.bool(forKey: "firstLaunch")
+    let opener = CategoryHome()
+//    let firstOpener = WelcomeView()
+    
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
@@ -22,7 +25,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Use a UIHostingController as window root view controller.
         if let windowScene = scene as? UIWindowScene {
             let window = UIWindow(windowScene: windowScene)
-            window.rootViewController = UIHostingController(rootView: CategoryHome().environmentObject(UserData()))
+//            if firstLaunch {
+            window.rootViewController = UIHostingController(rootView: opener.environmentObject(UserData()))
+//            }
+//            else {
+            window.rootViewController = UIHostingController(rootView: opener.environmentObject(UserData()))
+//                UserDefaults.standard.set(true, forKey: "firstLaunch")
             // this makes sure stadium list has a user data object when run on a device/sim
             
             self.window = window

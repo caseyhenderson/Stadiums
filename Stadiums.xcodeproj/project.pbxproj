@@ -50,6 +50,110 @@
 		9A2A75A62497B61100EA286E /* ths.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75A52497B61100EA286E /* ths.jpg */; };
 		9A2A75F0249D1EAC00EA286E /* CountryMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A2A75EF249D1EAC00EA286E /* CountryMap.swift */; };
 		9A2A75F224A0FE6000EA286E /* Country.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A2A75F124A0FE6000EA286E /* Country.swift */; };
+		9A30351A24D43468007D5086 /* CircleImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C51A2435EE3000580C20 /* CircleImage.swift */; };
+		9A30351B24D43468007D5086 /* Stadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C51F2435F39000580C20 /* Stadium.swift */; };
+		9A30351C24D43468007D5086 /* Data.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5212435F49000580C20 /* Data.swift */; };
+		9A30351D24D43468007D5086 /* UserData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5432436592E00580C20 /* UserData.swift */; };
+		9A30351E24D43468007D5086 /* FanProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476E624C704DE00EB824F /* FanProfile.swift */; };
+		9A30351F24D43468007D5086 /* StadiumRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C53F2435F63500580C20 /* StadiumRow.swift */; };
+		9A30352224D4350D007D5086 /* bloomfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023B248E8396008A81F1 /* bloomfield.jpg */; };
+		9A30352324D4350D007D5086 /* bolton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023E248E8397008A81F1 /* bolton.jpg */; };
+		9A30352424D4350D007D5086 /* dale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2025F248E8419008A81F1 /* dale.jpg */; };
+		9A30352524D4350D007D5086 /* fratton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20236248E8396008A81F1 /* fratton.jpg */; };
+		9A30352624D4350D007D5086 /* highbury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20237248E8396008A81F1 /* highbury.jpg */; };
+		9A30352724D4350D007D5086 /* kassam.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20245248E8397008A81F1 /* kassam.jpg */; };
+		9A30352824D4350D007D5086 /* kingsmeadow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023F248E8397008A81F1 /* kingsmeadow.jpg */; };
+		9A30352924D4350D007D5086 /* lincoln.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20241248E8397008A81F1 /* lincoln.jpg */; };
+		9A30352A24D4350D007D5086 /* memorial.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20238248E8396008A81F1 /* memorial.jpg */; };
+		9A30352B24D4350D007D5086 /* mk.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20235248E8396008A81F1 /* mk.jpg */; };
+		9A30352C24D4350D007D5086 /* pirelli.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20240248E8397008A81F1 /* pirelli.jpg */; };
+		9A30352D24D4350D007D5086 /* portman.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20239248E8396008A81F1 /* portman.jpg */; };
+		9A30352E24D4350D007D5086 /* prenton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20243248E8397008A81F1 /* prenton.jpg */; };
+		9A30352F24D4350D007D5086 /* priestfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20233248E8396008A81F1 /* priestfield.jpg */; };
+		9A30353024D4350D007D5086 /* pufc.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023A248E8396008A81F1 /* pufc.jpg */; };
+		9A30353124D4350D007D5086 /* roots.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20248248E8397008A81F1 /* roots.jpg */; };
+		9A30353224D4350D007D5086 /* rot.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20244248E8397008A81F1 /* rot.jpg */; };
+		9A30353324D4350D007D5086 /* shrew.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20242248E8397008A81F1 /* shrew.jpg */; };
+		9A30353424D4350D007D5086 /* standrews.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023C248E8397008A81F1 /* standrews.jpg */; };
+		9A30353524D4350D007D5086 /* sunderland.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023D248E8397008A81F1 /* sunderland.jpg */; };
+		9A30353624D4350D007D5086 /* wham.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20246248E8397008A81F1 /* wham.jpg */; };
+		9A30353724D4350D007D5086 /* wycombe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20247248E8397008A81F1 /* wycombe.jpg */; };
+		9A30353824D4350D007D5086 /* mrg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2022B24742B35008A81F1 /* mrg.jpg */; };
+		9A30353924D4350D007D5086 /* keepmoat.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2022924742A60008A81F1 /* keepmoat.jpg */; };
+		9A30353A24D4350D007D5086 /* abbey.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F324742701008A81F1 /* abbey.jpg */; };
+		9A30353B24D4350D007D5086 /* alexandra.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020324742702008A81F1 /* alexandra.jpg */; };
+		9A30353C24D4350D007D5086 /* bescot.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020624742702008A81F1 /* bescot.jpg */; };
+		9A30353D24D4350D007D5086 /* blp.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F424742701008A81F1 /* blp.jpg */; };
+		9A30353E24D4350D007D5086 /* boundary.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020B24742703008A81F1 /* boundary.jpg */; };
+		9A30353F24D4350D007D5086 /* brisbane.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FC24742702008A81F1 /* brisbane.jpg */; };
+		9A30354024D4350D007D5086 /* broadfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F824742701008A81F1 /* broadfield.jpg */; };
+		9A30354124D4350D007D5086 /* brunton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020924742702008A81F1 /* brunton.jpg */; };
+		9A30354224D4350D007D5086 /* ccs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F624742701008A81F1 /* ccs.jpg */; };
+		9A30354324D4350D007D5086 /* chelt.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F124742701008A81F1 /* chelt.jpg */; };
+		9A30354424D4350D007D5086 /* countyg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F924742702008A81F1 /* countyg.jpg */; };
+		9A30354524D4350D007D5086 /* emirates.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FF24742702008A81F1 /* emirates.jpg */; };
+		9A30354624D4350D007D5086 /* fieldmill.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020224742702008A81F1 /* fieldmill.jpg */; };
+		9A30354724D4350D007D5086 /* glanford.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F224742701008A81F1 /* glanford.jpg */; };
+		9A30354824D4350D007D5086 /* globe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020A24742702008A81F1 /* globe.jpg */; };
+		9A30354924D4350D007D5086 /* hpp.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F524742701008A81F1 /* hpp.jpg */; };
+		9A30354A24D4350D007D5086 /* lamex.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FE24742702008A81F1 /* lamex.jpg */; };
+		9A30354B24D4350D007D5086 /* peninsula.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FB24742702008A81F1 /* peninsula.jpg */; };
+		9A30354C24D4350D007D5086 /* pridepark.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020424742702008A81F1 /* pridepark.jpg */; };
+		9A30354D24D4350D007D5086 /* pts.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020124742702008A81F1 /* pts.jpg */; };
+		9A30354E24D4350D007D5086 /* rodney.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020724742702008A81F1 /* rodney.jpg */; };
+		9A30354F24D4350D007D5086 /* stjamese.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020824742702008A81F1 /* stjamese.jpg */; };
+		9A30355024D4350D007D5086 /* tnl.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020524742702008A81F1 /* tnl.jpg */; };
+		9A30355124D4350D007D5086 /* vale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FD24742702008A81F1 /* vale.jpg */; };
+		9A30355224D4350D007D5086 /* valleyparade.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F724742701008A81F1 /* valleyparade.jpg */; };
+		9A30355324D4350D007D5086 /* wembley.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FA24742702008A81F1 /* wembley.jpg */; };
+		9A30355424D4350D007D5086 /* stadiumData.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A35C52C2435F58400580C20 /* stadiumData.json */; };
+		9A30355524D4350D007D5086 /* ashton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75522493D63700EA286E /* ashton.jpg */; };
+		9A30355624D4350D007D5086 /* brentford.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75512493D63700EA286E /* brentford.jpg */; };
+		9A30355724D4350D007D5086 /* cardiff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A755D2493D63700EA286E /* cardiff.jpg */; };
+		9A30355824D4350D007D5086 /* craven.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75612493D63800EA286E /* craven.jpg */; };
+		9A30355924D4350D007D5086 /* deepdale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75622493D63800EA286E /* deepdale.jpg */; };
+		9A30355A24D4350D007D5086 /* den.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75552493D63700EA286E /* den.jpg */; };
+		9A30355B24D4350D007D5086 /* dw.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75502493D63600EA286E /* dw.jpg */; };
+		9A30355C24D4350D007D5086 /* ewood.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A754D2493D63600EA286E /* ewood.jpg */; };
+		9A30355D24D4350D007D5086 /* leeds.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75792493D6B800EA286E /* leeds.jpg */; };
+		9A30355E24D4350D007D5086 /* hills.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A754E2493D63600EA286E /* hills.jpg */; };
+		9A30355F24D4350D007D5086 /* hudds.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75542493D63700EA286E /* hudds.jpg */; };
+		9A30356024D4350D007D5086 /* kcom.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A754F2493D63600EA286E /* kcom.jpg */; };
+		9A30356124D4350D007D5086 /* luton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A755C2493D63700EA286E /* luton.jpg */; };
+		9A30356224D4350D007D5086 /* mad.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75562493D63700EA286E /* mad.jpg */; };
+		9A30356324D4350D007D5086 /* nottsF.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A755B2493D63700EA286E /* nottsF.jpg */; };
+		9A30356424D4350D007D5086 /* oakwell.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75572493D63700EA286E /* oakwell.jpg */; };
+		9A30356524D4350D007D5086 /* qpr.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A755E2493D63700EA286E /* qpr.jpg */; };
+		9A30356624D4350D007D5086 /* riverside.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75582493D63700EA286E /* riverside.jpg */; };
+		9A30356724D4350D007D5086 /* stoke.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75592493D63700EA286E /* stoke.jpg */; };
+		9A30356824D4350D007D5086 /* swan.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A755F2493D63800EA286E /* swan.jpg */; };
+		9A30356924D4350D007D5086 /* valley.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75602493D63800EA286E /* valley.jpg */; };
+		9A30356A24D4350D007D5086 /* wba.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A755A2493D63700EA286E /* wba.jpg */; };
+		9A30356B24D4350D007D5086 /* amex.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75812497B47E00EA286E /* amex.jpg */; };
+		9A30356C24D4350D007D5086 /* anfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A758B2497B47E00EA286E /* anfield.jpg */; };
+		9A30356D24D4350D007D5086 /* bramall.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A758D2497B47E00EA286E /* bramall.jpg */; };
+		9A30356E24D4350D007D5086 /* carrow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A757C2497B47D00EA286E /* carrow.jpg */; };
+		9A30356F24D4350D007D5086 /* dean.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A757D2497B47D00EA286E /* dean.jpg */; };
+		9A30357024D4350D007D5086 /* etihad.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75882497B47E00EA286E /* etihad.jpg */; };
+		9A30357124D4350D007D5086 /* goodison.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75852497B47E00EA286E /* goodison.jpg */; };
+		9A30357224D4350D007D5086 /* kp.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75892497B47E00EA286E /* kp.jpg */; };
+		9A30357324D4350D007D5086 /* OT.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75832497B47E00EA286E /* OT.jpg */; };
+		9A30357424D4350D007D5086 /* selhurst.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A758A2497B47E00EA286E /* selhurst.jpg */; };
+		9A30357524D4350D007D5086 /* SMP.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75A32497B53800EA286E /* SMP.jpg */; };
+		9A30357624D4350D007D5086 /* SJP.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A758C2497B47E00EA286E /* SJP.jpg */; };
+		9A30357724D4350D007D5086 /* stamford.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75842497B47E00EA286E /* stamford.jpg */; };
+		9A30357824D4350D007D5086 /* ths.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75A52497B61100EA286E /* ths.jpg */; };
+		9A30357924D4350D007D5086 /* turf.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A757B2497B47D00EA286E /* turf.jpg */; };
+		9A30357A24D4350D007D5086 /* villa.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A757E2497B47D00EA286E /* villa.jpg */; };
+		9A30357B24D4350D007D5086 /* VRW.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75A12497B49E00EA286E /* VRW.jpg */; };
+		9A30357C24D4350D007D5086 /* whu.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A757F2497B47D00EA286E /* whu.jpg */; };
+		9A30357D24D4350D007D5086 /* WOL.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75802497B47E00EA286E /* WOL.jpg */; };
+		9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A30357E24D4352C007D5086 /* WatchStadiumDetail.swift */; };
+		9A30358124D4399A007D5086 /* WatchMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A30358024D43999007D5086 /* WatchMapView.swift */; };
+		9A30358224D46872007D5086 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A35C4F02435EB7200580C20 /* Assets.xcassets */; };
+		9A30358524D468AF007D5086 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A30358424D468AF007D5086 /* Assets.xcassets */; };
+		9A30358624D46F4D007D5086 /* StadiumList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5412435F7EE00580C20 /* StadiumList.swift */; };
+		9A30358824D46F65007D5086 /* Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0624B341E400F9C6BE /* Helper.swift */; };
 		9A35C4EB2435EB7100580C20 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C4EA2435EB7100580C20 /* AppDelegate.swift */; };
 		9A35C4ED2435EB7100580C20 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C4EC2435EB7100580C20 /* SceneDelegate.swift */; };
 		9A35C4EF2435EB7100580C20 /* StadiumDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C4EE2435EB7100580C20 /* StadiumDetail.swift */; };
@@ -66,6 +170,31 @@
 		9A35C5402435F63500580C20 /* StadiumRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C53F2435F63500580C20 /* StadiumRow.swift */; };
 		9A35C5422435F7EE00580C20 /* StadiumList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5412435F7EE00580C20 /* StadiumList.swift */; };
 		9A35C5442436592E00580C20 /* UserData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5432436592E00580C20 /* UserData.swift */; };
+		9A5E545B24F946530012EA03 /* holker.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545A24F946530012EA03 /* holker.jpg */; };
+		9A5E545D24F948760012EA03 /* harrogate.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545C24F948760012EA03 /* harrogate.jpg */; };
+		9A5F836924C73E8E009597D3 /* Interface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9A5F836724C73E8E009597D3 /* Interface.storyboard */; };
+		9A5F837224C73E8F009597D3 /* WatchStadiums Extension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 9A5F837124C73E8F009597D3 /* WatchStadiums Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9A5F837724C73E8F009597D3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837624C73E8F009597D3 /* ContentView.swift */; };
+		9A5F837924C73E8F009597D3 /* HostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837824C73E8F009597D3 /* HostingController.swift */; };
+		9A5F837B24C73E8F009597D3 /* ExtensionDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837A24C73E8F009597D3 /* ExtensionDelegate.swift */; };
+		9A5F837D24C73E8F009597D3 /* NotificationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837C24C73E8F009597D3 /* NotificationController.swift */; };
+		9A5F837F24C73E8F009597D3 /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837E24C73E8F009597D3 /* NotificationView.swift */; };
+		9A5F838124C73E8F009597D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A5F838024C73E8F009597D3 /* Assets.xcassets */; };
+		9A5F838424C73E8F009597D3 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A5F838324C73E8F009597D3 /* Preview Assets.xcassets */; };
+		9A5F838924C73E8F009597D3 /* WatchStadiums.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 9A5F836524C73E8E009597D3 /* WatchStadiums.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9A5F839324C73F0B009597D3 /* VisitedBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839224C73F0B009597D3 /* VisitedBadge.swift */; };
+		9A5F839524C73F2D009597D3 /* ShapeParameters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839424C73F2D009597D3 /* ShapeParameters.swift */; };
+		9A5F839724C74003009597D3 /* VisitedBadgeBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839624C74003009597D3 /* VisitedBadgeBackground.swift */; };
+		9A5F839924C74078009597D3 /* VisitedBadgeSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839824C74078009597D3 /* VisitedBadgeSymbol.swift */; };
+		9A5F839B24C7443C009597D3 /* RotatedBadgeSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839A24C7443C009597D3 /* RotatedBadgeSymbol.swift */; };
+		9A5F839D24C83AAB009597D3 /* StadBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839C24C83AAB009597D3 /* StadBadge.swift */; };
+		9A8476E524C6F2A300EB824F /* ActivityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476E424C6F2A300EB824F /* ActivityViewController.swift */; };
+		9A8476E724C704DE00EB824F /* FanProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476E624C704DE00EB824F /* FanProfile.swift */; };
+		9A8476EF24C7079500EB824F /* FanProfileHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476EE24C7079500EB824F /* FanProfileHost.swift */; };
+		9A8476F124C707C900EB824F /* FanProfileSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476F024C707C900EB824F /* FanProfileSummary.swift */; };
+		9A8476F324C708FC00EB824F /* ProfileEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476F224C708FC00EB824F /* ProfileEditor.swift */; };
+		9AA4846024C1BB7F00C9245F /* SchedulerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA4845F24C1BB7F00C9245F /* SchedulerButton.swift */; };
+		9AA7DDBA24D8284000A286E0 /* SlimStadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */; };
 		9AA82D0724B341E400F9C6BE /* Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0624B341E400F9C6BE /* Helper.swift */; };
 		9AA82D0924B38EE000F9C6BE /* SlimStadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */; };
 		9AB2020D24742703008A81F1 /* chelt.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F124742701008A81F1 /* chelt.jpg */; };
@@ -137,7 +266,46 @@
 			remoteGlobalIDString = 9A35C4E62435EB7100580C20;
 			remoteInfo = Landmarks;
 		};
+		9A5F837324C73E8F009597D3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9A35C4DF2435EB7100580C20 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9A5F837024C73E8F009597D3;
+			remoteInfo = "WatchStadiums Extension";
+		};
+		9A5F838724C73E8F009597D3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9A35C4DF2435EB7100580C20 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9A5F836424C73E8E009597D3;
+			remoteInfo = WatchStadiums;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9A5F838A24C73E8F009597D3 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				9A5F838924C73E8F009597D3 /* WatchStadiums.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9A5F838D24C73E8F009597D3 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9A5F837224C73E8F009597D3 /* WatchStadiums Extension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		9A2A754D2493D63600EA286E /* ewood.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ewood.jpg; sourceTree = "<group>"; };
@@ -183,6 +351,9 @@
 		9A2A75A52497B61100EA286E /* ths.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ths.jpg; sourceTree = "<group>"; };
 		9A2A75EF249D1EAC00EA286E /* CountryMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryMap.swift; sourceTree = "<group>"; };
 		9A2A75F124A0FE6000EA286E /* Country.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Country.swift; sourceTree = "<group>"; };
+		9A30357E24D4352C007D5086 /* WatchStadiumDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStadiumDetail.swift; sourceTree = "<group>"; };
+		9A30358024D43999007D5086 /* WatchMapView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchMapView.swift; sourceTree = "<group>"; };
+		9A30358424D468AF007D5086 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9A35C4E72435EB7100580C20 /* Stadiums.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stadiums.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A35C4EA2435EB7100580C20 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9A35C4EC2435EB7100580C20 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -205,6 +376,33 @@
 		9A35C53F2435F63500580C20 /* StadiumRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumRow.swift; sourceTree = "<group>"; };
 		9A35C5412435F7EE00580C20 /* StadiumList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumList.swift; sourceTree = "<group>"; };
 		9A35C5432436592E00580C20 /* UserData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserData.swift; sourceTree = "<group>"; };
+		9A5E545A24F946530012EA03 /* holker.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = holker.jpg; sourceTree = "<group>"; };
+		9A5E545C24F948760012EA03 /* harrogate.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harrogate.jpg; sourceTree = "<group>"; };
+		9A5F836524C73E8E009597D3 /* WatchStadiums.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchStadiums.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9A5F836824C73E8E009597D3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Interface.storyboard; sourceTree = "<group>"; };
+		9A5F836C24C73E8F009597D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9A5F837124C73E8F009597D3 /* WatchStadiums Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "WatchStadiums Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9A5F837624C73E8F009597D3 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		9A5F837824C73E8F009597D3 /* HostingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostingController.swift; sourceTree = "<group>"; };
+		9A5F837A24C73E8F009597D3 /* ExtensionDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionDelegate.swift; sourceTree = "<group>"; };
+		9A5F837C24C73E8F009597D3 /* NotificationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationController.swift; sourceTree = "<group>"; };
+		9A5F837E24C73E8F009597D3 /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
+		9A5F838024C73E8F009597D3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9A5F838324C73E8F009597D3 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		9A5F838524C73E8F009597D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9A5F838624C73E8F009597D3 /* PushNotificationPayload.apns */ = {isa = PBXFileReference; lastKnownFileType = text; path = PushNotificationPayload.apns; sourceTree = "<group>"; };
+		9A5F839224C73F0B009597D3 /* VisitedBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedBadge.swift; sourceTree = "<group>"; };
+		9A5F839424C73F2D009597D3 /* ShapeParameters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeParameters.swift; sourceTree = "<group>"; };
+		9A5F839624C74003009597D3 /* VisitedBadgeBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedBadgeBackground.swift; sourceTree = "<group>"; };
+		9A5F839824C74078009597D3 /* VisitedBadgeSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedBadgeSymbol.swift; sourceTree = "<group>"; };
+		9A5F839A24C7443C009597D3 /* RotatedBadgeSymbol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RotatedBadgeSymbol.swift; sourceTree = "<group>"; };
+		9A5F839C24C83AAB009597D3 /* StadBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadBadge.swift; sourceTree = "<group>"; };
+		9A8476E424C6F2A300EB824F /* ActivityViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityViewController.swift; sourceTree = "<group>"; };
+		9A8476E624C704DE00EB824F /* FanProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanProfile.swift; sourceTree = "<group>"; };
+		9A8476EE24C7079500EB824F /* FanProfileHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanProfileHost.swift; sourceTree = "<group>"; };
+		9A8476F024C707C900EB824F /* FanProfileSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanProfileSummary.swift; sourceTree = "<group>"; };
+		9A8476F224C708FC00EB824F /* ProfileEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditor.swift; sourceTree = "<group>"; };
+		9AA4845F24C1BB7F00C9245F /* SchedulerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulerButton.swift; sourceTree = "<group>"; };
 		9AA82D0624B341E400F9C6BE /* Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helper.swift; sourceTree = "<group>"; };
 		9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlimStadium.swift; sourceTree = "<group>"; };
 		9AB201F124742701008A81F1 /* chelt.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = chelt.jpg; sourceTree = "<group>"; };
@@ -283,6 +481,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9A5F836E24C73E8F009597D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -290,7 +495,15 @@
 			isa = PBXGroup;
 			children = (
 				9A35C51A2435EE3000580C20 /* CircleImage.swift */,
+				9A8476E424C6F2A300EB824F /* ActivityViewController.swift */,
 				9A35C51C2435EF4900580C20 /* MapView.swift */,
+				9AA4845F24C1BB7F00C9245F /* SchedulerButton.swift */,
+				9A5F839224C73F0B009597D3 /* VisitedBadge.swift */,
+				9A5F839C24C83AAB009597D3 /* StadBadge.swift */,
+				9A5F839624C74003009597D3 /* VisitedBadgeBackground.swift */,
+				9A5F839424C73F2D009597D3 /* ShapeParameters.swift */,
+				9A5F839824C74078009597D3 /* VisitedBadgeSymbol.swift */,
+				9A5F839A24C7443C009597D3 /* RotatedBadgeSymbol.swift */,
 			);
 			path = "Supporting Views";
 			sourceTree = "<group>";
@@ -301,6 +514,8 @@
 				9A35C4E92435EB7100580C20 /* Stadiums */,
 				9A35C5002435EB7300580C20 /* StadiumsTests */,
 				9A35C50B2435EB7300580C20 /* StadiumsUITests */,
+				9A5F836624C73E8E009597D3 /* WatchStadiums */,
+				9A5F837524C73E8F009597D3 /* WatchStadiums Extension */,
 				9A35C4E82435EB7100580C20 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -311,6 +526,8 @@
 				9A35C4E72435EB7100580C20 /* Stadiums.app */,
 				9A35C4FD2435EB7300580C20 /* StadiumsTests.xctest */,
 				9A35C5082435EB7300580C20 /* StadiumsUITests.xctest */,
+				9A5F836524C73E8E009597D3 /* WatchStadiums.app */,
+				9A5F837124C73E8F009597D3 /* WatchStadiums Extension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -318,24 +535,19 @@
 		9A35C4E92435EB7100580C20 /* Stadiums */ = {
 			isa = PBXGroup;
 			children = (
+				9A8476EC24C7072C00EB824F /* Map-Related */,
 				9A0569C0246440F4008DD20D /* Supporting Views */,
 				9A35C5242435F55300580C20 /* Resources */,
 				9A35C51E2435F37A00580C20 /* Models */,
+				9A8476E824C7067300EB824F /* Stadium Views */,
+				9A8476EA24C706E000EB824F /* Helpers */,
+				9A8476ED24C7077800EB824F /* FanProfile */,
 				9A35C4EA2435EB7100580C20 /* AppDelegate.swift */,
 				9A35C4EC2435EB7100580C20 /* SceneDelegate.swift */,
-				9A35C4EE2435EB7100580C20 /* StadiumDetail.swift */,
-				9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */,
-				9AA82D0624B341E400F9C6BE /* Helper.swift */,
-				9A35C53F2435F63500580C20 /* StadiumRow.swift */,
-				9AB2022F2483C5D4008A81F1 /* Home.swift */,
-				9AB2022D2483C5C8008A81F1 /* CategoryRow.swift */,
-				9A35C5412435F7EE00580C20 /* StadiumList.swift */,
 				9A35C4F02435EB7200580C20 /* Assets.xcassets */,
 				9A35C4F52435EB7200580C20 /* LaunchScreen.storyboard */,
 				9A35C4F82435EB7200580C20 /* Info.plist */,
 				9A35C4F22435EB7200580C20 /* Preview Content */,
-				9A2A75EF249D1EAC00EA286E /* CountryMap.swift */,
-				9A2A75F124A0FE6000EA286E /* Country.swift */,
 			);
 			path = Stadiums;
 			sourceTree = "<group>";
@@ -372,6 +584,7 @@
 				9A35C51F2435F39000580C20 /* Stadium.swift */,
 				9A35C5212435F49000580C20 /* Data.swift */,
 				9A35C5432436592E00580C20 /* UserData.swift */,
+				9A8476E624C704DE00EB824F /* FanProfile.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -397,6 +610,7 @@
 				9AB20248248E8397008A81F1 /* roots.jpg */,
 				9AB20244248E8397008A81F1 /* rot.jpg */,
 				9AB20242248E8397008A81F1 /* shrew.jpg */,
+				9A5E545A24F946530012EA03 /* holker.jpg */,
 				9AB2023C248E8397008A81F1 /* standrews.jpg */,
 				9AB2023D248E8397008A81F1 /* sunderland.jpg */,
 				9AB20246248E8397008A81F1 /* wham.jpg */,
@@ -428,6 +642,7 @@
 				9AB2020524742702008A81F1 /* tnl.jpg */,
 				9AB201FD24742702008A81F1 /* vale.jpg */,
 				9AB201F724742701008A81F1 /* valleyparade.jpg */,
+				9A5E545C24F948760012EA03 /* harrogate.jpg */,
 				9AB201FA24742702008A81F1 /* wembley.jpg */,
 				9A35C52C2435F58400580C20 /* stadiumData.json */,
 				9A2A75522493D63700EA286E /* ashton.jpg */,
@@ -475,6 +690,83 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		9A5F836624C73E8E009597D3 /* WatchStadiums */ = {
+			isa = PBXGroup;
+			children = (
+				9A30358424D468AF007D5086 /* Assets.xcassets */,
+				9A5F836724C73E8E009597D3 /* Interface.storyboard */,
+				9A5F836C24C73E8F009597D3 /* Info.plist */,
+			);
+			path = WatchStadiums;
+			sourceTree = "<group>";
+		};
+		9A5F837524C73E8F009597D3 /* WatchStadiums Extension */ = {
+			isa = PBXGroup;
+			children = (
+				9A30358024D43999007D5086 /* WatchMapView.swift */,
+				9A5F837624C73E8F009597D3 /* ContentView.swift */,
+				9A5F837824C73E8F009597D3 /* HostingController.swift */,
+				9A5F837A24C73E8F009597D3 /* ExtensionDelegate.swift */,
+				9A5F837C24C73E8F009597D3 /* NotificationController.swift */,
+				9A5F837E24C73E8F009597D3 /* NotificationView.swift */,
+				9A5F838024C73E8F009597D3 /* Assets.xcassets */,
+				9A5F838524C73E8F009597D3 /* Info.plist */,
+				9A5F838624C73E8F009597D3 /* PushNotificationPayload.apns */,
+				9A5F838224C73E8F009597D3 /* Preview Content */,
+				9A30357E24D4352C007D5086 /* WatchStadiumDetail.swift */,
+			);
+			path = "WatchStadiums Extension";
+			sourceTree = "<group>";
+		};
+		9A5F838224C73E8F009597D3 /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				9A5F838324C73E8F009597D3 /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		9A8476E824C7067300EB824F /* Stadium Views */ = {
+			isa = PBXGroup;
+			children = (
+				9AB2022D2483C5C8008A81F1 /* CategoryRow.swift */,
+				9A35C4EE2435EB7100580C20 /* StadiumDetail.swift */,
+				9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */,
+				9A35C53F2435F63500580C20 /* StadiumRow.swift */,
+				9AB2022F2483C5D4008A81F1 /* Home.swift */,
+				9A35C5412435F7EE00580C20 /* StadiumList.swift */,
+			);
+			path = "Stadium Views";
+			sourceTree = "<group>";
+		};
+		9A8476EA24C706E000EB824F /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				9AA82D0624B341E400F9C6BE /* Helper.swift */,
+			);
+			path = Helpers;
+			sourceTree = "<group>";
+		};
+		9A8476EC24C7072C00EB824F /* Map-Related */ = {
+			isa = PBXGroup;
+			children = (
+				9A2A75EF249D1EAC00EA286E /* CountryMap.swift */,
+				9A2A75F124A0FE6000EA286E /* Country.swift */,
+			);
+			name = "Map-Related";
+			path = "Location-Based Notifications";
+			sourceTree = "<group>";
+		};
+		9A8476ED24C7077800EB824F /* FanProfile */ = {
+			isa = PBXGroup;
+			children = (
+				9A8476EE24C7079500EB824F /* FanProfileHost.swift */,
+				9A8476F024C707C900EB824F /* FanProfileSummary.swift */,
+				9A8476F224C708FC00EB824F /* ProfileEditor.swift */,
+			);
+			path = FanProfile;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -485,10 +777,12 @@
 				9A35C4E32435EB7100580C20 /* Sources */,
 				9A35C4E42435EB7100580C20 /* Frameworks */,
 				9A35C4E52435EB7100580C20 /* Resources */,
+				9A5F838A24C73E8F009597D3 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				9A5F838824C73E8F009597D3 /* PBXTargetDependency */,
 			);
 			name = Stadiums;
 			productName = Landmarks;
@@ -531,13 +825,47 @@
 			productReference = 9A35C5082435EB7300580C20 /* StadiumsUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		9A5F836424C73E8E009597D3 /* WatchStadiums */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9A5F839124C73E8F009597D3 /* Build configuration list for PBXNativeTarget "WatchStadiums" */;
+			buildPhases = (
+				9A5F836324C73E8E009597D3 /* Resources */,
+				9A5F838D24C73E8F009597D3 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9A5F837424C73E8F009597D3 /* PBXTargetDependency */,
+			);
+			name = WatchStadiums;
+			productName = WatchStadiums;
+			productReference = 9A5F836524C73E8E009597D3 /* WatchStadiums.app */;
+			productType = "com.apple.product-type.application.watchapp2";
+		};
+		9A5F837024C73E8F009597D3 /* WatchStadiums Extension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9A5F839024C73E8F009597D3 /* Build configuration list for PBXNativeTarget "WatchStadiums Extension" */;
+			buildPhases = (
+				9A5F836D24C73E8F009597D3 /* Sources */,
+				9A5F836E24C73E8F009597D3 /* Frameworks */,
+				9A5F836F24C73E8F009597D3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "WatchStadiums Extension";
+			productName = "WatchStadiums Extension";
+			productReference = 9A5F837124C73E8F009597D3 /* WatchStadiums Extension.appex */;
+			productType = "com.apple.product-type.watchkit2-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
 		9A35C4DF2435EB7100580C20 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastSwiftUpdateCheck = 1140;
+				LastSwiftUpdateCheck = 1160;
 				LastUpgradeCheck = 1140;
 				ORGANIZATIONNAME = "Casey Henderson";
 				TargetAttributes = {
@@ -551,6 +879,12 @@
 					9A35C5072435EB7300580C20 = {
 						CreatedOnToolsVersion = 11.4;
 						TestTargetID = 9A35C4E62435EB7100580C20;
+					};
+					9A5F836424C73E8E009597D3 = {
+						CreatedOnToolsVersion = 11.6;
+					};
+					9A5F837024C73E8F009597D3 = {
+						CreatedOnToolsVersion = 11.6;
 					};
 				};
 			};
@@ -570,6 +904,8 @@
 				9A35C4E62435EB7100580C20 /* Stadiums */,
 				9A35C4FC2435EB7300580C20 /* StadiumsTests */,
 				9A35C5072435EB7300580C20 /* StadiumsUITests */,
+				9A5F836424C73E8E009597D3 /* WatchStadiums */,
+				9A5F837024C73E8F009597D3 /* WatchStadiums Extension */,
 			);
 		};
 /* End PBXProject section */
@@ -641,6 +977,7 @@
 				9A2A75732493D63800EA286E /* cardiff.jpg in Resources */,
 				9AB20256248E8397008A81F1 /* pirelli.jpg in Resources */,
 				9A2A75932497B47F00EA286E /* WOL.jpg in Resources */,
+				9A5E545B24F946530012EA03 /* holker.jpg in Resources */,
 				9AB2020E24742703008A81F1 /* glanford.jpg in Resources */,
 				9A2A75962497B47F00EA286E /* OT.jpg in Resources */,
 				9A2A756A2493D63800EA286E /* hudds.jpg in Resources */,
@@ -655,6 +992,7 @@
 				9A2A756C2493D63800EA286E /* mad.jpg in Resources */,
 				9AB2021A24742703008A81F1 /* lamex.jpg in Resources */,
 				9AB2022024742703008A81F1 /* pridepark.jpg in Resources */,
+				9A5E545D24F948760012EA03 /* harrogate.jpg in Resources */,
 				9A2A759E2497B47F00EA286E /* anfield.jpg in Resources */,
 				9AB2021224742703008A81F1 /* ccs.jpg in Resources */,
 				9AB2020F24742703008A81F1 /* abbey.jpg in Resources */,
@@ -691,6 +1029,117 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9A5F836324C73E8E009597D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A30358224D46872007D5086 /* Assets.xcassets in Resources */,
+				9A30358524D468AF007D5086 /* Assets.xcassets in Resources */,
+				9A5F836924C73E8E009597D3 /* Interface.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9A5F836F24C73E8F009597D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A30357524D4350D007D5086 /* SMP.jpg in Resources */,
+				9A30354324D4350D007D5086 /* chelt.jpg in Resources */,
+				9A30353724D4350D007D5086 /* wycombe.jpg in Resources */,
+				9A30357C24D4350D007D5086 /* whu.jpg in Resources */,
+				9A30355C24D4350D007D5086 /* ewood.jpg in Resources */,
+				9A30356E24D4350D007D5086 /* carrow.jpg in Resources */,
+				9A30356624D4350D007D5086 /* riverside.jpg in Resources */,
+				9A30354624D4350D007D5086 /* fieldmill.jpg in Resources */,
+				9A30354D24D4350D007D5086 /* pts.jpg in Resources */,
+				9A30354824D4350D007D5086 /* globe.jpg in Resources */,
+				9A30353F24D4350D007D5086 /* brisbane.jpg in Resources */,
+				9A30354A24D4350D007D5086 /* lamex.jpg in Resources */,
+				9A30352E24D4350D007D5086 /* prenton.jpg in Resources */,
+				9A30354B24D4350D007D5086 /* peninsula.jpg in Resources */,
+				9A30356D24D4350D007D5086 /* bramall.jpg in Resources */,
+				9A30353324D4350D007D5086 /* shrew.jpg in Resources */,
+				9A30356A24D4350D007D5086 /* wba.jpg in Resources */,
+				9A30353024D4350D007D5086 /* pufc.jpg in Resources */,
+				9A30355824D4350D007D5086 /* craven.jpg in Resources */,
+				9A30356924D4350D007D5086 /* valley.jpg in Resources */,
+				9A30355624D4350D007D5086 /* brentford.jpg in Resources */,
+				9A30353224D4350D007D5086 /* rot.jpg in Resources */,
+				9A30356324D4350D007D5086 /* nottsF.jpg in Resources */,
+				9A30353924D4350D007D5086 /* keepmoat.jpg in Resources */,
+				9A30355F24D4350D007D5086 /* hudds.jpg in Resources */,
+				9A30353D24D4350D007D5086 /* blp.jpg in Resources */,
+				9A5F838424C73E8F009597D3 /* Preview Assets.xcassets in Resources */,
+				9A30354924D4350D007D5086 /* hpp.jpg in Resources */,
+				9A30353124D4350D007D5086 /* roots.jpg in Resources */,
+				9A30352D24D4350D007D5086 /* portman.jpg in Resources */,
+				9A30356B24D4350D007D5086 /* amex.jpg in Resources */,
+				9A30355B24D4350D007D5086 /* dw.jpg in Resources */,
+				9A30352A24D4350D007D5086 /* memorial.jpg in Resources */,
+				9A30356F24D4350D007D5086 /* dean.jpg in Resources */,
+				9A30355D24D4350D007D5086 /* leeds.jpg in Resources */,
+				9A30356424D4350D007D5086 /* oakwell.jpg in Resources */,
+				9A30357724D4350D007D5086 /* stamford.jpg in Resources */,
+				9A30352924D4350D007D5086 /* lincoln.jpg in Resources */,
+				9A30355A24D4350D007D5086 /* den.jpg in Resources */,
+				9A30357424D4350D007D5086 /* selhurst.jpg in Resources */,
+				9A30356824D4350D007D5086 /* swan.jpg in Resources */,
+				9A30357124D4350D007D5086 /* goodison.jpg in Resources */,
+				9A30352C24D4350D007D5086 /* pirelli.jpg in Resources */,
+				9A30356124D4350D007D5086 /* luton.jpg in Resources */,
+				9A30355124D4350D007D5086 /* vale.jpg in Resources */,
+				9A30354724D4350D007D5086 /* glanford.jpg in Resources */,
+				9A30352724D4350D007D5086 /* kassam.jpg in Resources */,
+				9A30355724D4350D007D5086 /* cardiff.jpg in Resources */,
+				9A30354F24D4350D007D5086 /* stjamese.jpg in Resources */,
+				9A30354C24D4350D007D5086 /* pridepark.jpg in Resources */,
+				9A30354024D4350D007D5086 /* broadfield.jpg in Resources */,
+				9A30353524D4350D007D5086 /* sunderland.jpg in Resources */,
+				9A30354224D4350D007D5086 /* ccs.jpg in Resources */,
+				9A30357A24D4350D007D5086 /* villa.jpg in Resources */,
+				9A30353424D4350D007D5086 /* standrews.jpg in Resources */,
+				9A30355E24D4350D007D5086 /* hills.jpg in Resources */,
+				9A30352824D4350D007D5086 /* kingsmeadow.jpg in Resources */,
+				9A30357624D4350D007D5086 /* SJP.jpg in Resources */,
+				9A30357D24D4350D007D5086 /* WOL.jpg in Resources */,
+				9A30357324D4350D007D5086 /* OT.jpg in Resources */,
+				9A30357024D4350D007D5086 /* etihad.jpg in Resources */,
+				9A30356C24D4350D007D5086 /* anfield.jpg in Resources */,
+				9A30353B24D4350D007D5086 /* alexandra.jpg in Resources */,
+				9A30352B24D4350D007D5086 /* mk.jpg in Resources */,
+				9A30356724D4350D007D5086 /* stoke.jpg in Resources */,
+				9A30352F24D4350D007D5086 /* priestfield.jpg in Resources */,
+				9A30356224D4350D007D5086 /* mad.jpg in Resources */,
+				9A30352424D4350D007D5086 /* dale.jpg in Resources */,
+				9A30352524D4350D007D5086 /* fratton.jpg in Resources */,
+				9A30353A24D4350D007D5086 /* abbey.jpg in Resources */,
+				9A5F838124C73E8F009597D3 /* Assets.xcassets in Resources */,
+				9A30357B24D4350D007D5086 /* VRW.jpg in Resources */,
+				9A30356524D4350D007D5086 /* qpr.jpg in Resources */,
+				9A30357824D4350D007D5086 /* ths.jpg in Resources */,
+				9A30353624D4350D007D5086 /* wham.jpg in Resources */,
+				9A30353E24D4350D007D5086 /* boundary.jpg in Resources */,
+				9A30355424D4350D007D5086 /* stadiumData.json in Resources */,
+				9A30355224D4350D007D5086 /* valleyparade.jpg in Resources */,
+				9A30355924D4350D007D5086 /* deepdale.jpg in Resources */,
+				9A30354124D4350D007D5086 /* brunton.jpg in Resources */,
+				9A30357924D4350D007D5086 /* turf.jpg in Resources */,
+				9A30352624D4350D007D5086 /* highbury.jpg in Resources */,
+				9A30357224D4350D007D5086 /* kp.jpg in Resources */,
+				9A30355024D4350D007D5086 /* tnl.jpg in Resources */,
+				9A30353C24D4350D007D5086 /* bescot.jpg in Resources */,
+				9A30354524D4350D007D5086 /* emirates.jpg in Resources */,
+				9A30352224D4350D007D5086 /* bloomfield.jpg in Resources */,
+				9A30355524D4350D007D5086 /* ashton.jpg in Resources */,
+				9A30352324D4350D007D5086 /* bolton.jpg in Resources */,
+				9A30354E24D4350D007D5086 /* rodney.jpg in Resources */,
+				9A30356024D4350D007D5086 /* kcom.jpg in Resources */,
+				9A30353824D4350D007D5086 /* mrg.jpg in Resources */,
+				9A30354424D4350D007D5086 /* countyg.jpg in Resources */,
+				9A30355324D4350D007D5086 /* wembley.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -698,21 +1147,33 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9A5F839324C73F0B009597D3 /* VisitedBadge.swift in Sources */,
 				9A35C5222435F49000580C20 /* Data.swift in Sources */,
+				9AA4846024C1BB7F00C9245F /* SchedulerButton.swift in Sources */,
+				9A8476F324C708FC00EB824F /* ProfileEditor.swift in Sources */,
+				9A5F839924C74078009597D3 /* VisitedBadgeSymbol.swift in Sources */,
 				9A35C4EB2435EB7100580C20 /* AppDelegate.swift in Sources */,
 				9AB2022E2483C5C8008A81F1 /* CategoryRow.swift in Sources */,
+				9A5F839724C74003009597D3 /* VisitedBadgeBackground.swift in Sources */,
 				9A35C51B2435EE3000580C20 /* CircleImage.swift in Sources */,
 				9A35C51D2435EF4900580C20 /* MapView.swift in Sources */,
 				9AB202302483C5D4008A81F1 /* Home.swift in Sources */,
 				9A2A75F224A0FE6000EA286E /* Country.swift in Sources */,
 				9AA82D0724B341E400F9C6BE /* Helper.swift in Sources */,
 				9AA82D0924B38EE000F9C6BE /* SlimStadium.swift in Sources */,
+				9A8476E524C6F2A300EB824F /* ActivityViewController.swift in Sources */,
 				9A35C5422435F7EE00580C20 /* StadiumList.swift in Sources */,
+				9A8476E724C704DE00EB824F /* FanProfile.swift in Sources */,
 				9A35C4ED2435EB7100580C20 /* SceneDelegate.swift in Sources */,
 				9A2A75F0249D1EAC00EA286E /* CountryMap.swift in Sources */,
+				9A5F839524C73F2D009597D3 /* ShapeParameters.swift in Sources */,
+				9A5F839D24C83AAB009597D3 /* StadBadge.swift in Sources */,
 				9A35C4EF2435EB7100580C20 /* StadiumDetail.swift in Sources */,
+				9A8476EF24C7079500EB824F /* FanProfileHost.swift in Sources */,
 				9A35C5402435F63500580C20 /* StadiumRow.swift in Sources */,
+				9A8476F124C707C900EB824F /* FanProfileSummary.swift in Sources */,
 				9A35C5442436592E00580C20 /* UserData.swift in Sources */,
+				9A5F839B24C7443C009597D3 /* RotatedBadgeSymbol.swift in Sources */,
 				9A35C5202435F39000580C20 /* Stadium.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -733,6 +1194,29 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9A5F836D24C73E8F009597D3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A5F837924C73E8F009597D3 /* HostingController.swift in Sources */,
+				9A30351B24D43468007D5086 /* Stadium.swift in Sources */,
+				9A5F837724C73E8F009597D3 /* ContentView.swift in Sources */,
+				9A30358124D4399A007D5086 /* WatchMapView.swift in Sources */,
+				9A30351E24D43468007D5086 /* FanProfile.swift in Sources */,
+				9A30351D24D43468007D5086 /* UserData.swift in Sources */,
+				9A5F837D24C73E8F009597D3 /* NotificationController.swift in Sources */,
+				9A30358824D46F65007D5086 /* Helper.swift in Sources */,
+				9AA7DDBA24D8284000A286E0 /* SlimStadium.swift in Sources */,
+				9A30358624D46F4D007D5086 /* StadiumList.swift in Sources */,
+				9A5F837B24C73E8F009597D3 /* ExtensionDelegate.swift in Sources */,
+				9A5F837F24C73E8F009597D3 /* NotificationView.swift in Sources */,
+				9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */,
+				9A30351F24D43468007D5086 /* StadiumRow.swift in Sources */,
+				9A30351A24D43468007D5086 /* CircleImage.swift in Sources */,
+				9A30351C24D43468007D5086 /* Data.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -746,6 +1230,16 @@
 			target = 9A35C4E62435EB7100580C20 /* Stadiums */;
 			targetProxy = 9A35C5092435EB7300580C20 /* PBXContainerItemProxy */;
 		};
+		9A5F837424C73E8F009597D3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9A5F837024C73E8F009597D3 /* WatchStadiums Extension */;
+			targetProxy = 9A5F837324C73E8F009597D3 /* PBXContainerItemProxy */;
+		};
+		9A5F838824C73E8F009597D3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9A5F836424C73E8E009597D3 /* WatchStadiums */;
+			targetProxy = 9A5F838724C73E8F009597D3 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -755,6 +1249,14 @@
 				9A35C4F62435EB7200580C20 /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		9A5F836724C73E8E009597D3 /* Interface.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9A5F836824C73E8E009597D3 /* Base */,
+			);
+			name = Interface.storyboard;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -1002,6 +1504,92 @@
 			};
 			name = Release;
 		};
+		9A5F838B24C73E8F009597D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				IBSC_MODULE = WatchStadiums_Extension;
+				INFOPLIST_FILE = WatchStadiums/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 6.2;
+			};
+			name = Debug;
+		};
+		9A5F838C24C73E8F009597D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				IBSC_MODULE = WatchStadiums_Extension;
+				INFOPLIST_FILE = WatchStadiums/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 6.2;
+			};
+			name = Release;
+		};
+		9A5F838E24C73E8F009597D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_COMPLICATION_NAME = Complication;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_ASSET_PATHS = "\"WatchStadiums Extension/Preview Content\"";
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = "WatchStadiums Extension/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.watchkitapp.watchkitextension;
+				PRODUCT_NAME = "${TARGET_NAME}";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 6.2;
+			};
+			name = Debug;
+		};
+		9A5F838F24C73E8F009597D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_COMPLICATION_NAME = Complication;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_ASSET_PATHS = "\"WatchStadiums Extension/Preview Content\"";
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = "WatchStadiums Extension/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.watchkitapp.watchkitextension;
+				PRODUCT_NAME = "${TARGET_NAME}";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 6.2;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1037,6 +1625,24 @@
 			buildConfigurations = (
 				9A35C5182435EB7300580C20 /* Debug */,
 				9A35C5192435EB7300580C20 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9A5F839024C73E8F009597D3 /* Build configuration list for PBXNativeTarget "WatchStadiums Extension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A5F838E24C73E8F009597D3 /* Debug */,
+				9A5F838F24C73E8F009597D3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9A5F839124C73E8F009597D3 /* Build configuration list for PBXNativeTarget "WatchStadiums" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A5F838B24C73E8F009597D3 /* Debug */,
+				9A5F838C24C73E8F009597D3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

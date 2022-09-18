@@ -42,6 +42,10 @@ struct Stadium: Hashable, Codable, Identifiable {
 
     }
 }
+struct Coordinates: Hashable, Codable {
+    var latitude: Double
+    var longitude: Double
+}
 
 // helps to handle the appropriate images for stadium.
 extension Stadium {
@@ -61,20 +65,16 @@ extension URL {
         
 }
 // test for the annotation and pins later.
+#if os (iOS)
 extension MKPointAnnotation {
-    var point: MKPointAnnotation {
-        let annotation = MKPointAnnotation()
-        annotation.title = "Stadium"
-        annotation.subtitle = "Yeah, this is a stadium. Yay."
-        annotation.coordinate = CLLocationCoordinate2D(latitude: 50.0, longitude: 50.5)
-        return annotation
-    }
+        var point: MKPointAnnotation {
+            let annotation = MKPointAnnotation()
+            annotation.title = "Stadium"
+            annotation.subtitle = "Yeah, this is a stadium. Yay."
+            annotation.coordinate = CLLocationCoordinate2D(latitude: 50.0, longitude: 50.5)
+            return annotation
 }
-// big struct for coordinates, defining lat and long as doubles.
-struct Coordinates: Hashable, Codable {
-    var latitude: Double
-    var longitude: Double
 }
-
+#endif
 //list of favs
 //then defaults.bool forKey favs
