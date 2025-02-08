@@ -57,18 +57,18 @@ struct FanProfileSummary: View {
     }
     func viewEvaluator() -> AnyView {
         switch numberOfFavs {
-        case 0: return AnyView(StadBadge(name: "Getting started."))
-        case 1...9: return AnyView(StadBadge(name: "One."))
-        case 10...19: return AnyView(StadBadge(name: "Ten Stadiums!"))
-        case 20...29: return AnyView(StadBadge(name: "Twenty Stadiums!"))
-        case 30...39: return AnyView(StadBadge(name: "Thirty Stadiums!"))
-        case 40...49: return AnyView(StadBadge(name: "Forty Stadiums!"))
-        case 50...59: return AnyView(StadBadge(name: "Fifty Stadiums!"))
-        case 60...69: return AnyView(StadBadge(name: "Sixty Stadiums!"))
-        case 70...79: return AnyView(StadBadge(name: "Seventy Stadiums!"))
-        case 80: return AnyView(StadBadge(name: "Eighty Stadiums!"))
-        case 90: return AnyView(StadBadge(name: "Ninety Stadiums!"))
-        case 92: return AnyView(StadBadge(name: "All Stadiums complete!"))
+        case 0: return AnyView(StadBadge(name: "Getting started!"))
+        case 1...9: return AnyView(StadBadge(name: "The Journey Begins (1+ Stadiums)"))
+        case 10...19: return AnyView(StadBadge(name: "Home and Away (10+ Stadiums)"))
+        case 20...29: return AnyView(StadBadge(name: "Twenty's Plenty! (20+ Stadiums)"))
+        case 30...39: return AnyView(StadBadge(name: "Groundhopper (30+ Stadiums)!"))
+        case 40...49: return AnyView(StadBadge(name: "Seasoned Away Fan (40+ Stadiums)"))
+        case 50...59: return AnyView(StadBadge(name: "This is Why We Follow (50+ Stadiums)"))
+        case 60...69: return AnyView(StadBadge(name: "Up and Down the Land (60+ Stadiums)"))
+        case 70...79: return AnyView(StadBadge(name: "Let's All Have a Disco (70+ Stadiums)"))
+        case 80...89: return AnyView(StadBadge(name: "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"))
+        case 90...91: return AnyView(StadBadge(name: "Everywhere We Go! (90+ Stadiums!)"))
+        case 92: return AnyView(StadBadge(name: "Champion! All Stadiums complete!"))
         default: return AnyView(StadBadge(name: "Achievement in progress."))
         }
     }
