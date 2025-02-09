@@ -30,7 +30,7 @@ struct SlimStadium: View {
                             .resizable()
                             .frame(width: 50, height: 50)
        
-                    Text("\(stadium.name)")
+                        Text(stadium.name + " (" + stadium.club+")")
                                  .font(.subheadline)
             }
             }
@@ -41,13 +41,13 @@ struct SlimStadium: View {
                               .resizable()
                               .frame(width: 50, height: 50)
                     }
-                    Text("\(stadium.name)")
+                    Text(stadium.name + " (" + stadium.club+")")
                                  .font(.subheadline)
                     
                     // text on watchOS is a bit weird
                 }            
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .trailing)
-        .navigationBarTitle("Stadiums of England")
+        .navigationBarTitle("Stadiums")
 
     
 

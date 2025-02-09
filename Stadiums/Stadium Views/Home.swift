@@ -77,7 +77,7 @@ struct CategoryHome: View {
 
             }
 //            .navigationBarHidden(true)// hides nav bar no 1: no2 (possibly inherited? avoids this. Need to find out how to permanently hide)
-            .navigationBarTitle(Text("Stadiums of England"))
+            .navigationBarTitle(Text("Stadiums"))
                 .navigationBarItems(leading: mapButton, trailing: profileButton)
             .navigationBarBackButtonHidden(true)
 

@@ -15,7 +15,8 @@ struct StadiumRow: View {
             stadium.image
                 .resizable()
                 .frame(width: 50, height: 50)
-            Text(stadium.name)
+            Text(stadium.name + " (" + stadium.club+")")
+
             Spacer()
             if stadium.favourite {
                 Image(systemName: "star.fill")

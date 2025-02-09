@@ -1,62 +1,98 @@
-//
-//  StadiumList.swift
-//  Stadiums
-//
-//  Created by Casey Henderson on 02/04/2020.
-//
-
 import SwiftUI
-// LEARNING COMMENTS:
-// self = exactly equivalent to the instance it's a property of
-// use it to refer to the current instance within its own instance methods
-//usually when a parameter name for an instance method has the same name as a property of that instance
-// because parameter name takes preference so we have to refer to the property in a more qualified way to differentiate
-// that's what self is for
-// kind of like this. property in other languages
 
-//struct StadiumList: View {
+// Define sorting options
+enum SortOption: String, CaseIterable {
+    case name = "Name A-Z"
+    case club = "Club A-Z"
+    case county = "County"
+}
+
 struct StadiumList<DetailView: View>: View {
-    // this handles the userData, i.e. what we get from the models and what the user selects as favourites (constantly changing). EnvironmentObject used because the object should be an observable object, needed multiple times.
     @EnvironmentObject var userData: UserData
     @State private var viewIndex = 0
-
-    var stadiums = [Stadium]()
+    @State private var sortOption = SortOption.name
     
+    var stadiums = [Stadium]()
     let detailViewProducer: (Stadium) -> DetailView
- 
+    
+    // Computed property to get sorted and sectioned stadiums
+    private var sectionedStadiums: [(Stadium.Category, [Stadium])] {
+        let stadiumsToUse = viewIndex == 0 ? userData.stadiums : Helper.getFavourites()
+        
+        // Sort stadiums based on selected option
+        let sortedStadiums = stadiumsToUse.sorted { stadium1, stadium2 in
+            switch sortOption {
+            case .name:
+                return stadium1.name < stadium2.name
+            case .club:
+                return stadium1.club < stadium2.club
+            case .county:
+                return stadium1.county < stadium2.county
+            }
+        }
+        
+        // Group by category
+        let grouped = Dictionary(grouping: sortedStadiums) { $0.category }
+        
+        // Convert to array of tuples and sort by category
+        return Stadium.Category.allCases.compactMap { category in
+            guard let stadiums = grouped[category] else { return nil }
+            return (category, stadiums)
+        }
+    }
+    
     var body: some View {
-             // copy from l
-        // check view, remove MV
         VStack {
+            // Platform-specific picker style
             #if os(watchOS)
-            Picker(selection: $viewIndex, label:
-                Text("")) {
+            Picker(selection: $viewIndex, label: Text("")) {
                 Text("Stadiums").tag(0)
                 Text("Favourites").tag(1)
             }
             .pickerStyle(DefaultPickerStyle())
             #else
-            Picker(selection: $viewIndex, label:
-                 Text("")) {
-                 Text("Stadiums").tag(0)
-                 Text("Favourites").tag(1)
-             }
+            Picker(selection: $viewIndex, label: Text("")) {
+                Text("Stadiums").tag(0)
+                Text("Favourites").tag(1)
+            }
             .pickerStyle(SegmentedPickerStyle())
             #endif
-            // either change the view to a slimmed-down SD or stay with it: memory issue.
-            if viewIndex == 0 {
-                List(userData.stadiums, id: \.id) {
-                    stadium in SlimStadium(stadium: stadium)
-                }
-            }else if viewIndex == 1 {
-                    List(Helper.getFavourites(), id: \.id) { stadium in
-                    SlimStadium(stadium: stadium)
-                }
-            }            
             
-           }
-            
+            // Sort option picker
+            #if os(watchOS)
+            Picker(selection: $sortOption, label: Text("Sort by")) {
+                ForEach(SortOption.allCases, id: \.self) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+            .pickerStyle(DefaultPickerStyle())
+            .padding(.horizontal)
+            #else
+            Picker(selection: $sortOption, label: Text("Sort by")) {
+                ForEach(SortOption.allCases, id: \.self) { option in
+                    Text(option.rawValue).tag(option)
+                }
+            }
+            .pickerStyle(SegmentedPickerStyle())
+            .padding(.horizontal)
+            #endif
+
+            // Sectioned list
+            List {
+                ForEach(sectionedStadiums, id: \.0) { section in
+                    Section(header: Text(section.0.rawValue)) {
+                        ForEach(section.1, id: \.id) { stadium in
+                            NavigationLink(
+                                destination: detailViewProducer(stadium)
+                            ) {
+                                SlimStadium(stadium: stadium)
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
 }
 
 #if os(watchOS)
@@ -65,42 +101,9 @@ typealias PreviewDetailView = WatchStadiumDetail
 typealias PreviewDetailView = StadiumDetail
 #endif
 
-
-
-
 struct StadiumList_Previews: PreviewProvider {
     static var previews: some View {
-            StadiumList { PreviewDetailView(stadium: $0) }
-                .environmentObject(UserData())
-        }
+        StadiumList { PreviewDetailView(stadium: $0) }
+            .environmentObject(UserData())
+    }
 }
-
-// LEARNING COMMENTS PART TWO:
-// environmentObject(_:) modifier: used so views further down in the view hierarchy can read data objects that have been passed down
-// binding: controls storage for a value so we can pass data around to different views that need to read/write it.
-//    var body: some View {
-//
-//
-//
-//        List {
-//                // allows the user to only see their visited/favorite stadiums.
-//                Toggle(isOn: $userData.showFavoritesOnly) {
-//                Text("Visited only")
-//                }
-//
-//                ForEach(userData.stadiums) { stadium in //  a really weird for loop initialising the list
-//                if !self.userData.showFavoritesOnly || stadium.favourite {
-//                    NavigationLink(destination: StadiumDetail(stadium: stadium).environmentObject(self.userData)) { // this links it to the clicky part on nav menus - good stuff
-//                        StadiumRow(stadium: stadium) // using collections of Stadiums directly now we don't need the id parameter (because we are identifiable as declared in stadium.swift)
-//                }
-//            }
-//
-//        }
-//        .navigationBarTitle(Text("Stadiums of England"))
-//
-//
-//        }
-//    }
-//}
-// List(stadiums, id: \.id) { stadium in
-       //            StadiumRow(stadium: stadium).environmentObject(self.userData)
