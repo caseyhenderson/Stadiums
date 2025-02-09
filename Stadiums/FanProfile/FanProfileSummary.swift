@@ -1,60 +1,131 @@
-//
-//  FanProfileSummary.swift
-//  Stadiums
-//
-//  Created by Casey Henderson on 21/07/2020.
-//  Copyright © 2020 Casey Henderson. All rights reserved.
-//
-
 import SwiftUI
 
-
 struct FanProfileSummary: View {
-//    @State var favs = [Helper.getFavourites()]
     @State var numberOfFavs = Helper.getNumberFavs()
     @EnvironmentObject var userData: UserData
     @ObservedObject var settingsStore: SettingsStore = SettingsStore()
     @State var clubFav: [Club] = [.arsenal, .doncaster, .burton, .oxford, .portsmouth]
     var profile: Profile
-//    static let goalFormat: DateFormatter = {
-//        let formatter = DateFormatter()
-//        formatter.dateStyle = .long
-//        formatter.timeStyle = .none
-//        return formatter
-//    }()
-
-    var body: some View {
+    
+    private var leagueProgress: [LeagueProgress] {
+        let favorites = Helper.getFavourites()
         
-        List {
-            Text(profile.fanname)
-                .bold()
-                .font(.title)
+        return Stadium.Category.allCases.map { category in
+            let stadiumsInLeague = userData.stadiums.filter { $0.category == category }
+            let completedInLeague = favorites.filter { $0.category == category }
             
-            Text("Notifications: \(self.profile.notificationPreference ? "On": "Off" )")
-            Text("Favourite club: \(settingsStore.clubFav.rawValue)")
-            
-            
-//            Text("Goal Date: \(self.profile.goalDate, formatter: Self.goalFormat)")
-//
-            VStack(alignment: .leading) {
-                Text("Stadium Progress")
-                    .font(.headline)
-                ScrollView {
-                    HStack {
-                        viewEvaluator()
-                    }
-                .frame(height: 140)
-                }
-//
-//            VStack(alignment: .leading) {
-//                Text("Recent Hikes")
-//                    .font(.headline)
-//
-//                HikeView(hike: hikeData[0])
-//            }
+            return LeagueProgress(
+                category: category,
+                completed: completedInLeague.count,
+                total: stadiumsInLeague.count
+            )
         }
     }
+    
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                // Profile Header
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(profile.fanname)
+                        .bold()
+                        .font(.title)
+                    
+                    Text("Notifications: \(self.profile.notificationPreference ? "On": "Off" )")
+                    Text("Favourite club: \(settingsStore.clubFav.rawValue)")
+                }
+                .padding(.horizontal)
+                
+                // Overall Progress Section
+                VStack(alignment: .leading) {
+                    Text("Overall Progress")
+                        .font(.headline)
+                        .padding(.horizontal)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 15) {
+                            viewEvaluator()
+                        }
+                        .padding()
+                    }
+                }
+                
+                // League Progress Section
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("League Progress")
+                        .font(.headline)
+                        .padding(.horizontal)
+                    
+                    // League Completion Badges
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 15) {
+                            ForEach(leagueProgress, id: \.category) { progress in
+                                if progress.isComplete {
+                                    StadBadge(name: getLeagueCompletionBadge(for: progress.category))
+                                }
+                            }
+                        }
+                        .padding()
+                    }
+                    
+                    // League Progress Bars
+                    VStack(spacing: 15) {
+                        ForEach(leagueProgress, id: \.category) { progress in
+                            VStack(alignment: .leading, spacing: 5) {
+                                HStack {
+                                    Text(progress.category.rawValue)
+                                        .font(.subheadline)
+                                    Spacer()
+                                    Text(progress.description)
+                                        .font(.subheadline)
+                                        .foregroundColor(.secondary)
+                                }
+                                
+                                CustomProgressBar(
+                                    value: Double(progress.completed),
+                                    total: Double(progress.total),
+                                    color: getColorForLeague(progress.category)
+                                )
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+                }
+            }
+            .padding(.vertical)
+        }
     }
+    
+    private func getColorForLeague(_ category: Stadium.Category) -> Color {
+        switch category {
+        case .premierleague:
+            return .purple
+        case .championship:
+            return .blue
+        case .leagueone:
+            return .green
+        case .leaguetwo:
+            return .orange
+        case .international:
+            return .red
+        }
+    }
+    
+    private func getLeagueCompletionBadge(for category: Stadium.Category) -> String {
+        switch category {
+        case .premierleague:
+            return "Premier Collector! (All Premier League Stadiums) 🏆"
+        case .championship:
+            return "Championship Champion! (All Championship Stadiums) 🏆"
+        case .leagueone:
+            return "League One Legend! (All League One Stadiums) 🏆"
+        case .leaguetwo:
+            return "League Two Leader! (All League Two Stadiums) 🏆"
+        case .international:
+            return "International Icon! (All International Venues) 🏆"
+        }
+    }
+    
     func viewEvaluator() -> AnyView {
         switch numberOfFavs {
         case 0: return AnyView(StadBadge(name: "Getting started!"))
@@ -74,21 +145,51 @@ struct FanProfileSummary: View {
     }
 }
 
-struct ProfileSummary_Previews: PreviewProvider {
-    static var previews: some View {
-        FanProfileSummary(profile: Profile.default)
+struct LeagueProgress {
+    let category: Stadium.Category
+    let completed: Int
+    let total: Int
+    
+    var isComplete: Bool {
+        return completed == total
+    }
+    
+    var description: String {
+        return "\(completed)/\(total) \(category.rawValue) stadiums"
     }
 }
 
+struct CustomProgressBar: View {
+    let value: Double
+    let total: Double
+    var color: Color = .blue
+    
+    private var percentage: Double {
+        min(max(value / total, 0.0), 1.0)
+    }
+    
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Rectangle()
+                    .frame(width: geometry.size.width, height: 8)
+                    .opacity(0.3)
+                    .foregroundColor(Color.gray)
+                
+                Rectangle()
+                    .frame(width: CGFloat(percentage) * geometry.size.width, height: 8)
+                    .foregroundColor(color)
+                    .animation(.linear)
+            }
+            .cornerRadius(4)
+        }
+        .frame(height: 8)
+    }
+}
 
-// LOGIC: displaying different UI elements (badges) depending on the number of favourites
-// need to access favourites as it is at the time
-// if favs >= 10: ten badges
-// if favs >= 20 ten, 20
-//etc..
-// check favourites numbers.
-
-// helper? new method to get number? iterate through list of stads, number of favs
-// notes for improvement: this badge and this badge and this badge .....
-// more than 1
-// return multiple views? is it possible? is it necessary?
+struct FanProfileSummary_Previews: PreviewProvider {
+    static var previews: some View {
+        FanProfileSummary(profile: Profile.default)
+            .environmentObject(UserData())
+    }
+}

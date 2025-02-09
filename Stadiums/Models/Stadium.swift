@@ -33,7 +33,7 @@ struct Stadium: Hashable, Codable, Identifiable {
     }
     // nice big enum for category, containing all the cases. Featured almost treated as its own league here.
     public enum Category: String, CaseIterable, Codable, Hashable {
-        case featured = "Featured"
+//        case featured = "Featured"
         case international = "International"
         case premierleague = "Premier League"
         case championship = "EFL Championship"
