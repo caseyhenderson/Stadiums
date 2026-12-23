@@ -1,0 +1,13 @@
+# Build output
+.build/
+DerivedData/
+
+# Personal Xcode state
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Personal Claude Code settings
+.claude/settings.local.json
+.claude/.cc-writes/
