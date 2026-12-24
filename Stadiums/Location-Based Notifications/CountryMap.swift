@@ -23,23 +23,26 @@ struct CountryMap: UIViewRepresentable {
     public var longDelta = 15.0
     
     func makeUIView(context: Context) -> MKMapView {
-        MKMapView(frame: .zero)
-        
+        let map = MKMapView(frame: .zero)
+        map.addAnnotations(Self.pins(for: stadiumData))
+        return map
     }
-    // This populates the view with the map pins/annotations for each and every stadium. It also defines span and region for the map, centering it on the centre point of England.
+    // Defines span and region for the map, centering it on the centre point of England.
     func updateUIView(_ uiView: MKMapView, context: Context) {
         let span = MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: longDelta)
         let region = MKCoordinateRegion(center:coordinate, span: span)
         uiView.setRegion(region, animated: true)
-        for increment in 0...91 {
-            let testLocation = stadiumData[increment].locationCoordinate
-            let annotation = MKPointAnnotation()
-            annotation.coordinate = testLocation
-            annotation.title = stadiumData[increment].name
-            annotation.subtitle = stadiumData[increment].club
-            uiView.addAnnotation(annotation)
+    }
+
+    /// One pin for each stadium. They're added once, when the map is made, so updates don't duplicate them.
+    static func pins(for stadiums: [Stadium]) -> [MKPointAnnotation] {
+        stadiums.map { stadium in
+            let pin = MKPointAnnotation()
+            pin.coordinate = stadium.locationCoordinate
+            pin.title = stadium.name
+            pin.subtitle = stadium.club
+            return pin
         }
-        
     }
     
 }

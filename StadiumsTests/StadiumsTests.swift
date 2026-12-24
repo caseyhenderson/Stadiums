@@ -62,6 +62,10 @@ class StadiumDataTests: XCTestCase {
         }
     }
 
+    func testEveryStadiumHasAMapPin() {
+        XCTAssertEqual(CountryMap.pins(for: stadiumData).map(\.title), stadiumData.map(\.name))
+    }
+
     func testEveryWikipediaLinkIsAValidURL() {
         for stadium in stadiumData {
             XCTAssertEqual(URL(string: stadium.wikiLink)?.host, "en.wikipedia.org", stadium.name)
