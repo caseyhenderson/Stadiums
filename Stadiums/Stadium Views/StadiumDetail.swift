@@ -79,10 +79,8 @@ struct StadiumDetail: View {
                     Button("Share") {
                         self.isShareViewPresented = true
                     }
-                    .sheet(isPresented: $isShareViewPresented, onDismiss: {
-                        print("Dismiss")
-                    }, content: {
-                        ActivityViewController(shareItems: [NSURL(string: self.stadium.wikiLink)!] as [Any], appActivities: nil) })
+                    .sheet(isPresented: $isShareViewPresented, content: {
+                        ActivityViewController(shareItems: [URL(string: self.stadium.wikiLink)].compactMap { $0 }, appActivities: nil) })
 
             }
 

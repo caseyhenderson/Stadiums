@@ -41,12 +41,6 @@ struct FavouritesStorage {
         let name: String
     }
 
-    /// Lets one damaged record be skipped without losing the others.
-    private struct Skippable<Value: Decodable>: Decodable {
-        let value: Value?
-        init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
-    }
-
     static func convert(_ oldData: Data) -> Set<Int>? {
         guard let records = try? JSONDecoder().decode([Skippable<OldFavourite>].self, from: oldData) else { return nil }
         return Set(records.compactMap(\.value).map(currentID))

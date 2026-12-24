@@ -126,7 +126,7 @@ struct FanProfileSummary: View {
     }
     
     func viewEvaluator(numberOfFavs: Int, total: Int) -> AnyView {
-        if numberOfFavs == total { return AnyView(StadBadge(name: "Champion! All Stadiums complete!")) }
+        if total > 0 && numberOfFavs == total { return AnyView(StadBadge(name: "Champion! All Stadiums complete!")) }
         switch numberOfFavs {
         case 0: return AnyView(StadBadge(name: "Getting started!"))
         case 1...9: return AnyView(StadBadge(name: "The Journey Begins (1+ Stadiums)"))
@@ -164,7 +164,7 @@ struct CustomProgressBar: View {
     var color: Color = .blue
     
     private var percentage: Double {
-        min(max(value / total, 0.0), 1.0)
+        total > 0 ? min(max(value / total, 0.0), 1.0) : 0
     }
     
     var body: some View {

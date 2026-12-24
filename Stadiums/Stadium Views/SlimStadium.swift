@@ -17,9 +17,6 @@ struct SlimStadium: View {
     
     @State var stadium: Stadium
     
-    var stadiumIndex: Int {
-        userData.stadiums.firstIndex(where: { $0.id == stadium.id })!
-    }
     var body: some View {
         // layout: First the link to StadiumDetail (where the user can perform the 'favourite' action, check map, etc). Then the image, and then the name.
         Group {

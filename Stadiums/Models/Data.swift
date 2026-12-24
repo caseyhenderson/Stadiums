@@ -11,29 +11,23 @@ import SwiftUI
 import CoreLocation
 import ImageIO
 
-// This is the model, from which we extract data from the JSON
-let stadiumData: [Stadium] = load("stadiumData.json")
-// stadiumData is our variable for this
-func load<T: Decodable>(_ filename: String) -> T {
-    let data: Data
-    // error handling, standard stuff.
-    guard let file = Bundle.main.url(forResource: filename, withExtension: nil)
-        else {
-            fatalError("Couldn't find \(filename) in main bundle.")
-    }
-    
-    do {
-        data = try Data(contentsOf: file)
-    } catch {
-        fatalError("Couldn't load \(filename) from main bundle:\n\(error)")
-    }
-    
-    do {
-        let decoder = JSONDecoder()
-        return try decoder.decode(T.self, from: data)
-    } catch {
-        fatalError("Couldn't parse \(filename) as \(T.self):\n\(error)")
-    }
+/// The stadiums supplied with the app.
+let stadiumData: [Stadium] = {
+    guard let file = Bundle.main.url(forResource: "stadiumData", withExtension: "json"),
+          let data = try? Data(contentsOf: file) else { return [] }
+    return decodeStadiums(from: data)
+}()
+
+/// Skips any stadium that can't be read, such as one in an unknown league, and keeps the rest.
+func decodeStadiums(from data: Data) -> [Stadium] {
+    let records = try? JSONDecoder().decode([Skippable<Stadium>].self, from: data)
+    return records?.compactMap(\.value) ?? []
+}
+
+/// Lets one damaged record in a list be skipped without losing the others.
+struct Skippable<Value: Decodable>: Decodable {
+    let value: Value?
+    init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
 }
 
 /// Loads the stadium photos and keeps them for reuse. All photos are .jpg.

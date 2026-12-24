@@ -25,6 +25,16 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(Set(stadiumData.map(\.name)).count, 93)
     }
 
+    func testUnreadableStadiumsAreSkippedAndTheRestAreKept() throws {
+        let file = try XCTUnwrap(Bundle.main.url(forResource: "stadiumData", withExtension: "json"))
+        var records = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [[String: Any]])
+        records[0]["category"] = "National League"
+        records[1]["name"] = nil
+        let stadiums = decodeStadiums(from: try JSONSerialization.data(withJSONObject: records))
+        XCTAssertEqual(stadiums, Array(stadiumData.dropFirst(2)))
+        XCTAssertEqual(decodeStadiums(from: Data("not JSON".utf8)), [])
+    }
+
     func testStadiumsPerLeague() {
         let counts = Dictionary(grouping: stadiumData, by: \.category).mapValues(\.count)
         XCTAssertEqual(counts, [.international: 1, .premierleague: 20, .championship: 24, .leagueone: 24, .leaguetwo: 24])

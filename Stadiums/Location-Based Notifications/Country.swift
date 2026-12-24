@@ -9,15 +9,9 @@
 import SwiftUI
 
 struct Country: View {
-    //bring in all the objects we need: the map's been pre-populated in CountryMap.
-    @EnvironmentObject var userData: UserData
-    var stadium: Stadium
-    var stadiumIndex: Int {
-        userData.stadiums.firstIndex(where: { $0.id == stadium.id })!
-    }
     // view that brings in CountryMap
     var body: some View {
-        CountryMap(coordinate: stadium.locationCoordinate, stadium: stadiumData[0])
+        CountryMap()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .edgesIgnoringSafeArea(.all)
             // change if needed to .top
@@ -27,6 +21,6 @@ struct Country: View {
 
 struct Country_Previews: PreviewProvider {
     static var previews: some View {
-        Country(stadium: stadiumData[0])
+        Country()
     }
 }
