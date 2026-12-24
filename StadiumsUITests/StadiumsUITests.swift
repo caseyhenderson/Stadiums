@@ -5,39 +5,71 @@
 //  Created by Casey Henderson on 02/04/2020.
 //  Copyright © 2020 Casey Henderson. All rights reserved.
 //
+// These tests record what the main screens show today.
 
 import XCTest
 
 class StadiumsUITests: XCTestCase {
+    private let app = XCUIApplication()
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
+        XCUIDevice.shared.orientation = .portrait
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    func testProfileShowsLeagueProgressForSavedFavourites() {
+        launch(favourites: [("Anfield", "Premier League"), ("Villa Park", "Premier League"), ("Wembley", "International")])
+        app.buttons["User Profile"].firstMatch.tap()
+
+        XCTAssertTrue(app.staticTexts["2/20 Premier League stadiums"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1/1 International stadiums"].exists)
+        XCTAssertTrue(app.staticTexts["0/24 EFL Championship stadiums"].exists)
+        XCTAssertTrue(app.staticTexts["Badge for The Journey Begins (1+ Stadiums)."].exists)
+        XCTAssertTrue(app.staticTexts["Badge for International Icon! (All International Venues) 🏆."].exists)
     }
 
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
-        app.launch()
+    func testFavouritesListShowsOnlySavedFavourites() {
+        launch(favourites: [("Anfield", "Premier League")])
+        openFullList()
+        XCTAssertTrue(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
 
-        // Use recording to get started writing UI tests.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        app.buttons["Favourites"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Anfield (Test F.C.)"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
     }
 
-    func testLaunchPerformance() throws {
-        if #available(macOS 10.15, iOS 13.0, tvOS 13.0, *) {
-            // This measures how long it takes to launch your application.
-            measure(metrics: [XCTOSSignpostMetric.applicationLaunch]) {
-                XCUIApplication().launch()
-            }
+    func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        XCTAssertTrue(app.buttons["View on Wikipedia"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Merseyside"].exists)
+
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["View on Wikipedia"].exists)
+    }
+
+    // MARK: - Helpers
+
+    /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
+    private func launch(favourites: [(name: String, league: String)]) {
+        let records: [[String: Any]] = favourites.enumerated().map { index, favourite in
+            ["id": index, "name": favourite.name, "imageName": "anfield", "county": "Test", "club": "Test F.C.",
+             "coordinates": ["latitude": 53.4, "longitude": -2.9], "category": favourite.league,
+             "isFavorite": false, "favourite": false, "isFeatured": false,
+             "wikiLink": "https://en.wikipedia.org/wiki/Anfield", "credit": "Test"]
         }
+        let data = try! JSONSerialization.data(withJSONObject: records)
+        let hex = data.map { String(format: "%02x", $0) }.joined()
+        app.launchArguments = ["-favourites", "<\(hex)>"]
+        app.launch()
+    }
+
+    private func openFullList() {
+        let link = app.staticTexts["See All"]
+        for _ in 0..<12 where !(link.exists && link.isHittable) { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
     }
 }
