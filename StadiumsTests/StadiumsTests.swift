@@ -159,7 +159,9 @@ class FavouritesTests: XCTestCase {
     }
 
     func testReservedIDsAreNeverUsedByAStadium() {
-        XCTAssertTrue(Set(stadiumData.map(\.id)).isDisjoint(with: [2001, 2002, 2003, 1078, 1020]))
+        XCTAssertTrue(Set(stadiumData.map(\.id)).isDisjoint(with: [
+            2001, 2002, 2003, 1013, 1020, 1047, 1078, 1007, 1016, 1018, 1054, 1081, 1094,
+        ]))
     }
 
     func testDamagedRecordIsSkippedAndTheRestAreKept() {
@@ -174,11 +176,28 @@ class FavouritesTests: XCTestCase {
     }
 
     func testStadiumThatLeftTheDataIsKeptButNotCounted() throws {
-        defaults.set([1021, 1083], forKey: FavouritesStorage.key)
+        defaults.set([1013, 1083], forKey: FavouritesStorage.key)
         let userData = makeUserData()
         XCTAssertEqual(userData.favourites.map(\.id), [1083])
         userData.toggleFavourite(try stadium(1002))
-        XCTAssertEqual(makeUserData().favouriteIDs, [1002, 1021, 1083])
+        XCTAssertEqual(makeUserData().favouriteIDs, [1002, 1013, 1083])
+    }
+
+    func testVisitsToGroundsTheClubHasLeftAreSavedButNotCounted() throws {
+        defaults.set([1054, 1081], forKey: FavouritesStorage.key) // Griffin Park and Goodison Park
+        let userData = makeUserData()
+        XCTAssertEqual(userData.favourites, [])
+        let everton = try XCTUnwrap(stadiumData.first { $0.clubID == "everton" })
+        let brentford = try XCTUnwrap(stadiumData.first { $0.clubID == "brentford" })
+        XCTAssertFalse(userData.isFavourite(everton), "An old visit doesn't count for the new ground")
+        XCTAssertFalse(userData.isFavourite(brentford))
+        userData.toggleFavourite(everton)
+        XCTAssertEqual(makeUserData().favouriteIDs, [1054, 1081, 1102])
+    }
+
+    func testOldVisitsToReturningGroundsCountAgain() {
+        defaults.set([1021, 1044], forKey: FavouritesStorage.key)
+        XCTAssertEqual(Set(makeUserData().favourites.map(\.name)), ["Boundary Park", "Spotland"])
     }
 
     private func makeUserData() -> UserData {
@@ -246,20 +265,20 @@ class WantToVisitTests: XCTestCase {
     }
 
     func testExistingVisitsAreUntouchedByTheUpdate() throws {
-        defaults.set([1021, 1083], forKey: "favouriteStadiumIDs")
+        defaults.set([1013, 1083], forKey: "favouriteStadiumIDs")
         let userData = relaunch()
-        XCTAssertEqual(userData.favouriteIDs, [1021, 1083])
+        XCTAssertEqual(userData.favouriteIDs, [1013, 1083])
         XCTAssertEqual(userData.wantToVisitIDs, [])
         userData.toggleWantToVisit(try stadium(1002))
-        XCTAssertEqual(relaunch().favouriteIDs, [1021, 1083])
+        XCTAssertEqual(relaunch().favouriteIDs, [1013, 1083])
     }
 
     func testStadiumThatLeftTheDataIsKeptButNotShown() throws {
-        defaults.set([1021, 1083], forKey: WantToVisitStorage.key)
+        defaults.set([1013, 1083], forKey: WantToVisitStorage.key)
         let userData = relaunch()
         XCTAssertEqual(userData.wantToVisit.map(\.id), [1083])
         userData.toggleWantToVisit(try stadium(1002))
-        XCTAssertEqual(relaunch().wantToVisitIDs, [1002, 1021, 1083])
+        XCTAssertEqual(relaunch().wantToVisitIDs, [1002, 1013, 1083])
     }
 
     private func relaunch() -> UserData {
@@ -313,7 +332,7 @@ class StadiumAlertsTests: XCTestCase {
         let liverpool = CLLocation(latitude: 53.4308, longitude: -2.9608)
         let nearest = StadiumAlerts.nearestStadiums(to: liverpool, in: stadiumData)
         XCTAssertEqual(nearest.count, 20)
-        XCTAssertEqual(nearest.prefix(2).map(\.id), [1083, 1081], "Anfield, then Goodison Park")
+        XCTAssertEqual(nearest.prefix(2).map(\.id), [1083, 1102], "Anfield, then Bramley-Moore Dock")
         XCTAssertFalse(nearest.contains { $0.id == 1002 }, "Wembley is too far away")
     }
 
@@ -362,9 +381,9 @@ class StadiumAlertsTests: XCTestCase {
         alerts.setWantToVisit(stadiumData.filter { $0.id == 1002 })
         XCTAssertEqual(scheduler.pending, ["stadium-1002"])
 
-        alerts.setWantToVisit(stadiumData.filter { [1002, 1081].contains($0.id) })
+        alerts.setWantToVisit(stadiumData.filter { [1002, 1102].contains($0.id) })
         location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
-        XCTAssertEqual(scheduler.pending, ["stadium-1002", "stadium-1081"])
+        XCTAssertEqual(scheduler.pending, ["stadium-1002", "stadium-1102"])
     }
 
     func testEmptyListWatchesNothingAndClearsAlertsFromEarlierVersions() {
@@ -520,6 +539,16 @@ class FavouriteClubTests: XCTestCase {
             defaults.removePersistentDomain(forName: suite)
             defaults.set(old, forKey: "clubFav")
             XCTAssertEqual(storage.load().name, new)
+        }
+    }
+
+    func testFansOfClubsThatLeftTheDataKeepTheirClub() {
+        let cases = ["barrow": "Barrow", "carlisle-united": "Carlisle United",
+                     "harrogate-town": "Harrogate Town", "morecambe": "Morecambe"]
+        for (id, name) in cases {
+            XCTAssertFalse(stadiumData.contains { $0.clubID == id }, id)
+            defaults.set(id, forKey: "favouriteClubID")
+            XCTAssertEqual(storage.load().name, name)
         }
     }
 

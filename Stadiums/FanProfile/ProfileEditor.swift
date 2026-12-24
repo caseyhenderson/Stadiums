@@ -59,7 +59,11 @@ struct FavouriteClubStorage {
     }
 
     private static let formerClubs = [
+        "barrow": "Barrow",
+        "carlisle-united": "Carlisle United",
         "forest-green-rovers": "Forest Green Rovers",
+        "harrogate-town": "Harrogate Town",
+        "morecambe": "Morecambe",
         "oldham-athletic": "Oldham Athletic",
         "rochdale": "Rochdale",
         "scunthorpe-united": "Scunthorpe United",
