@@ -83,7 +83,8 @@ struct StadiumList<DetailView: View>: View {
                     Section(header: Text(section.0.rawValue)) {
                         ForEach(section.1, id: \.id) { stadium in
                             NavigationLink(
-                                destination: detailViewProducer(stadium)
+                                // watchOS doesn't pass shared data on to a new screen, so do it here.
+                                destination: detailViewProducer(stadium).environmentObject(userData)
                             ) {
                                 SlimStadium(stadium: stadium)
                             }

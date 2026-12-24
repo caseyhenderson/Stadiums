@@ -22,7 +22,7 @@ struct SlimStadium: View {
         Group {
             #if os(watchOS)
                 VStack(alignment: .leading){
-                    NavigationLink(destination: WatchStadiumDetail(stadium: stadium)) {
+                    NavigationLink(destination: WatchStadiumDetail(stadium: stadium).environmentObject(userData)) {
                         stadium.image
                             .resizable()
                             .frame(width: 50, height: 50)
