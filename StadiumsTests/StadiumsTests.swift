@@ -11,6 +11,7 @@
 import XCTest
 import SwiftUI
 import CoreLocation
+import UserNotifications
 @testable import Stadiums
 
 // MARK: - Stadium data
@@ -172,6 +173,53 @@ class FavouritesTests: XCTestCase {
 
     private func stadium(_ id: Int) throws -> Stadium {
         try XCTUnwrap(stadiumData.first { $0.id == id })
+    }
+}
+
+// MARK: - Stadium alerts
+
+class StadiumAlertsTests: XCTestCase {
+    func testAppHasLocationPermissionText() {
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String,
+                       "Stadiums uses your location to alert you when you're near a football stadium.")
+    }
+
+    func testNotificationsAreOffUntilChosenAndTheChoiceIsSaved() throws {
+        let suite = "StadiumAlertsTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+
+        XCTAssertFalse(relaunch().profile.notificationPreference)
+        relaunch().profile.notificationPreference = true
+        XCTAssertTrue(relaunch().profile.notificationPreference)
+        relaunch().profile.notificationPreference = false
+        XCTAssertFalse(relaunch().profile.notificationPreference)
+    }
+
+    func testWatchesTheTwentyNearestStadiumsClosestFirst() {
+        let liverpool = CLLocation(latitude: 53.4308, longitude: -2.9608)
+        let nearest = StadiumAlerts.nearestStadiums(to: liverpool, in: stadiumData)
+        XCTAssertEqual(nearest.count, 20)
+        XCTAssertEqual(nearest.prefix(2).map(\.id), [1083, 1081], "Anfield, then Goodison Park")
+        XCTAssertFalse(nearest.contains { $0.id == 1002 }, "Wembley is too far away")
+    }
+
+    func testAlertFiresOnceOnArrivingWithin500Metres() throws {
+        let anfield = try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+        let request = StadiumAlerts.request(for: anfield)
+        XCTAssertEqual(request.content.title, "You're near Anfield")
+        XCTAssertEqual(request.content.body, "Home of Liverpool F.C. Open Stadiums to mark your visit.")
+
+        let trigger = try XCTUnwrap(request.trigger as? UNLocationNotificationTrigger)
+        let region = try XCTUnwrap(trigger.region as? CLCircularRegion)
+        XCTAssertFalse(trigger.repeats)
+        XCTAssertTrue(region.notifyOnEntry)
+        XCTAssertFalse(region.notifyOnExit)
+        XCTAssertEqual(region.radius, 500)
+        XCTAssertEqual(region.center.latitude, anfield.locationCoordinate.latitude)
+        XCTAssertEqual(region.center.longitude, anfield.locationCoordinate.longitude)
     }
 }
 

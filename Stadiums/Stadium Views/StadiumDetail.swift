@@ -8,7 +8,6 @@
 
 import SwiftUI
 import MapKit
-import UserNotifications
 import UIKit
 
 
@@ -18,9 +17,6 @@ struct StadiumDetail: View {
         @State var stadium: Stadium
         @State private var isShareViewPresented: Bool = false
 
-//        let locationNotificationScheduler = LocationNotificationScheduler()
-//        var notificationInfo =                LocationNotificationInfo(notificationId: stadium.name, locationId: stadium.county, radius: 500.0, latitude: stadium.locationCoordinate.latitude, longitude: stadium.locationCoordinate.longitude, title: stadium.name, body: stadium.club, data: ["location": "Location"])
-        // schedule notification when near the stadium, using the example of a button
         var body: some View {
   
         //contained in a vstack for layout purposes
@@ -87,9 +83,6 @@ struct StadiumDetail: View {
                         print("Dismiss")
                     }, content: {
                         ActivityViewController(shareItems: [NSURL(string: self.stadium.wikiLink)!] as [Any], appActivities: nil) })
-//                    Button("Schedule", action: { locationNotificationScheduler.requestNotification(with: notificationInfo)})
-//                                
-//                }
 
             }
 

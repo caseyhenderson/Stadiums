@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FanProfileSummary: View {
     @EnvironmentObject var userData: UserData
+    @EnvironmentObject var stadiumAlerts: StadiumAlerts
     @ObservedObject var settingsStore: SettingsStore = SettingsStore()
     @State var clubFav: [Club] = [.arsenal, .doncaster, .burton, .oxford, .portsmouth]
     var profile: Profile
@@ -30,7 +31,7 @@ struct FanProfileSummary: View {
                         .bold()
                         .font(.title)
                     
-                    Text("Notifications: \(self.profile.notificationPreference ? "On": "Off" )")
+                    Text("Notifications: \(stadiumAlerts.status.rawValue)")
                     Text("Favourite club: \(settingsStore.clubFav.rawValue)")
                 }
                 .padding(.horizontal)
@@ -190,5 +191,6 @@ struct FanProfileSummary_Previews: PreviewProvider {
     static var previews: some View {
         FanProfileSummary(profile: Profile.default)
             .environmentObject(UserData())
+            .environmentObject(StadiumAlerts())
     }
 }

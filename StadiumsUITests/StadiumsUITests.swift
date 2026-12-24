@@ -8,6 +8,7 @@
 // These tests record what the main screens show today.
 
 import XCTest
+import CoreLocation
 
 class StadiumsUITests: XCTestCase {
     private let app = XCUIApplication()
@@ -50,12 +51,58 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["View on Wikipedia"].exists)
     }
 
+    /// Turns notifications on, travels to Anfield with the app closed, then turns them off again.
+    func testArrivingAtAStadiumSendsAnAlert() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.resetAuthorizationStatus(for: .location)
+        travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
+        launch(favourites: [])
+        app.buttons["User Profile"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
+
+        toggleNotifications()
+        // iOS asks about notifications only the first time.
+        let allowNotifications = springboard.buttons["Allow"]
+        if allowNotifications.waitForExistence(timeout: 5) { allowNotifications.tap() }
+        let allowLocation = springboard.buttons["Allow While Using App"]
+        XCTAssertTrue(allowLocation.waitForExistence(timeout: 10))
+        XCTAssertTrue(springboard.staticTexts["Stadiums uses your location to alert you when you're near a football stadium."].exists)
+        allowLocation.tap()
+        XCTAssertTrue(app.staticTexts["Notifications: On"].waitForExistence(timeout: 10))
+        sleep(5) // Time to get the location and set up the alerts
+
+        XCUIDevice.shared.press(.home)
+        travel(to: CLLocationCoordinate2D(latitude: 53.4308, longitude: -2.9608))
+        let alert = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "near Anfield")).firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 90))
+        // The banner would cover the Edit button.
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 20))
+
+        app.activate()
+        toggleNotifications()
+        XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
+    }
+
     // MARK: - Helpers
+
+    private func travel(to place: CLLocationCoordinate2D) {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))
+    }
+
+    private func toggleNotifications() {
+        app.buttons["Edit"].firstMatch.tap()
+        let toggle = app.switches["Enable Notifications"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        // The label is part of the switch, so tap the control at its right-hand end.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        app.buttons["Done"].firstMatch.tap()
+    }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
     private func launch(favourites ids: [Int]) {
         let items = ids.map { "<integer>\($0)</integer>" }.joined()
-        app.launchArguments = ["-favouriteStadiumIDs", "<array>\(items)</array>"]
+        app.launchArguments = ["-favouriteStadiumIDs", "<array>\(items)</array>", "-notificationsEnabled", "NO"]
         app.launch()
     }
 

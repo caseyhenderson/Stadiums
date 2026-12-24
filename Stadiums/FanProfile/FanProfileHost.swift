@@ -47,6 +47,6 @@ struct ProfileHost: View {
 
 struct ProfileHost_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileHost().environmentObject(UserData())
+        ProfileHost().environmentObject(UserData()).environmentObject(StadiumAlerts())
     }
 }

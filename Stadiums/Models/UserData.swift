@@ -12,14 +12,20 @@ import Combine
 final class UserData: ObservableObject {
     @Published var showFavoritesOnly = false
     @Published var stadiums = stadiumData
-    @Published var profile = Profile.default
+    @Published var profile = Profile.default {
+        didSet { storage.defaults.set(profile.notificationPreference, forKey: Self.notificationsKey) }
+    }
     @Published private(set) var favouriteIDs: Set<Int>
+
+    static let notificationsKey = "notificationsEnabled"
 
     private let storage: FavouritesStorage
 
     init(storage: FavouritesStorage = FavouritesStorage()) {
         self.storage = storage
         favouriteIDs = storage.load()
+        // Off until the user turns it on.
+        profile.notificationPreference = storage.defaults.bool(forKey: Self.notificationsKey)
     }
 
     /// Saved IDs whose stadium has left the data are kept, but not listed or counted.
