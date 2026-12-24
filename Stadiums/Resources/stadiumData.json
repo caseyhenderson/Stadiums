@@ -37,7 +37,7 @@
     },
     
     {
-        "name": "Vitality Stadium",
+        "name": "Dean Court",
         "category": "Premier League",
         "city": "Bournemouth",
         "county": "Dorset",
@@ -73,7 +73,7 @@
     },
     
     {
-        "name": "The AmEx Stadium",
+        "name": "Falmer Stadium",
         "category": "Premier League",
         "city": "Brighton",
         "county": "Sussex",
@@ -218,7 +218,7 @@
     },
     
     {
-        "name": "Etihad Stadium",
+        "name": "City of Manchester Stadium",
         "category": "Premier League",
         "city": "Manchester",
         "county": "Greater Manchester",
@@ -436,7 +436,7 @@
     },
     
     {
-        "name": "Coventry Building Society Arena",
+        "name": "Coventry Arena",
         "category": "EFL Championship",
         "city": "Birmingham",
         "county": "West Midlands",
@@ -472,7 +472,7 @@
     },
     
     {
-        "name": "KCOM Stadium",
+        "name": "MKM Stadium",
         "category": "EFL Championship",
         "city": "Hull",
         "county": "East Riding of Yorkshire",
@@ -652,7 +652,7 @@
     },
     
     {
-        "name": "The Kiyan Prince Foundation Stadium",
+        "name": "Loftus Road",
         "category": "EFL Championship",
         "city": "London",
         "county": "Greater London",
@@ -850,7 +850,7 @@
     },
     
     {
-        "name": "University of Bolton Stadium",
+        "name": "Toughsheet Community Stadium",
         "category": "EFL League One",
         "city": "Bolton",
         "county": "Greater Manchester",
@@ -977,7 +977,7 @@
     },
     
     {
-        "name": "The John Smith's Stadium",
+        "name": "Kirklees Stadium",
         "category": "EFL League One",
         "city": "Huddersfield",
         "county": "West Yorkshire",
@@ -995,7 +995,7 @@
     },
     
     {
-        "name": "The Breyer Group Stadium",
+        "name": "Brisbane Road",
         "category": "EFL League One",
         "city": "London",
         "county": "London",
@@ -1013,7 +1013,7 @@
     },
     
     {
-        "name": "LNER Stadium",
+        "name": "Sincil Bank",
         "category": "EFL League One",
         "city": "Lincoln",
         "county": "Lincolnshire",
@@ -1067,7 +1067,7 @@
     },
     
     {
-        "name": "Weston Homes Stadium",
+        "name": "London Road",
         "category": "EFL League One",
         "city": "Peterborough",
         "county": "Cambridgeshire",
@@ -1103,7 +1103,7 @@
     },
     
     {
-        "name": "AESSEAL New York Stadium",
+        "name": "New York Stadium",
         "category": "EFL League One",
         "city": "Rotherham",
         "county": "South Yorkshire",
@@ -1121,7 +1121,7 @@
     },
     
     {
-        "name": "Montgomery Waters Meadow",
+        "name": "New Meadow",
         "category": "EFL League One",
         "city": "Shrewsbury",
         "county": "Shropshire",
@@ -1139,7 +1139,7 @@
     },
     
     {
-        "name": "Lamex Stadium",
+        "name": "Broadhall Way",
         "category": "EFL League One",
         "city": "Stevenage",
         "county": "Hertfordshire",
@@ -1175,7 +1175,7 @@
     },
     
     {
-        "name": "DW Stadium",
+        "name": "Brick Community Stadium",
         "category": "EFL League One",
         "city": "Wigan",
         "county": "Greater Manchester",
@@ -1229,7 +1229,7 @@
     },
     
     {
-        "name": "Wham Stadium",
+        "name": "Crown Ground",
         "category": "EFL League Two",
         "city": "Accrington",
         "county": "Lancashire",
@@ -1337,7 +1337,7 @@
     },
     
     {
-        "name": "Jonny-Rocks Stadium",
+        "name": "Whaddon Road",
         "category": "EFL League Two",
         "city": "Cheltenham",
         "county": "Gloucestershire",
@@ -1392,7 +1392,7 @@
     },
     
     {
-        "name": "The Alexandra Stadium",
+        "name": "Gresty Road",
         "category": "EFL League Two",
         "city": "Crewe",
         "county": "Cheshire",
@@ -1410,7 +1410,7 @@
     },
     
     {
-        "name": "Eco-Power Stadium",
+        "name": "Keepmoat Stadium",
         "category": "EFL League Two",
         "city": "Doncaster",
         "county": "South Yorkshire",
@@ -1591,7 +1591,7 @@
     },
     
     {
-        "name": "Peninsula Stadium",
+        "name": "Moor Lane",
         "category": "EFL League Two",
         "city": "Salford",
         "county": "Greater Manchester",

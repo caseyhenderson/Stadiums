@@ -19,6 +19,7 @@ The UI tests change the profile and permissions of the app they run on, so use a
 
 ## Gotchas
 - Every `imageName` in `stadiumData.json` needs a matching `.jpg` in both the iPhone app and watch extension targets. A missing one shows a grey square, and a test fails.
+- Use traditional stadium names, not sponsor names, where there is one.
 - Favourites mean "visited". They are saved in `UserDefaults` as stadium IDs under `favouriteStadiumIDs`. Never change a stadium's ID or give an old one to a different ground.
 - IDs 1013, 1020, 1021, 1044, 1047, 1078 and 2001 to 2003 belong to grounds no longer in the data, and may be in people's saved favourites.
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
