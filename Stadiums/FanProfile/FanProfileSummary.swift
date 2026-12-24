@@ -3,7 +3,6 @@ import SwiftUI
 struct FanProfileSummary: View {
     @EnvironmentObject var userData: UserData
     @EnvironmentObject var stadiumAlerts: StadiumAlerts
-    @State var clubFav: [Club] = [.arsenal, .doncaster, .burton, .oxford, .portsmouth]
     var profile: Profile
     
     private var leagueProgress: [LeagueProgress] {
@@ -31,7 +30,7 @@ struct FanProfileSummary: View {
                         .font(.title)
                     
                     Text("Notifications: \(stadiumAlerts.status.rawValue)")
-                    Text("Favourite club: \(UserDefaults.clubFav.rawValue)")
+                    Text("Favourite club: \(FavouriteClubStorage().load(from: userData.stadiums).name)")
                 }
                 .padding(.horizontal)
                 

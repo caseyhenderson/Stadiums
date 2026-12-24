@@ -63,7 +63,6 @@
 		9A30351B24D43468007D5086 /* Stadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C51F2435F39000580C20 /* Stadium.swift */; };
 		9A30351D24D43468007D5086 /* UserData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5432436592E00580C20 /* UserData.swift */; };
 		9A30351E24D43468007D5086 /* FanProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476E624C704DE00EB824F /* FanProfile.swift */; };
-		9A30351F24D43468007D5086 /* StadiumRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C53F2435F63500580C20 /* StadiumRow.swift */; };
 		9A30352224D4350D007D5086 /* bloomfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023B248E8396008A81F1 /* bloomfield.jpg */; };
 		9A30352324D4350D007D5086 /* bolton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023E248E8397008A81F1 /* bolton.jpg */; };
 		9A30352424D4350D007D5086 /* dale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2025F248E8419008A81F1 /* dale.jpg */; };
@@ -173,7 +172,6 @@
 		9A35C51D2435EF4900580C20 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C51C2435EF4900580C20 /* MapView.swift */; };
 		9A35C5202435F39000580C20 /* Stadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C51F2435F39000580C20 /* Stadium.swift */; };
 		9A35C5392435F58400580C20 /* stadiumData.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A35C52C2435F58400580C20 /* stadiumData.json */; };
-		9A35C5402435F63500580C20 /* StadiumRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C53F2435F63500580C20 /* StadiumRow.swift */; };
 		9A35C5422435F7EE00580C20 /* StadiumList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5412435F7EE00580C20 /* StadiumList.swift */; };
 		9A35C5442436592E00580C20 /* UserData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5432436592E00580C20 /* UserData.swift */; };
 		9A5E545B24F946530012EA03 /* holker.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545A24F946530012EA03 /* holker.jpg */; };
@@ -393,7 +391,6 @@
 		9A35C51C2435EF4900580C20 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
 		9A35C51F2435F39000580C20 /* Stadium.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stadium.swift; sourceTree = "<group>"; };
 		9A35C52C2435F58400580C20 /* stadiumData.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = stadiumData.json; sourceTree = "<group>"; };
-		9A35C53F2435F63500580C20 /* StadiumRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumRow.swift; sourceTree = "<group>"; };
 		9A35C5412435F7EE00580C20 /* StadiumList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumList.swift; sourceTree = "<group>"; };
 		9A35C5432436592E00580C20 /* UserData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserData.swift; sourceTree = "<group>"; };
 		9A5E545A24F946530012EA03 /* holker.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = holker.jpg; sourceTree = "<group>"; };
@@ -761,7 +758,6 @@
 				9AB2022D2483C5C8008A81F1 /* CategoryRow.swift */,
 				9A35C4EE2435EB7100580C20 /* StadiumDetail.swift */,
 				9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */,
-				9A35C53F2435F63500580C20 /* StadiumRow.swift */,
 				9AB2022F2483C5D4008A81F1 /* Home.swift */,
 				9A35C5412435F7EE00580C20 /* StadiumList.swift */,
 			);
@@ -1219,7 +1215,6 @@
 				9A5F839D24C83AAB009597D3 /* StadBadge.swift in Sources */,
 				9A35C4EF2435EB7100580C20 /* StadiumDetail.swift in Sources */,
 				9A8476EF24C7079500EB824F /* FanProfileHost.swift in Sources */,
-				9A35C5402435F63500580C20 /* StadiumRow.swift in Sources */,
 				9A8476F124C707C900EB824F /* FanProfileSummary.swift in Sources */,
 				9A35C5442436592E00580C20 /* UserData.swift in Sources */,
 				9A5F839B24C7443C009597D3 /* RotatedBadgeSymbol.swift in Sources */,
@@ -1259,7 +1254,6 @@
 				9A5F837B24C73E8F009597D3 /* ExtensionDelegate.swift in Sources */,
 				9A1E663F2CDA345B00BBC2BB /* Data.swift in Sources */,
 				9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */,
-				9A30351F24D43468007D5086 /* StadiumRow.swift in Sources */,
 				9A30351A24D43468007D5086 /* CircleImage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

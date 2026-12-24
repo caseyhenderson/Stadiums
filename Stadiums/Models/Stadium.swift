@@ -17,10 +17,9 @@ struct Stadium: Hashable, Codable, Identifiable {
     fileprivate var coordinates: Coordinates
     var county: String
     var club: String
+    /// Never changes, even if the club is renamed or moves ground.
+    var clubID: String
     var category: Category
-    var isFavorite: Bool
-    var favourite = false
-    // this can be assigned by user
     var isFeatured: Bool
     // this is default
     var wikiLink: String

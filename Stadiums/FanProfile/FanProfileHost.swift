@@ -13,7 +13,7 @@ struct ProfileHost: View {
     @Environment(\.editMode) var mode
     @EnvironmentObject var userData: UserData
     @State var draftProfile = Profile.default
-    @State private var draftClub = UserDefaults.clubFav
+    @State private var draftClub = FavouriteClubStorage().load()
     
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -21,7 +21,7 @@ struct ProfileHost: View {
                 if self.mode?.wrappedValue == .active {
                     Button("Cancel") {
                         self.draftProfile = self.userData.profile
-                        self.draftClub = UserDefaults.clubFav
+                        self.draftClub = FavouriteClubStorage().load()
                         self.mode?.animation().wrappedValue = .inactive
                     }
                 }
@@ -37,11 +37,11 @@ struct ProfileHost: View {
                 ProfileEditor(profile: $draftProfile, club: $draftClub)
                     .onAppear {
                         self.draftProfile = self.userData.profile
-                        self.draftClub = UserDefaults.clubFav
+                        self.draftClub = FavouriteClubStorage().load()
                     }
                     .onDisappear {
                         // Only save a change, so a club this version doesn't know isn't replaced by the default.
-                        if self.draftClub != UserDefaults.clubFav { UserDefaults.clubFav = self.draftClub }
+                        if self.draftClub != FavouriteClubStorage().load() { FavouriteClubStorage().save(self.draftClub) }
                         // Last, because this is what refreshes the summary.
                         self.userData.profile = self.draftProfile
                     }

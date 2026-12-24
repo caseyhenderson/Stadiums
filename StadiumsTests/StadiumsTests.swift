@@ -200,7 +200,7 @@ class ProfileTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
 
-        XCTAssertEqual(relaunch().profile.fanname, "s_swift")
+        XCTAssertEqual(relaunch().profile.fanname, "Football fan")
         relaunch().profile.fanname = "Groundhopper"
         XCTAssertEqual(relaunch().profile.fanname, "Groundhopper")
     }
@@ -348,43 +348,67 @@ class StadiumAlertsTests: XCTestCase {
 // MARK: - Favourite club
 
 class FavouriteClubTests: XCTestCase {
-    private var original: Any?
+    private let suite = "FavouriteClubTests"
+    private var defaults: UserDefaults!
+    private var storage: FavouriteClubStorage { FavouriteClubStorage(defaults: defaults) }
 
-    override func setUp() {
-        super.setUp()
-        original = UserDefaults.standard.object(forKey: "clubFav")
-        UserDefaults.standard.removeObject(forKey: "clubFav")
+    override func setUpWithError() throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
     }
 
     override func tearDown() {
-        if let original = original {
-            UserDefaults.standard.set(original, forKey: "clubFav")
-        } else {
-            UserDefaults.standard.removeObject(forKey: "clubFav")
-        }
+        defaults.removePersistentDomain(forName: suite)
         super.tearDown()
     }
 
-    func testDefaultsToArsenalAndSavesTheShortName() {
-        XCTAssertEqual(UserDefaults.clubFav, .arsenal)
-        UserDefaults.clubFav = .everton
-        XCTAssertEqual(UserDefaults.standard.string(forKey: "clubFav"), "Everton")
-        XCTAssertEqual(UserDefaults.clubFav, .everton)
+    func testPickerOffersEveryClubInTheData() {
+        let clubs = Club.all(in: stadiumData)
+        XCTAssertEqual(clubs.count, 92)
+        XCTAssertEqual(Set(clubs.map(\.id)).count, 92)
+        XCTAssertEqual(clubs.map(\.name), clubs.map(\.name).sorted())
+        for name in ["Stevenage", "Stockport County", "Wrexham", "Bromley", "Chesterfield", "Notts County", "Bradford City"] {
+            XCTAssertTrue(clubs.contains { $0.name == name }, name)
+        }
+    }
+
+    func testDefaultsToArsenalAndSavesTheID() throws {
+        XCTAssertEqual(storage.load().name, "Arsenal")
+        storage.save(try XCTUnwrap(Club.all(in: stadiumData).first { $0.name == "Everton" }))
+        XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "everton")
+        XCTAssertEqual(storage.load().name, "Everton")
+    }
+
+    /// Any of these may be saved on someone's phone.
+    func testEveryClubSavedByVersion2IsConverted() {
+        XCTAssertEqual(savedNames.count, 91)
+        var converted: Set<String> = []
+        for name in savedNames {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(name, forKey: "clubFav")
+            let club = storage.load()
+            if name != "Arsenal" { XCTAssertNotEqual(club, .default, name) }
+            converted.insert(club.id)
+        }
+        XCTAssertEqual(converted.count, 91, "No two clubs should become the same one")
+    }
+
+    func testConvertsOldNamesToTheRightClub() {
+        let cases = ["Wolves": "Wolverhampton Wanderers", "QPR": "Queens Park Rangers", "MK Dons": "Milton Keynes Dons",
+                     "West Brom": "West Bromwich Albion", "Bristol City": "Bristol City", "Bristol Rovers": "Bristol Rovers",
+                     "Oldham": "Oldham Athletic"]
+        for (old, new) in cases {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(old, forKey: "clubFav")
+            XCTAssertEqual(storage.load().name, new)
+        }
     }
 
     func testUnknownClubFallsBackWithoutLosingTheSavedValue() {
-        UserDefaults.standard.set("Macclesfield Town", forKey: "clubFav")
-        XCTAssertEqual(UserDefaults.clubFav, .arsenal)
-        XCTAssertEqual(UserDefaults.standard.string(forKey: "clubFav"), "Macclesfield Town")
-    }
-
-    /// Any of these may be saved on someone's phone, so each must stay readable or be converted.
-    func testEverySavedClubNameCanBeRead() {
-        XCTAssertEqual(Club.allCases.map(\.rawValue), savedNames)
-        for name in savedNames where Club(rawValue: name) != nil {
-            UserDefaults.standard.set(name, forKey: "clubFav")
-            XCTAssertEqual(UserDefaults.clubFav.rawValue, name)
-        }
+        defaults.set("Macclesfield Town", forKey: "clubFav")
+        XCTAssertEqual(storage.load(), .default)
+        XCTAssertEqual(defaults.string(forKey: "clubFav"), "Macclesfield Town")
+        XCTAssertNil(defaults.object(forKey: "favouriteClubID"))
     }
 
     private let savedNames = [

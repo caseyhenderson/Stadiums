@@ -7,110 +7,173 @@
 //
 
 import SwiftUI
-enum Club: String, CaseIterable {
-    case arsenal = "Arsenal"
-    case AVilla = "Aston Villa"
-    case brighton = "Brighton"
-    case burnley = "Burnley"
-    case chelsea = "Chelsea"
-    case crystal = "Crystal Palace"
-    case everton = "Everton"
-    case fulham = "Fulham"
-    case leeds = "Leeds United"
-    case leicester = "Leicester City"
-    case liverpool = "Liverpool"
-    case mancity = "Manchester City"
-    case manu = "Manchester United"
-    case newc = "Newcastle United"
-    case sheffu = "Sheffield United"
-    case southampton = "Southampton"
-    case spurs = "Tottenham Hotspur"
-    case wba = "West Brom"
-    case whu = "West Ham"
-    case wolves = "Wolves"
-    case barnsley = "Barnsley"
-    case brum = "Birmingham"
-    case blackburn = "Blackburn Rovers"
-    case bournemouth = "Bournemouth"
-    case brentford = "Brentford"
-    case bristolc = "Bristol City"
-    case cardiff = "Cardiff"
-    case cov = "Coventry"
-    case derby = "Derby County"
-    case hudds = "Huddersfield Town"
-    case luton = "Luton"
-    case midds = "Middlesbrough"
-    case millwall = "Millwall"
-    case norwich = "Norwich City"
-    case forest = "Nottingham Forest"
-    case pne = "Preston North End"
-    case qpr = "QPR"
-    case reading = "Reading"
-    case rot = "Rotherham"
-    case wednesday = "Sheffield Wednesday"
-    case stoke = "Stoke City"
-    case swansea = "Swansea City"
-    case watford = "Watford"
-    case wycombe = "Wycombe Wanderers"
-    case acc = "Accrington Stanley"
-    case wimbledon = "AFC Wimbledon"
-    case blackpool = "Blackpool"
-    case brovers = "Bristol Rovers"
-    case burton = "Burton Albion"
-    case charlton = "Charlton Athletic"
-    case crewe = "Crewe Alexandra"
-    case doncaster = "Doncaster Rovers"
-    case fleetwood = "Fleetwood Town"
-    case gill = "Gillingham"
-    case hull = "Hull City"
-    case ipswich = "Ipswich Town"
-    case lincoln = "Lincoln City"
-    case mk = "MK Dons"
-    case northampton = "Northampton Town"
-    case oxford = "Oxford United"
-    case pete = "Peterborough"
-    case plymouth = "Plymouth Argyle"
-    case portsmouth = "Portsmouth"
-    case rochdale = "Rochdale"
-    case shrewsbury = "Shrewsbury"
-    case sunderland = "Sunderland"
-    case swindon = "Swindon"
-    case wigan = "Wigan"
-    case barrow = "Barrow"
-    case bolton = "Bolton"
-    case bradford = "Bradford City"
-    case cambridge = "Cambridge United"
-    case carlisle = "Carlisle United"
-    case cheltenham = "Cheltenham Town"
-    case colchester = "Colchester United"
-    case crawley = "Crawley Town"
-    case exeter = "Exeter City"
-    case forestg = "Forest Green Rovers"
-    case grim = "Grimsby"
-    case harrogate = "Harrogate Town"
-    case leyton = "Leyton Orient"
-//    case macc = "Macclesfield Town"
-    // relegated to conf
-    case mans = "Mansfield Town"
-    case morecambe = "Morecambe"
-    case newport = "Newport County"
-    case oldham = "Oldham"
-    case vale = "Port Vale"
-    case salford = "Salford"
-    case scunny = "Scunthorpe"
-    case southend = "Southend United"
-    case tranmere = "Tranmere"
-    case walsall = "Walsall"
-    // either clubs or leagues idk
-    //  also clubs for multiple stad visits
-    
+struct Club: Hashable, Identifiable {
+    let id: String
+    let name: String
+
+    static let `default` = Club(id: "arsenal", name: "Arsenal")
+
+    /// The clubs in the stadium data, in alphabetical order.
+    static func all(in stadiums: [Stadium]) -> [Club] {
+        stadiums
+            .filter { $0.category != .international }
+            .map { Club(id: $0.clubID, name: shortName($0.club)) }
+            .sorted { $0.name < $1.name }
+    }
+
+    /// "Everton F.C." becomes "Everton".
+    private static func shortName(_ name: String) -> String {
+        for ending in [" A.F.C.", " F.C.", " F.C"] where name.hasSuffix(ending) {
+            return String(name.dropLast(ending.count))
+        }
+        return name
+    }
 }
+
+/// Saves the favourite club by its ID.
+///
+/// Version 2.0 and earlier saved a short name, such as "Wolves", under "clubFav". That is converted once.
+struct FavouriteClubStorage {
+    static let key = "favouriteClubID"
+    static let oldKey = "clubFav"
+
+    var defaults: UserDefaults = .standard
+
+    func load(from stadiums: [Stadium] = stadiumData) -> Club {
+        guard let id = savedID() else { return .default }
+        if let club = Club.all(in: stadiums).first(where: { $0.id == id }) { return club }
+        // Older versions offered some clubs that have since left the data. Fans of those keep their choice.
+        if let name = Self.formerClubs[id] { return Club(id: id, name: name) }
+        return .default
+    }
+
+    func save(_ club: Club) {
+        defaults.set(club.id, forKey: Self.key)
+    }
+
+    private func savedID() -> String? {
+        if let id = defaults.string(forKey: Self.key) { return id }
+        guard let oldName = defaults.string(forKey: Self.oldKey), let id = Self.oldNames[oldName] else { return nil }
+        defaults.set(id, forKey: Self.key)
+        return id
+    }
+
+    private static let formerClubs = [
+        "forest-green-rovers": "Forest Green Rovers",
+        "oldham-athletic": "Oldham Athletic",
+        "rochdale": "Rochdale",
+        "scunthorpe-united": "Scunthorpe United",
+        "southend-united": "Southend United",
+    ]
+
+    /// Every short name earlier versions could save. This list is fixed.
+    static let oldNames = [
+        "Arsenal": "arsenal",
+        "Aston Villa": "aston-villa",
+        "Brighton": "brighton-and-hove-albion",
+        "Burnley": "burnley",
+        "Chelsea": "chelsea",
+        "Crystal Palace": "crystal-palace",
+        "Everton": "everton",
+        "Fulham": "fulham",
+        "Leeds United": "leeds-united",
+        "Leicester City": "leicester-city",
+        "Liverpool": "liverpool",
+        "Manchester City": "manchester-city",
+        "Manchester United": "manchester-united",
+        "Newcastle United": "newcastle-united",
+        "Sheffield United": "sheffield-united",
+        "Southampton": "southampton",
+        "Tottenham Hotspur": "tottenham-hotspur",
+        "West Brom": "west-bromwich-albion",
+        "West Ham": "west-ham-united",
+        "Wolves": "wolverhampton-wanderers",
+        "Barnsley": "barnsley",
+        "Birmingham": "birmingham-city",
+        "Blackburn Rovers": "blackburn-rovers",
+        "Bournemouth": "afc-bournemouth",
+        "Brentford": "brentford",
+        "Bristol City": "bristol-city",
+        "Cardiff": "cardiff-city",
+        "Coventry": "coventry-city",
+        "Derby County": "derby-county",
+        "Huddersfield Town": "huddersfield-town",
+        "Luton": "luton-town",
+        "Middlesbrough": "middlesbrough",
+        "Millwall": "millwall",
+        "Norwich City": "norwich-city",
+        "Nottingham Forest": "nottingham-forest",
+        "Preston North End": "preston-north-end",
+        "QPR": "queens-park-rangers",
+        "Reading": "reading",
+        "Rotherham": "rotherham-united",
+        "Sheffield Wednesday": "sheffield-wednesday",
+        "Stoke City": "stoke-city",
+        "Swansea City": "swansea-city",
+        "Watford": "watford",
+        "Wycombe Wanderers": "wycombe-wanderers",
+        "Accrington Stanley": "accrington-stanley",
+        "AFC Wimbledon": "afc-wimbledon",
+        "Blackpool": "blackpool",
+        "Bristol Rovers": "bristol-rovers",
+        "Burton Albion": "burton-albion",
+        "Charlton Athletic": "charlton-athletic",
+        "Crewe Alexandra": "crewe-alexandra",
+        "Doncaster Rovers": "doncaster-rovers",
+        "Fleetwood Town": "fleetwood-town",
+        "Gillingham": "gillingham",
+        "Hull City": "hull-city",
+        "Ipswich Town": "ipswich-town",
+        "Lincoln City": "lincoln-city",
+        "MK Dons": "milton-keynes-dons",
+        "Northampton Town": "northampton-town",
+        "Oxford United": "oxford-united",
+        "Peterborough": "peterborough-united",
+        "Plymouth Argyle": "plymouth-argyle",
+        "Portsmouth": "portsmouth",
+        "Rochdale": "rochdale",
+        "Shrewsbury": "shrewsbury-town",
+        "Sunderland": "sunderland",
+        "Swindon": "swindon-town",
+        "Wigan": "wigan-athletic",
+        "Barrow": "barrow",
+        "Bolton": "bolton-wanderers",
+        "Bradford City": "bradford-city",
+        "Cambridge United": "cambridge-united",
+        "Carlisle United": "carlisle-united",
+        "Cheltenham Town": "cheltenham-town",
+        "Colchester United": "colchester-united",
+        "Crawley Town": "crawley-town",
+        "Exeter City": "exeter-city",
+        "Forest Green Rovers": "forest-green-rovers",
+        "Grimsby": "grimsby-town",
+        "Harrogate Town": "harrogate-town",
+        "Leyton Orient": "leyton-orient",
+        "Mansfield Town": "mansfield-town",
+        "Morecambe": "morecambe",
+        "Newport County": "newport-county",
+        "Oldham": "oldham-athletic",
+        "Port Vale": "port-vale",
+        "Salford": "salford-city",
+        "Scunthorpe": "scunthorpe-united",
+        "Southend United": "southend-united",
+        "Tranmere": "tranmere-rovers",
+        "Walsall": "walsall",
+    ]
+}
+
 struct ProfileEditor: View {
     @Binding var profile: Profile
     @Binding var club: Club
-    @State var clubIndex = 1
-    @State var clubFav: [Club] = [.arsenal, .AVilla, .brighton, .burnley, .chelsea, .crystal, .everton, .fulham, .leeds, .leicester, .liverpool, .mancity, .manu, .newc, .sheffu, .southampton, .spurs, .wba, .whu, .wolves, .barnsley, .brum, .blackburn, .bournemouth, .brentford, .bristolc, .cardiff, .cov, .derby, .hudds, .luton, .midds, .millwall, .norwich, .forest, .pne, .qpr, .reading, .rot, .wednesday, .stoke, .swansea, .watford, .wycombe, .acc, .wimbledon, .blackpool, .brovers, .burton, .charlton, .crewe, .doncaster, .fleetwood, .gill, .hull, .ipswich, .lincoln, .mk, .northampton, .oxford, .pete, .plymouth, .portsmouth, .rochdale, .shrewsbury, .sunderland, .swindon, .wigan, .barrow, .bolton, .bradford, .cambridge, .carlisle, .cheltenham, .colchester, .crawley, .exeter, .forestg, .grim, .harrogate, .leyton, .mans, .morecambe, .newport, .oldham, .vale, .salford, .scunny, .southend, .tranmere, .walsall]
-    
+    @EnvironmentObject private var userData: UserData
+
+    /// Includes the saved club even if it has left the data, so opening the editor can't change it.
+    private var clubs: [Club] {
+        let clubs = Club.all(in: userData.stadiums)
+        let saved = FavouriteClubStorage().load(from: userData.stadiums)
+        return clubs.contains(saved) ? clubs : clubs + [saved]
+    }
+
 //    var dateRange: ClosedRange<Date> {
 //        let min = Calendar.current.date(byAdding: .year, value: -1, to: profile.goalDate)!
 //        let max = Calendar.current.date(byAdding: .year, value: 1, to: profile.goalDate)!
@@ -119,7 +182,7 @@ struct ProfileEditor: View {
     
     var body: some View {
         List {
-            Text("Fav Club: \(club.rawValue)")
+            Text("Fav Club: \(club.name)")
             // now: somehow pass this to the other view
             HStack {
                 Text("Username").bold()
@@ -134,8 +197,8 @@ struct ProfileEditor: View {
                 Text("Favourite Club").bold()
 
                 Picker("", selection: $club) {
-                    ForEach(self.clubFav, id: \.self) { Fav in
-                        Text(Fav.rawValue).tag(Fav)
+                    ForEach(clubs) { club in
+                        Text(club.name).tag(club)
                     }
                 }
                 .pickerStyle(WheelPickerStyle())
@@ -154,28 +217,9 @@ struct ProfileEditor: View {
         }
     }
 }
-extension UserDefaults {
-    private struct Keys {
-        static let clubFav = "clubFav"
-    }
-    static var clubFav: Club {
-        get {
-            if let value = UserDefaults.standard.object(forKey: Keys.clubFav) as? String {
-                // An unknown club stays saved, but shows as the default.
-                return Club(rawValue: value) ?? .arsenal
-            }
-            else {
-                return .arsenal
-            }
-        }
-        set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: Keys.clubFav)
-        }
-    }
-}
 struct ProfileEditor_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileEditor(profile: .constant(.default), club: .constant(.arsenal))
+        ProfileEditor(profile: .constant(.default), club: .constant(.default)).environmentObject(UserData())
     }
 }
 

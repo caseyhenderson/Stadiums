@@ -7,9 +7,8 @@
         "county": "London",
         "id": 1075,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Arsenal F.C.",
+        "clubID": "arsenal",
         "coordinates": {
             "longitude": -0.108831,
             "latitude": 51.554861
@@ -26,9 +25,8 @@
         "county": "West Midlands",
         "id": 1076,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Aston Villa F.C.",
+        "clubID": "aston-villa",
         "coordinates": {
             "longitude": -1.884722,
             "latitude": 52.509167
@@ -45,9 +43,8 @@
         "county": "Dorset",
         "id": 1074,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "AFC Bournemouth",
+        "clubID": "afc-bournemouth",
         "coordinates": {
             "longitude": -1.838333,
             "latitude": 50.735278
@@ -64,9 +61,8 @@
         "county": "Greater London",
         "id": 1054,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Brentford F.C.",
+        "clubID": "brentford",
         "coordinates": {
             "longitude": -0.288756,
             "latitude": 51.490688
@@ -83,9 +79,8 @@
         "county": "Sussex",
         "id": 1077,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Brighton & Hove Albion F.C.",
+        "clubID": "brighton-and-hove-albion",
         "coordinates": {
             "longitude": -0.083278,
             "latitude": 50.861822
@@ -102,9 +97,8 @@
         "county": "London",
         "id": 1079,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Chelsea F.C.",
+        "clubID": "chelsea",
         "coordinates": {
             "longitude": -0.191111,
             "latitude": 51.481667
@@ -121,9 +115,8 @@
         "county": "London",
         "id": 1080,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Crystal Palace F.C.",
+        "clubID": "crystal-palace",
         "coordinates": {
             "longitude": -0.085556,
             "latitude": 51.398333
@@ -140,9 +133,8 @@
         "county": "East Midlands",
         "id": 1082,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Leicester City F.C.",
+        "clubID": "leicester-city",
         "coordinates": {
             "longitude": -1.142222,
             "latitude": 52.620278
@@ -159,9 +151,8 @@
         "county": "Merseyside",
         "id": 1081,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Everton F.C.",
+        "clubID": "everton",
         "coordinates": {
             "longitude": -2.966389,
             "latitude": 53.438889
@@ -178,9 +169,8 @@
         "county": "Greater London",
         "id": 1058,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Fulham F.C.",
+        "clubID": "fulham",
         "coordinates": {
             "longitude": -0.221783,
             "latitude": 51.474911
@@ -197,9 +187,8 @@
         "county": "Suffolk",
         "id": 1038,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Ipswich Town F.C.",
+        "clubID": "ipswich-town",
         "coordinates": {
             "longitude": 1.145210,
             "latitude": 52.054967
@@ -217,9 +206,8 @@
         "county": "Merseyside",
         "id": 1083,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Liverpool F.C.",
+        "clubID": "liverpool",
         "coordinates": {
             "longitude": -2.960833,
             "latitude": 53.430833
@@ -236,9 +224,8 @@
         "county": "Greater Manchester",
         "id": 1084,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Manchester City F.C.",
+        "clubID": "manchester-city",
         "coordinates": {
             "longitude": -2.200278,
             "latitude": 53.483056
@@ -255,9 +242,8 @@
         "county": "Greater Manchester",
         "id": 1085,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Manchester United F.C.",
+        "clubID": "manchester-united",
         "coordinates": {
             "longitude": -2.291389,
             "latitude": 53.463056
@@ -275,9 +261,8 @@
         "county": "Tyne and Wear",
         "id": 1086,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Newcastle United F.C.",
+        "clubID": "newcastle-united",
         "coordinates": {
             "longitude": -1.621667,
             "latitude": 54.975556
@@ -294,9 +279,8 @@
         "county": "Nottinghamshire",
         "id": 1065,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Nottingham Forest F.C.",
+        "clubID": "nottingham-forest",
         "coordinates": {
             "longitude": -1.133421,
             "latitude": 52.939234
@@ -313,9 +297,8 @@
         "county": "Hampshire",
         "id": 1089,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Southampton F.C.",
+        "clubID": "southampton",
         "coordinates": {
             "longitude": -1.391111,
             "latitude": 50.905833
@@ -332,9 +315,8 @@
         "county": "London",
         "id": 1090,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Tottenham Hotspur F.C.",
+        "clubID": "tottenham-hotspur",
         "coordinates": {
             "longitude": -0.066389,
             "latitude": 51.604444
@@ -351,9 +333,8 @@
         "county": "London",
         "id": 1092,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "West Ham United F.C.",
+        "clubID": "west-ham-united",
         "coordinates": {
             "longitude": -0.016389,
             "latitude": 51.538611
@@ -370,9 +351,8 @@
         "county": "West Midlands",
         "id": 1093,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Wolverhampton Wanderers F.C.",
+        "clubID": "wolverhampton-wanderers",
         "coordinates": {
             "longitude": -2.130278,
             "latitude": 52.590278
@@ -389,9 +369,8 @@
         "county": "Lancashire",
         "id": 1053,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Blackburn Rovers F.C.",
+        "clubID": "blackburn-rovers",
         "coordinates": {
             "longitude": -2.489178,
             "latitude": 53.728613
@@ -409,9 +388,8 @@
         "county": "Bristol",
         "id": 1055,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Bristol City F.C.",
+        "clubID": "bristol-city",
         "coordinates": {
             "longitude": -2.620302,
             "latitude": 51.440122
@@ -428,9 +406,8 @@
         "county": "Lancashire",
         "id": 1096,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Burnley F.C.",
+        "clubID": "burnley",
         "coordinates": {
             "longitude":  -2.230278,
             "latitude": 53.789167
@@ -447,9 +424,8 @@
         "county": "Wales",
         "id": 1056,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Cardiff City F.C.",
+        "clubID": "cardiff-city",
         "coordinates": {
             "longitude": -3.203036,
             "latitude": 51.472830
@@ -466,9 +442,8 @@
         "county": "West Midlands",
         "id": 1035,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Coventry City F.C.",
+        "clubID": "coventry-city",
         "coordinates": {
             "longitude": -1.495556,
             "latitude": 52.448056
@@ -485,9 +460,8 @@
         "county": "Derbyshire",
         "id": 1003,
         "isFeatured": false,
-        "isFavorite": true,
-        "favourite": false,
         "club": "Derby County F.C.",
+        "clubID": "derby-county",
         "coordinates": {
             "longitude": -1.446161,
             "latitude": 52.914893
@@ -504,9 +478,8 @@
         "county": "East Riding of Yorkshire",
         "id": 1060,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Hull City F.C.",
+        "clubID": "hull-city",
         "coordinates": {
             "longitude": -0.368063,
             "latitude": 53.745943
@@ -523,9 +496,8 @@
         "county": "West Yorkshire",
         "id": 1061,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Leeds United F.C.",
+        "clubID": "leeds-united",
         "coordinates": {
             "longitude": -1.572130,
             "latitude": 53.777846
@@ -542,9 +514,8 @@
         "county": "Bedfordshire",
         "id": 1062,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Luton Town F.C.",
+        "clubID": "luton-town",
         "coordinates": {
             "longitude": -0.432470,
             "latitude": 51.884172
@@ -561,9 +532,8 @@
         "county": "North Yorkshire",
         "id": 1063,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Middlesbrough F.C.",
+        "clubID": "middlesbrough",
         "coordinates": {
             "longitude": -1.218172,
             "latitude": 54.577995
@@ -580,9 +550,8 @@
         "county": "Greater London",
         "id": 1064,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Millwall F.C.",
+        "clubID": "millwall",
         "coordinates": {
             "longitude": -0.050986,
             "latitude": 51.486053
@@ -599,9 +568,8 @@
         "county": "Norfolk",
         "id": 1087,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Norwich City F.C.",
+        "clubID": "norwich-city",
         "coordinates": {
             "longitude": 1.308653,
             "latitude": 52.622128
@@ -618,9 +586,8 @@
         "county": "Oxfordshire",
         "id": 1041,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Oxford United F.C.",
+        "clubID": "oxford-united",
         "coordinates": {
             "longitude": -1.207829,
             "latitude": 51.716471
@@ -637,9 +604,8 @@
         "county": "Devon",
         "id": 1022,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Plymouth Argyle F.C.",
+        "clubID": "plymouth-argyle",
         "coordinates": {
             "longitude": -4.151148,
             "latitude": 50.388262
@@ -656,9 +622,8 @@
         "county": "Hampshire",
         "id": 1043,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Portsmouth F.C.",
+        "clubID": "portsmouth",
         "coordinates": {
             "longitude": -1.063790,
             "latitude": 50.796352
@@ -675,9 +640,8 @@
         "county": "Lancashire",
         "id": 1066,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Preston North End F.C.",
+        "clubID": "preston-north-end",
         "coordinates": {
             "longitude": -2.688402,
             "latitude": 53.772264
@@ -694,9 +658,8 @@
         "county": "Greater London",
         "id": 1067,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Queens Park Rangers F.C.",
+        "clubID": "queens-park-rangers",
         "coordinates": {
             "longitude": -0.232124,
             "latitude": 51.509274
@@ -713,9 +676,8 @@
         "county": "South Yorkshire",
         "id": 1088,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Sheffield United F.C.",
+        "clubID": "sheffield-united",
         "coordinates": {
             "longitude": -1.470833,
             "latitude": 53.370278
@@ -732,9 +694,8 @@
         "county": "South Yorkshire",
         "id": 1069,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Sheffield Wednesday F.C.",
+        "clubID": "sheffield-wednesday",
         "coordinates": {
             "longitude": -1.500921,
             "latitude": 53.411397
@@ -751,9 +712,8 @@
         "county": "Staffordshire",
         "id": 1070,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Stoke City F.C.",
+        "clubID": "stoke-city",
         "coordinates": {
             "longitude": -2.175414,
             "latitude": 52.988456
@@ -770,9 +730,8 @@
         "county": "Tyne and Wear",
         "id": 1048,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Sunderland F.C.",
+        "clubID": "sunderland",
         "coordinates": {
             "longitude": -1.388333,
             "latitude": 54.914931
@@ -789,9 +748,8 @@
         "county": "Wales",
         "id": 1071,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Swansea City F.C.",
+        "clubID": "swansea-city",
         "coordinates": {
             "longitude": -3.934577,
             "latitude": 51.642749
@@ -808,9 +766,8 @@
         "county": "Hertfordshire",
         "id": 1091,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Watford F.C.",
+        "clubID": "watford",
         "coordinates": {
             "longitude": -0.401486,
             "latitude": 51.649836
@@ -827,9 +784,8 @@
         "county": "West Midlands",
         "id": 1072,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "West Bromwich Albion F.C.",
+        "clubID": "west-bromwich-albion",
         "coordinates": {
             "longitude": -1.963931,
             "latitude": 52.509053
@@ -846,9 +802,8 @@
         "county": "South Yorkshire",
         "id": 1051,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Barnsley F.C.",
+        "clubID": "barnsley",
         "coordinates": {
             "longitude": -1.468213,
             "latitude": 53.551732
@@ -865,9 +820,8 @@
         "county": "West Midlands",
         "id": 1052,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Birmingham City F.C.",
+        "clubID": "birmingham-city",
         "coordinates": {
             "longitude": -1.868326,
             "latitude": 52.475652
@@ -884,9 +838,8 @@
         "county": "Lancashire",
         "id": 1031,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Blackpool F.C.",
+        "clubID": "blackpool",
         "coordinates": {
             "longitude": -3.049043,
             "latitude": 53.804796
@@ -903,9 +856,8 @@
         "county": "Greater Manchester",
         "id": 1032,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Bolton Wanderers F.C.",
+        "clubID": "bolton-wanderers",
         "coordinates": {
             "longitude": -2.536084,
             "latitude": 53.579818
@@ -922,9 +874,8 @@
         "county": "Bristol",
         "id": 1033,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Bristol Rovers F.C.",
+        "clubID": "bristol-rovers",
         "coordinates": {
             "longitude": -2.583163,
             "latitude": 51.486214
@@ -941,9 +892,8 @@
         "county": "Staffordshire",
         "id": 1034,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Burton Albion F.C.",
+        "clubID": "burton-albion",
         "coordinates": {
             "longitude": -1.627053,
             "latitude": 52.821465
@@ -960,9 +910,8 @@
         "county": "Cambridgeshire",
         "id": 1006,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Cambridge United F.C.",
+        "clubID": "cambridge-united",
         "coordinates": {
             "longitude": 0.154797,
             "latitude": 52.212118
@@ -980,9 +929,8 @@
         "county": "Greater London",
         "id": 1057,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Charlton Athletic F.C.",
+        "clubID": "charlton-athletic",
         "coordinates": {
             "longitude": 0.035856,
             "latitude": 51.486702
@@ -999,9 +947,8 @@
         "county": "West Sussex",
         "id": 1010,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Crawley Town F.C.",
+        "clubID": "crawley-town",
         "coordinates": {
             "longitude": -0.194913,
             "latitude": 51.099436
@@ -1018,9 +965,8 @@
         "county": "Devon",
         "id": 1012,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Exeter City F.C.",
+        "clubID": "exeter-city",
         "coordinates": {
             "longitude": -3.521049,
             "latitude": 50.730693
@@ -1037,9 +983,8 @@
         "county": "West Yorkshire",
         "id": 1059,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Huddersfield Town F.C.",
+        "clubID": "huddersfield-town",
         "coordinates": {
             "longitude": -1.768930,
             "latitude": 53.654775
@@ -1056,9 +1001,8 @@
         "county": "London",
         "id": 1015,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Leyton Orient F.C.",
+        "clubID": "leyton-orient",
         "coordinates": {
             "longitude": -0.012625,
             "latitude": 51.560199
@@ -1075,9 +1019,8 @@
         "county": "Lincolnshire",
         "id": 1039,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Lincoln City F.C.",
+        "clubID": "lincoln-city",
         "coordinates": {
             "longitude": -0.541027,
             "latitude": 53.218167
@@ -1094,9 +1037,8 @@
         "county": "Nottinghamshire",
         "id": 1017,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Mansfield Town F.C.",
+        "clubID": "mansfield-town",
         "coordinates": {
             "longitude": -1.200615,
             "latitude": 53.138099
@@ -1113,9 +1055,8 @@
         "county": "Northamptonshire",
         "id": 1099,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Northampton Town F.C.",
+        "clubID": "northampton-town",
         "coordinates": {
             "longitude": -0.933333,
             "latitude": 52.235278
@@ -1132,9 +1073,8 @@
         "county": "Cambridgeshire",
         "id": 1042,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Peterborough United F.C.",
+        "clubID": "peterborough-united",
         "coordinates": {
             "longitude": -0.240387,
             "latitude": 52.564713
@@ -1151,9 +1091,8 @@
         "county": "Berkshire",
         "id": 1068,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Reading F.C.",
+        "clubID": "reading",
         "coordinates": {
             "longitude": -0.982650,
             "latitude": 51.422394
@@ -1170,9 +1109,8 @@
         "county": "South Yorkshire",
         "id": 1045,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Rotherham United F.C.",
+        "clubID": "rotherham-united",
         "coordinates": {
             "longitude": -1.363005,
             "latitude": 53.427038
@@ -1189,9 +1127,8 @@
         "county": "Shropshire",
         "id": 1046,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Shrewsbury Town F.C.",
+        "clubID": "shrewsbury-town",
         "coordinates": {
             "longitude": -2.748464,
             "latitude": 52.688444
@@ -1208,9 +1145,8 @@
         "county": "Hertfordshire",
         "id": 1026,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Stevenage F.C.",
+        "clubID": "stevenage",
         "coordinates": {
             "longitude": -0.193652,
             "latitude": 51.889845
@@ -1227,9 +1163,8 @@
         "county": "Greater Manchester",
         "id": 1025,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Stockport County F.C.",
+        "clubID": "stockport-county",
         "coordinates": {
             "longitude": -2.166389,
             "latitude": 53.399722
@@ -1246,9 +1181,8 @@
         "county": "Greater Manchester",
         "id": 1073,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Wigan Athletic F.C.",
+        "clubID": "wigan-athletic",
         "coordinates": {
             "longitude": -2.654110,
             "latitude": 53.547686
@@ -1265,9 +1199,8 @@
         "county": "North Wales",
         "id": 1095,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Wrexham A.F.C.",
+        "clubID": "wrexham",
         "coordinates": {
             "longitude": -3.003611,
             "latitude": 53.051944
@@ -1284,9 +1217,8 @@
         "county": "Buckinghamshire",
         "id": 1050,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Wycombe Wanderers F.C.",
+        "clubID": "wycombe-wanderers",
         "coordinates": {
             "longitude": -0.799728,
             "latitude": 51.630337
@@ -1303,9 +1235,8 @@
         "county": "Lancashire",
         "id": 1029,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Accrington Stanley",
+        "clubID": "accrington-stanley",
         "coordinates": {
             "longitude": -2.370820,
             "latitude": 53.765189
@@ -1322,9 +1253,8 @@
         "county": "Greater London",
         "id": 1030,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "AFC Wimbledon",
+        "clubID": "afc-wimbledon",
         "coordinates": {
             "longitude": -0.186669,
             "latitude": 51.431364
@@ -1341,9 +1271,8 @@
         "county": "Cumbria",
         "id": 1016,
         "isFeatured": true,
-        "isFavorite": true,
-        "favourite": false,
         "club": "Barrow A.F.C.",
+        "clubID": "barrow",
         "coordinates": {
             "longitude": -3.235,
             "latitude": 54.123333
@@ -1360,9 +1289,8 @@
         "county": "West Yorkshire",
         "id": 1005,
         "isFeatured": true,
-        "isFavorite": true,
-        "favourite": false,
         "club": "Bradford City F.C",
+        "clubID": "bradford-city",
         "coordinates": {
             "longitude": -1.760446,
             "latitude": 53.803849
@@ -1379,9 +1307,8 @@
         "county": "Greater London",
         "id": 1101,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Bromley F.C.",
+        "clubID": "bromley",
         "coordinates": {
             "longitude": 0.021111,
             "latitude": 51.39
@@ -1398,9 +1325,8 @@
         "county": "Cumbria",
         "id": 1007,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Carlisle United F.C.",
+        "clubID": "carlisle-united",
         "coordinates": {
             "longitude": -2.913150,
             "latitude": 54.896128
@@ -1417,9 +1343,8 @@
         "county": "Gloucestershire",
         "id": 1008,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Cheltenham Town F.C.",
+        "clubID": "cheltenham-town",
         "coordinates": {
             "longitude": -2.060185,
             "latitude": 51.906068
@@ -1436,9 +1361,8 @@
         "county": "Derbyshire",
         "id": 1100,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Chesterfield F.C.",
+        "clubID": "chesterfield",
         "coordinates": {
             "longitude": -1.425833,
             "latitude": 53.253611
@@ -1455,9 +1379,8 @@
         "county": "Essex",
         "id": 1009,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Colchester United F.C.",
+        "clubID": "colchester-united",
         "coordinates": {
             "longitude": 0.897318,
             "latitude": 51.923152
@@ -1475,9 +1398,8 @@
         "county": "Cheshire",
         "id": 1011,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Crewe Alexandra F.C.",
+        "clubID": "crewe-alexandra",
         "coordinates": {
             "longitude": -2.436026,
             "latitude": 53.087496
@@ -1494,9 +1416,8 @@
         "county": "South Yorkshire",
         "id": 1001,
         "isFeatured": true,
-        "isFavorite": true,
-        "favourite": false,
         "club": "Doncaster Rovers F.C.",
+        "clubID": "doncaster-rovers",
         "coordinates": {
             "longitude": -1.114629,
             "latitude": 53.510358
@@ -1513,9 +1434,8 @@
         "county": "Lancashire",
         "id": 1036,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Fleetwood Town F.C.",
+        "clubID": "fleetwood-town",
         "coordinates": {
             "longitude": -3.024883,
             "latitude": 53.916619
@@ -1533,9 +1453,8 @@
         "county": "Kent",
         "id": 1037,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Gillingham F.C.",
+        "clubID": "gillingham",
         "coordinates": {
             "longitude": 0.560914,
             "latitude": 51.384189
@@ -1552,9 +1471,8 @@
         "county": "North East Lincolnshire",
         "id": 1014,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Grimsby Town F.C.",
+        "clubID": "grimsby-town",
         "coordinates": {
             "longitude": -0.045497,
             "latitude": 53.570107
@@ -1571,9 +1489,8 @@
         "county": "North Yorkshire",
         "id": 1094,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Harrogate Town A.F.C.",
+        "clubID": "harrogate-town",
         "coordinates": {
             "longitude": -1.514444,
             "latitude": 53.991667
@@ -1590,9 +1507,8 @@
         "county": "Buckinghamshire",
         "id": 1040,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Milton Keynes Dons F.C.",
+        "clubID": "milton-keynes-dons",
         "coordinates": {
             "longitude": -0.7333388,
             "latitude": 52.009703
@@ -1609,9 +1525,8 @@
         "county": "Lancashire",
         "id": 1018,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Morecambe F.C.",
+        "clubID": "morecambe",
         "coordinates": {
             "longitude": -2.867208,
             "latitude": 54.061130
@@ -1628,9 +1543,8 @@
         "county": "Gwent",
         "id": 1019,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Newport County F.C.",
+        "clubID": "newport-county",
         "coordinates": {
             "longitude": -2.988198,
             "latitude": 51.588324
@@ -1647,9 +1561,8 @@
         "county": "Nottinghamshire",
         "id": 1097,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Notts County F.C.",
+        "clubID": "notts-county",
         "coordinates": {
             "longitude": -1.137222,
             "latitude": 52.9425
@@ -1666,9 +1579,8 @@
         "county": "Staffordshire",
         "id": 1023,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Port Vale F.C.",
+        "clubID": "port-vale",
         "coordinates": {
             "longitude": -2.192564,
             "latitude": 53.049499
@@ -1685,9 +1597,8 @@
         "county": "Greater Manchester",
         "id": 1024,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Salford City F.C.",
+        "clubID": "salford-city",
         "coordinates": {
             "longitude": -2.276686,
             "latitude": 53.513611
@@ -1704,9 +1615,8 @@
         "county": "Wiltshire",
         "id": 1027,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Swindon Town F.C.",
+        "clubID": "swindon-town",
         "coordinates": {
             "longitude": -1.771068,
             "latitude": 51.564459
@@ -1723,9 +1633,8 @@
         "county": "Merseyside",
         "id": 1049,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Tranmere Rovers F.C.",
+        "clubID": "tranmere-rovers",
         "coordinates": {
             "longitude": -3.032665,
             "latitude": 53.373426
@@ -1743,9 +1652,8 @@
         "county": "West Midlands",
         "id": 1028,
         "isFeatured": true,
-        "isFavorite": false,
-        "favourite": false,
         "club": "Walsall F.C.",
+        "clubID": "walsall",
         "coordinates": {
             "longitude": -1.990721,
             "latitude": 52.565651
@@ -1762,9 +1670,8 @@
         "county": "London",
         "id": 1002,
         "isFeatured": false,
-        "isFavorite": false,
-        "favourite": false,
         "club": "England National Football Team",
+        "clubID": "england",
         "coordinates": {
             "longitude": -0.279432,
             "latitude": 51.556300
