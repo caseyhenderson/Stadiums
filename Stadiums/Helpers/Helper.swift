@@ -8,6 +8,21 @@
 
 import Foundation
 
+/// Saves the stadiums the user wants to visit as a list of stadium IDs.
+struct WantToVisitStorage {
+    static let key = "wantToVisitStadiumIDs"
+
+    var defaults: UserDefaults = .standard
+
+    func load() -> Set<Int> {
+        Set(defaults.array(forKey: Self.key) as? [Int] ?? [])
+    }
+
+    func save(_ ids: Set<Int>) {
+        defaults.set(ids.sorted(), forKey: Self.key)
+    }
+}
+
 /// Saves the favourite (visited) stadiums as a list of stadium IDs.
 ///
 /// Version 2.0 and earlier saved a full copy of each stadium under "favourites". Those are converted once.

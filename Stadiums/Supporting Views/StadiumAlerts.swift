@@ -10,11 +10,11 @@ import CoreLocation
 import Combine
 import UserNotifications
 
-/// Alerts the user when they get near a stadium, if they've turned notifications on in their profile.
+/// Alerts the user when they get near a stadium they want to visit, if they've turned notifications on in their profile.
 ///
 /// iOS watches for the stadiums itself, so the app doesn't need to be running and never sees the user's
-/// location in the background. It can only watch about 20 places at once, so the nearest 20 are used and
-/// refreshed each time the app is opened.
+/// location in the background. It can only watch about 20 places at once, so the nearest 20 are used.
+/// They're refreshed each time the app is opened or the user's list changes.
 final class StadiumAlerts: ObservableObject {
     enum Status: String {
         case off = "Off"
@@ -30,7 +30,9 @@ final class StadiumAlerts: ObservableObject {
     /// Called when permission is refused, so the switch can be turned back off.
     var onRefused: () -> Void = {}
 
+    /// Every stadium, so cancelling also covers those no longer on the user's list.
     private let stadiums: [Stadium]
+    private var wantToVisit: [Stadium] = []
     private let scheduler: AlertScheduler
     private let location: LocationSource
     private var isEnabled = false
@@ -51,13 +53,22 @@ final class StadiumAlerts: ObservableObject {
         if enabled {
             refresh()
         } else {
+            notificationsAllowed = false
             cancelAll()
             // Keep the explanation on screen if this is because permission was refused.
             if status == .on { status = .off }
         }
     }
 
-    /// Asks for any permission not yet given, then watches the stadiums nearest to the user.
+    /// Call this whenever the user's list changes.
+    func setWantToVisit(_ stadiums: [Stadium]) {
+        wantToVisit = stadiums
+        guard isEnabled else { return }
+        cancelAll(except: stadiums)
+        refresh()
+    }
+
+    /// Asks for any permission not yet given, then watches the listed stadiums nearest to the user.
     func refresh() {
         guard isEnabled else { return }
         scheduler.requestPermission { [weak self] granted in
@@ -74,7 +85,9 @@ final class StadiumAlerts: ObservableObject {
             location.requestAccess()
         case .allowed:
             status = .on
-            location.requestLocation()
+            // Doesn't wait for a location, which may never come.
+            cancelAll(except: wantToVisit)
+            if !wantToVisit.isEmpty { location.requestLocation() }
         case .refused:
             refused()
         }
@@ -82,23 +95,23 @@ final class StadiumAlerts: ObservableObject {
 
     private func refused() {
         isEnabled = false
+        notificationsAllowed = false
         cancelAll()
         status = .refused
         onRefused()
     }
 
-    private func cancelAll() {
-        notificationsAllowed = false
-        scheduler.remove(identifiers: stadiums.map(Self.identifier))
+    private func cancelAll(except kept: [Stadium] = []) {
+        let keptIDs = Set(kept.map(\.id))
+        scheduler.remove(identifiers: stadiums.filter { !keptIDs.contains($0.id) }.map(Self.identifier))
     }
 
     private func watchStadiums(near place: CLLocation) {
         guard isEnabled else { return }
-        let requests = Self.nearestStadiums(to: place, in: stadiums).map(Self.request)
-        let watched = Set(requests.map(\.identifier))
-        scheduler.remove(identifiers: stadiums.map(Self.identifier).filter { !watched.contains($0) })
+        let nearest = Self.nearestStadiums(to: place, in: wantToVisit)
+        cancelAll(except: nearest)
         // Adding a request replaces any earlier one for the same stadium.
-        requests.forEach(scheduler.add)
+        nearest.map(Self.request).forEach(scheduler.add)
     }
 
     // MARK: - Choosing stadiums and building alerts
