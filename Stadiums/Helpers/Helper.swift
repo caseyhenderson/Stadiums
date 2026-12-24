@@ -36,6 +36,14 @@ struct Helper {
         }
         return [Stadium]()
     }
-
+    static func getNumberFavs() -> Int{
+        if let data = UserDefaults.standard.data(forKey: "favourites")
+        {
+            let array = try! JSONDecoder().decode([Stadium].self, from: data)
+            let number = array.count
+            return number
+        }
+        return Int()
+    }
     
 }

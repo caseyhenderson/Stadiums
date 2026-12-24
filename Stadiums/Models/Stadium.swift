@@ -32,8 +32,8 @@ struct Stadium: Hashable, Codable, Identifiable {
             longitude: coordinates.longitude)
     }
     // nice big enum for category, containing all the cases. Featured almost treated as its own league here.
-    enum Category: String, CaseIterable, Codable, Hashable {
-        case featured = "Featured"
+    public enum Category: String, CaseIterable, Codable, Hashable {
+//        case featured = "Featured"
         case international = "International"
         case premierleague = "Premier League"
         case championship = "EFL Championship"
@@ -41,6 +41,10 @@ struct Stadium: Hashable, Codable, Identifiable {
         case leaguetwo = "EFL League Two"
 
     }
+}
+struct Coordinates: Hashable, Codable {
+    var latitude: Double
+    var longitude: Double
 }
 
 // helps to handle the appropriate images for stadium.
@@ -61,20 +65,16 @@ extension URL {
         
 }
 // test for the annotation and pins later.
+#if os (iOS)
 extension MKPointAnnotation {
-    var point: MKPointAnnotation {
-        let annotation = MKPointAnnotation()
-        annotation.title = "Stadium"
-        annotation.subtitle = "Yeah, this is a stadium. Yay."
-        annotation.coordinate = CLLocationCoordinate2D(latitude: 50.0, longitude: 50.5)
-        return annotation
-    }
+        var point: MKPointAnnotation {
+            let annotation = MKPointAnnotation()
+            annotation.title = "Stadium"
+            annotation.subtitle = "Yeah, this is a stadium. Yay."
+            annotation.coordinate = CLLocationCoordinate2D(latitude: 50.0, longitude: 50.5)
+            return annotation
 }
-// big struct for coordinates, defining lat and long as doubles.
-struct Coordinates: Hashable, Codable {
-    var latitude: Double
-    var longitude: Double
 }
-
+#endif
 //list of favs
 //then defaults.bool forKey favs
