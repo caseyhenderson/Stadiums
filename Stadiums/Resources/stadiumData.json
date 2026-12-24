@@ -378,7 +378,7 @@
             "latitude": 52.590278
         },
         "imageName": "WOL",
-        "wikiLink": "https://en.wikipedia.org/wiki/Molineux",
+        "wikiLink": "https://en.wikipedia.org/wiki/Molineux_Stadium",
         "credit": "By Reidmail - Taken before Wolves v Birmingham City. Previously published: https://www.geograph.org.uk/photo/5920598, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=73740696"
     },
     
@@ -417,7 +417,7 @@
             "latitude": 51.440122
         },
         "imageName": "ashton",
-        "wikiLink": "https://en.wikipedia.org/wiki/Ashton_Gate",
+        "wikiLink": "https://en.wikipedia.org/wiki/Ashton_Gate_(stadium)",
         "credit": "Ashton Gate by Bailey8891 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=80969472"
     },
     
@@ -470,8 +470,8 @@
         "favourite": false,
         "club": "Coventry City F.C.",
         "coordinates": {
-            "longitude": -1.4955,
-            "latitude": 52.4447
+            "longitude": -1.495556,
+            "latitude": 52.448056
         },
         "imageName": "coventry",
         "wikiLink": "https://en.wikipedia.org/wiki/Coventry_Building_Society_Arena",
@@ -930,7 +930,7 @@
             "latitude": 51.486214
         },
         "imageName": "memorial",
-        "wikiLink": "https://en.wikipedia.org/wiki/Memorial_Stadium",
+        "wikiLink": "https://en.wikipedia.org/wiki/Memorial_Stadium_(Bristol)",
         "credit": "Memorial Stadium by Chris clements at English Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=12217226"
     },
     
@@ -1383,8 +1383,8 @@
         "favourite": false,
         "club": "Bromley F.C.",
         "coordinates": {
-            "longitude": 51.39,
-            "latitude": 0.021111
+            "longitude": 0.021111,
+            "latitude": 51.39
         },
         "imageName": "bromley",
         "wikiLink": "https://en.wikipedia.org/wiki/Hayes_Lane",
@@ -1690,7 +1690,7 @@
         "club": "Salford City F.C.",
         "coordinates": {
             "longitude": -2.276686,
-            "latitude": 53.13625
+            "latitude": 53.513611
         },
         "imageName": "peninsula",
         "wikiLink": "https://en.wikipedia.org/wiki/Moor_Lane",
@@ -1712,7 +1712,7 @@
             "latitude": 51.564459
         },
         "imageName": "countyg",
-        "wikiLink": "https://en.wikipedia.org/wiki/County_Ground",
+        "wikiLink": "https://en.wikipedia.org/wiki/County_Ground_(Swindon)",
         "credit": "County Ground by User:Fl72 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=32538644"
     },
     

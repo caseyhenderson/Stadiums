@@ -44,13 +44,21 @@ class StadiumDataTests: XCTestCase {
         _ = ImageStore.shared.image(name: "no such photo")
     }
 
-    /// KNOWN BUG (M3): Hayes Lane has its latitude and longitude swapped. Expect [] once fixed.
-    func testStadiumsOutsideEnglandAndWales() {
+    func testEveryStadiumIsInEnglandOrWales() {
         let outside = stadiumData.filter {
             let place = $0.locationCoordinate
             return !(49.8...55.9).contains(place.latitude) || !(-5.8...1.8).contains(place.longitude)
         }
-        XCTAssertEqual(outside.map(\.name), ["Hayes Lane"])
+        XCTAssertEqual(outside.map(\.name), [])
+    }
+
+    func testCorrectedLocations() throws {
+        let expected = [1101: (51.39, 0.0211), 1024: (53.5136, -2.2767), 1035: (52.4481, -1.4956)]
+        for (id, place) in expected {
+            let found = try XCTUnwrap(stadiumData.first { $0.id == id }).locationCoordinate
+            XCTAssertEqual(found.latitude, place.0, accuracy: 0.001, "\(id)")
+            XCTAssertEqual(found.longitude, place.1, accuracy: 0.001, "\(id)")
+        }
     }
 
     func testEveryWikipediaLinkIsAValidURL() {
