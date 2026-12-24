@@ -180,6 +180,22 @@ class FavouritesTests: XCTestCase {
     }
 }
 
+// MARK: - Profile
+
+class ProfileTests: XCTestCase {
+    func testNameIsSaved() throws {
+        let suite = "ProfileTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+
+        XCTAssertEqual(relaunch().profile.fanname, "s_swift")
+        relaunch().profile.fanname = "Groundhopper"
+        XCTAssertEqual(relaunch().profile.fanname, "Groundhopper")
+    }
+}
+
 // MARK: - Stadium alerts
 
 class StadiumAlertsTests: XCTestCase {
@@ -249,9 +265,9 @@ class FavouriteClubTests: XCTestCase {
 
     func testDefaultsToArsenalAndSavesTheShortName() {
         XCTAssertEqual(UserDefaults.clubFav, .arsenal)
-        SettingsStore().clubFav = .everton
+        UserDefaults.clubFav = .everton
         XCTAssertEqual(UserDefaults.standard.string(forKey: "clubFav"), "Everton")
-        XCTAssertEqual(SettingsStore().clubFav, .everton)
+        XCTAssertEqual(UserDefaults.clubFav, .everton)
     }
 
     func testUnknownClubFallsBackWithoutLosingTheSavedValue() {

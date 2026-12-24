@@ -51,6 +51,24 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["View on Wikipedia"].exists)
     }
 
+    func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
+        launch(favourites: [])
+        app.buttons["User Profile"].firstMatch.tap()
+
+        editProfile(name: "Hopper", club: "Everton", finishWith: "Done")
+        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hopper"].exists)
+
+        editProfile(name: "Someone", club: "Fulham", finishWith: "Cancel")
+        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hopper"].exists)
+
+        launch(favourites: [])
+        app.buttons["User Profile"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].exists)
+    }
+
     /// Turns notifications on, travels to Anfield with the app closed, then turns them off again.
     func testArrivingAtAStadiumSendsAnAlert() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -88,6 +106,18 @@ class StadiumsUITests: XCTestCase {
 
     private func travel(to place: CLLocationCoordinate2D) {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))
+    }
+
+    private func editProfile(name: String, club: String, finishWith button: String) {
+        app.buttons["Edit"].firstMatch.tap()
+        let field = app.textFields["Username"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // Tap the end of the field, so deleting clears all of the old name.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + name + "\n")
+        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: club)
+        XCTAssertTrue(app.staticTexts["Fav Club: \(club)"].waitForExistence(timeout: 5))
+        app.buttons[button].firstMatch.tap()
     }
 
     private func toggleNotifications() {

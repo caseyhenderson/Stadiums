@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import Combine
 enum Club: String, CaseIterable {
     case arsenal = "Arsenal"
     case AVilla = "Aston Villa"
@@ -108,7 +107,7 @@ enum Club: String, CaseIterable {
 }
 struct ProfileEditor: View {
     @Binding var profile: Profile
-    @ObservedObject var settingsStore: SettingsStore = SettingsStore()
+    @Binding var club: Club
     @State var clubIndex = 1
     @State var clubFav: [Club] = [.arsenal, .AVilla, .brighton, .burnley, .chelsea, .crystal, .everton, .fulham, .leeds, .leicester, .liverpool, .mancity, .manu, .newc, .sheffu, .southampton, .spurs, .wba, .whu, .wolves, .barnsley, .brum, .blackburn, .bournemouth, .brentford, .bristolc, .cardiff, .cov, .derby, .hudds, .luton, .midds, .millwall, .norwich, .forest, .pne, .qpr, .reading, .rot, .wednesday, .stoke, .swansea, .watford, .wycombe, .acc, .wimbledon, .blackpool, .brovers, .burton, .charlton, .crewe, .doncaster, .fleetwood, .gill, .hull, .ipswich, .lincoln, .mk, .northampton, .oxford, .pete, .plymouth, .portsmouth, .rochdale, .shrewsbury, .sunderland, .swindon, .wigan, .barrow, .bolton, .bradford, .cambridge, .carlisle, .cheltenham, .colchester, .crawley, .exeter, .forestg, .grim, .harrogate, .leyton, .mans, .morecambe, .newport, .oldham, .vale, .salford, .scunny, .southend, .tranmere, .walsall]
     
@@ -120,7 +119,7 @@ struct ProfileEditor: View {
     
     var body: some View {
         List {
-            Text("Fav Club: \(self.settingsStore.clubFav.rawValue)")
+            Text("Fav Club: \(club.rawValue)")
             // now: somehow pass this to the other view
             HStack {
                 Text("Username").bold()
@@ -134,7 +133,7 @@ struct ProfileEditor: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Favourite Club").bold()
 
-                Picker("", selection: self.$settingsStore.clubFav) {
+                Picker("", selection: $club) {
                     ForEach(self.clubFav, id: \.self) { Fav in
                         Text(Fav.rawValue).tag(Fav)
                     }
@@ -152,16 +151,6 @@ struct ProfileEditor: View {
 //                    displayedComponents: .date)
 //            }
             .padding(.top)
-        }
-    }
-}
-final class SettingsStore: ObservableObject {
-    let favClub = PassthroughSubject<Void, Never>()
-    var clubFav: Club = UserDefaults.clubFav {
-        willSet {
-            UserDefaults.clubFav = newValue
-            print(UserDefaults.clubFav)
-            favClub.send()
         }
     }
 }
@@ -186,7 +175,7 @@ extension UserDefaults {
 }
 struct ProfileEditor_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileEditor(profile: .constant(.default))
+        ProfileEditor(profile: .constant(.default), club: .constant(.arsenal))
     }
 }
 

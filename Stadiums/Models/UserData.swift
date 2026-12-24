@@ -13,10 +13,14 @@ final class UserData: ObservableObject {
     @Published var showFavoritesOnly = false
     @Published var stadiums = stadiumData
     @Published var profile = Profile.default {
-        didSet { storage.defaults.set(profile.notificationPreference, forKey: Self.notificationsKey) }
+        didSet {
+            storage.defaults.set(profile.fanname, forKey: Self.nameKey)
+            storage.defaults.set(profile.notificationPreference, forKey: Self.notificationsKey)
+        }
     }
     @Published private(set) var favouriteIDs: Set<Int>
 
+    static let nameKey = "profileName"
     static let notificationsKey = "notificationsEnabled"
 
     private let storage: FavouritesStorage
@@ -24,8 +28,10 @@ final class UserData: ObservableObject {
     init(storage: FavouritesStorage = FavouritesStorage()) {
         self.storage = storage
         favouriteIDs = storage.load()
-        // Off until the user turns it on.
-        profile.notificationPreference = storage.defaults.bool(forKey: Self.notificationsKey)
+        profile = Profile(
+            fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
+            // Off until the user turns it on.
+            notificationPreference: storage.defaults.bool(forKey: Self.notificationsKey))
     }
 
     /// Saved IDs whose stadium has left the data are kept, but not listed or counted.
