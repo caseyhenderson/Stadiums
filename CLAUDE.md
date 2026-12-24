@@ -26,4 +26,4 @@ The UI tests change the profile and permissions of the app they run on, so use a
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
 - The favourite club is saved as its `clubID`, so never change one. A club keeps its `clubID` when it moves ground. `FavouriteClubStorage` converts the short names saved by version 2.0 and earlier.
 - A stadium with a missing field or unknown league is skipped, not shown. The tests catch this for the supplied data.
-- iOS can only watch about 20 places at once. `StadiumAlerts` picks the nearest 20 on the "Want to visit" list, but cancelling must cover every stadium.
+- iOS can only watch about 20 places at once. `StadiumAlerts` picks the nearest 20 on the "Want to visit" list, but cancelling must cover every stadium. When a ground leaves the data, add its ID to `departedIDs` there.

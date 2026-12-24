@@ -386,6 +386,14 @@ class StadiumAlertsTests: XCTestCase {
         XCTAssertEqual(scheduler.pending, ["stadium-1002", "stadium-1102"])
     }
 
+    func testAlertsForGroundsThatLeftTheDataAreCancelled() {
+        let (alerts, scheduler, _) = makeAlerts()
+        XCTAssertTrue(Set(StadiumAlerts.departedIDs).isDisjoint(with: stadiumData.map(\.id)))
+        scheduler.pending = ["stadium-1081", "stadium-1054", "stadium-1083"]
+        alerts.setEnabled(false)
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
     func testEmptyListWatchesNothingAndClearsAlertsFromEarlierVersions() {
         let (alerts, scheduler, location) = makeAlerts(wantToVisit: [])
         scheduler.pending = ["stadium-1083", "stadium-1002"]

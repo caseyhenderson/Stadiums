@@ -24,6 +24,9 @@ final class StadiumAlerts: ObservableObject {
 
     static let maximumWatched = 20
     static let radius: CLLocationDistance = 500
+    /// Grounds that have left the data since alerts were added. An alert set before the app was updated
+    /// may still be waiting, so these are always cancelled too.
+    static let departedIDs = [1007, 1016, 1018, 1054, 1081, 1094]
 
     @Published private(set) var status = Status.off
 
@@ -103,7 +106,8 @@ final class StadiumAlerts: ObservableObject {
 
     private func cancelAll(except kept: [Stadium] = []) {
         let keptIDs = Set(kept.map(\.id))
-        scheduler.remove(identifiers: stadiums.filter { !keptIDs.contains($0.id) }.map(Self.identifier))
+        let everyID = stadiums.map(\.id) + Self.departedIDs
+        scheduler.remove(identifiers: everyID.filter { !keptIDs.contains($0) }.map(Self.identifier))
     }
 
     private func watchStadiums(near place: CLLocation) {
@@ -124,8 +128,8 @@ final class StadiumAlerts: ObservableObject {
         return Array(stadiums.sorted { distance($0) < distance($1) }.prefix(maximumWatched))
     }
 
-    static func identifier(for stadium: Stadium) -> String {
-        "stadium-\(stadium.id)"
+    static func identifier(for stadiumID: Int) -> String {
+        "stadium-\(stadiumID)"
     }
 
     static func request(for stadium: Stadium) -> UNNotificationRequest {
@@ -135,12 +139,12 @@ final class StadiumAlerts: ObservableObject {
         content.sound = .default
 
         let region = CLCircularRegion(center: stadium.locationCoordinate, radius: radius,
-                                      identifier: identifier(for: stadium))
+                                      identifier: identifier(for: stadium.id))
         region.notifyOnEntry = true
         region.notifyOnExit = false
         // Once each, so someone who lives by a ground isn't alerted daily. Opening the app sets it up again.
         let trigger = UNLocationNotificationTrigger(region: region, repeats: false)
-        return UNNotificationRequest(identifier: identifier(for: stadium), content: content, trigger: trigger)
+        return UNNotificationRequest(identifier: identifier(for: stadium.id), content: content, trigger: trigger)
     }
 }
 
