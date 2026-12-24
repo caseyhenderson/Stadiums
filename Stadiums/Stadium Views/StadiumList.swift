@@ -17,7 +17,7 @@ struct StadiumList<DetailView: View>: View {
     
     // Computed property to get sorted and sectioned stadiums
     private var sectionedStadiums: [(Stadium.Category, [Stadium])] {
-        let stadiumsToUse = viewIndex == 0 ? userData.stadiums : Helper.getFavourites()
+        let stadiumsToUse = viewIndex == 0 ? userData.stadiums : userData.favourites
         
         // Sort stadiums based on selected option
         let sortedStadiums = stadiumsToUse.sorted { stadium1, stadium2 in

@@ -18,7 +18,7 @@ class StadiumsUITests: XCTestCase {
     }
 
     func testProfileShowsLeagueProgressForSavedFavourites() {
-        launch(favourites: [("Anfield", "Premier League"), ("Villa Park", "Premier League"), ("Wembley", "International")])
+        launch(favourites: [1083, 1076, 1002])
         app.buttons["User Profile"].firstMatch.tap()
 
         XCTAssertTrue(app.staticTexts["2/20 Premier League stadiums"].waitForExistence(timeout: 5))
@@ -29,12 +29,12 @@ class StadiumsUITests: XCTestCase {
     }
 
     func testFavouritesListShowsOnlySavedFavourites() {
-        launch(favourites: [("Anfield", "Premier League")])
+        launch(favourites: [1083])
         openFullList()
         XCTAssertTrue(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
 
         app.buttons["Favourites"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Anfield (Test F.C.)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
     }
 
@@ -53,16 +53,9 @@ class StadiumsUITests: XCTestCase {
     // MARK: - Helpers
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites: [(name: String, league: String)]) {
-        let records: [[String: Any]] = favourites.enumerated().map { index, favourite in
-            ["id": index, "name": favourite.name, "imageName": "anfield", "county": "Test", "club": "Test F.C.",
-             "coordinates": ["latitude": 53.4, "longitude": -2.9], "category": favourite.league,
-             "isFavorite": false, "favourite": false, "isFeatured": false,
-             "wikiLink": "https://en.wikipedia.org/wiki/Anfield", "credit": "Test"]
-        }
-        let data = try! JSONSerialization.data(withJSONObject: records)
-        let hex = data.map { String(format: "%02x", $0) }.joined()
-        app.launchArguments = ["-favourites", "<\(hex)>"]
+    private func launch(favourites ids: [Int]) {
+        let items = ids.map { "<integer>\($0)</integer>" }.joined()
+        app.launchArguments = ["-favouriteStadiumIDs", "<array>\(items)</array>"]
         app.launch()
     }
 

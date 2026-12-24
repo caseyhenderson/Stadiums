@@ -13,16 +13,11 @@ import UIKit
 
 
 struct StadiumDetail: View {
-        // using stadium index to access/update so we always get correct version
         @EnvironmentObject var userData: UserData
         @State var alertVisible = false
         @State var stadium: Stadium
         @State private var isShareViewPresented: Bool = false
 
-        // state for when stadium changes: this helps us pass favourites across and ensure they are persistent
-        var stadiumIndex: Int {
-            userData.stadiums.firstIndex(where: { $0.id == stadium.id })!
-        }
 //        let locationNotificationScheduler = LocationNotificationScheduler()
 //        var notificationInfo =                LocationNotificationInfo(notificationId: stadium.name, locationId: stadium.county, radius: 500.0, latitude: stadium.locationCoordinate.latitude, longitude: stadium.locationCoordinate.longitude, title: stadium.name, body: stadium.club, data: ["location": "Location"])
         // schedule notification when near the stadium, using the example of a button
@@ -54,10 +49,9 @@ struct StadiumDetail: View {
                     // button to add favourite
         
                         Button(action: {
-                            Helper.addRemoveFavourite(stadium: self.stadium)
-                            self.userData.stadiums[self.stadiumIndex].favourite.toggle()
+                            self.userData.toggleFavourite(self.stadium)
                             }) {
-                                Image(systemName: Helper.isFavourite(name: stadium.name) ? "star.fill" : "star")
+                                Image(systemName: userData.isFavourite(stadium) ? "star.fill" : "star")
                                 .foregroundColor(.yellow)
                         }
  

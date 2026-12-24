@@ -172,7 +172,8 @@ extension UserDefaults {
     static var clubFav: Club {
         get {
             if let value = UserDefaults.standard.object(forKey: Keys.clubFav) as? String {
-                return Club(rawValue: value)!
+                // An unknown club stays saved, but shows as the default.
+                return Club(rawValue: value) ?? .arsenal
             }
             else {
                 return .arsenal

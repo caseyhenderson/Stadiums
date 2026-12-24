@@ -1,14 +1,13 @@
 import SwiftUI
 
 struct FanProfileSummary: View {
-    @State var numberOfFavs = Helper.getNumberFavs()
     @EnvironmentObject var userData: UserData
     @ObservedObject var settingsStore: SettingsStore = SettingsStore()
     @State var clubFav: [Club] = [.arsenal, .doncaster, .burton, .oxford, .portsmouth]
     var profile: Profile
     
     private var leagueProgress: [LeagueProgress] {
-        let favorites = Helper.getFavourites()
+        let favorites = userData.favourites
         
         return Stadium.Category.allCases.map { category in
             let stadiumsInLeague = userData.stadiums.filter { $0.category == category }
@@ -44,7 +43,7 @@ struct FanProfileSummary: View {
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 15) {
-                            viewEvaluator()
+                            viewEvaluator(numberOfFavs: userData.favourites.count)
                         }
                         .padding()
                     }
@@ -126,7 +125,7 @@ struct FanProfileSummary: View {
         }
     }
     
-    func viewEvaluator() -> AnyView {
+    func viewEvaluator(numberOfFavs: Int) -> AnyView {
         switch numberOfFavs {
         case 0: return AnyView(StadBadge(name: "Getting started!"))
         case 1...9: return AnyView(StadBadge(name: "The Journey Begins (1+ Stadiums)"))

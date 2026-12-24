@@ -82,62 +82,92 @@ class StadiumDataTests: XCTestCase {
 // MARK: - Favourites
 
 class FavouritesTests: XCTestCase {
-    private let key = "favourites"
-    private var original: Any?
+    private let suite = "FavouritesTests"
+    private var defaults: UserDefaults!
 
-    override func setUp() {
-        super.setUp()
-        // The tests run inside the app, so put any real favourites back afterwards.
-        original = UserDefaults.standard.object(forKey: key)
-        UserDefaults.standard.removeObject(forKey: key)
+    override func setUpWithError() throws {
+        // A separate set of defaults, so the tests never touch real favourites.
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
     }
 
     override func tearDown() {
-        if let original = original {
-            UserDefaults.standard.set(original, forKey: key)
-        } else {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
+        defaults.removePersistentDomain(forName: suite)
         super.tearDown()
     }
 
     func testStartsEmpty() {
-        XCTAssertEqual(Helper.getFavourites(), [])
-        XCTAssertEqual(Helper.getNumberFavs(), 0)
+        XCTAssertEqual(makeUserData().favourites, [])
     }
 
     func testAddReadBackAndRemove() throws {
+        let userData = makeUserData()
         let anfield = try stadium(1083)
         let wembley = try stadium(1002)
 
-        Helper.addRemoveFavourite(stadium: anfield)
-        Helper.addRemoveFavourite(stadium: wembley)
-        XCTAssertEqual(Helper.getFavourites(), [anfield, wembley])
-        XCTAssertEqual(Helper.getNumberFavs(), 2)
-        XCTAssertTrue(Helper.isFavourite(name: "Anfield"))
+        userData.toggleFavourite(anfield)
+        userData.toggleFavourite(wembley)
+        XCTAssertTrue(userData.isFavourite(anfield))
+        XCTAssertEqual(Set(makeUserData().favourites), [anfield, wembley], "Should survive a relaunch")
 
-        Helper.addRemoveFavourite(stadium: anfield)
-        XCTAssertEqual(Helper.getFavourites(), [wembley])
-        XCTAssertFalse(Helper.isFavourite(name: "Anfield"))
+        userData.toggleFavourite(anfield)
+        XCTAssertFalse(userData.isFavourite(anfield))
+        XCTAssertEqual(makeUserData().favourites, [wembley])
     }
 
-    func testReadsFavouritesSavedByVersion2() {
-        UserDefaults.standard.set(SavedFavourites.version2, forKey: key)
-        XCTAssertEqual(Helper.getFavourites().map(\.id), [1083, 1082, 1081, 1002])
-        XCTAssertEqual(Helper.getFavourites().map(\.category), [.premierleague, .premierleague, .premierleague, .international])
-        XCTAssertEqual(Helper.getNumberFavs(), 4)
-        XCTAssertTrue(Helper.isFavourite(name: "Goodison Park"))
+    func testConvertsEveryFavouriteSavedByVersion2AndKeepsTheOldData() {
+        defaults.set(SavedFavourites.version2, forKey: FavouritesStorage.oldKey)
+        XCTAssertEqual(makeUserData().favouriteIDs, [1083, 1082, 1081, 1002])
+        XCTAssertEqual(defaults.data(forKey: FavouritesStorage.oldKey), SavedFavourites.version2)
     }
 
-    /// Proves the fixture is what version 2.0 really saves.
-    /// Delete this test when the saved format changes, but keep the fixture for the migration tests.
-    func testFixtureMatchesWhatTheAppSavesToday() throws {
-        for id in [1083, 1082, 1081, 1002] {
-            Helper.addRemoveFavourite(stadium: try stadium(id))
+    func testConvertsOnlyOnce() throws {
+        defaults.set(SavedFavourites.version2, forKey: FavouritesStorage.oldKey)
+        makeUserData().toggleFavourite(try stadium(1083))
+        XCTAssertEqual(makeUserData().favouriteIDs, [1082, 1081, 1002], "A removed favourite must not come back")
+    }
+
+    /// Between 2020 and 2025 some IDs were given to a different ground.
+    func testConvertsReusedIDsToTheGroundActuallyVisited() {
+        let cases: [(Int, String, Int)] = [
+            (1025, "Glanford Park", 2001), (1025, "Edgeley Park", 1025),
+            (1030, "Kingsmeadow", 2002), (1030, "Plough Lane", 1030),
+            (1016, "Moss Rose Ground", 2003), (1016, "Holker Street", 1016),
+            (1035, "St Andrew's", 1052), (1035, "Coventry Building Society Arena", 1035),
+            (1020, "PTS Academy Stadium", 1099), (1078, "Turf Moor", 1096),
+            (1001, "Keepmoat Stadium", 1001), (1021, "Boundary Park", 1021),
+        ]
+        for (id, name, expected) in cases {
+            let data = Data(#"[{"id": \#(id), "name": "\#(name)"}]"#.utf8)
+            XCTAssertEqual(FavouritesStorage.convert(data), [expected], name)
         }
-        let saved = try XCTUnwrap(UserDefaults.standard.data(forKey: key))
-        XCTAssertEqual(try JSONSerialization.jsonObject(with: saved) as? NSArray,
-                       try JSONSerialization.jsonObject(with: SavedFavourites.version2) as? NSArray)
+    }
+
+    func testReservedIDsAreNeverUsedByAStadium() {
+        XCTAssertTrue(Set(stadiumData.map(\.id)).isDisjoint(with: [2001, 2002, 2003, 1078, 1020]))
+    }
+
+    func testDamagedRecordIsSkippedAndTheRestAreKept() {
+        let data = Data(#"[{"id": 1083, "name": "Anfield", "category": "National League"}, {"name": "No ID"}]"#.utf8)
+        XCTAssertEqual(FavouritesStorage.convert(data), [1083])
+    }
+
+    func testUnreadableOldDataDoesNotCrashOrBlockALaterConversion() {
+        defaults.set(Data("not JSON".utf8), forKey: FavouritesStorage.oldKey)
+        XCTAssertEqual(makeUserData().favourites, [])
+        XCTAssertNil(defaults.object(forKey: FavouritesStorage.key))
+    }
+
+    func testStadiumThatLeftTheDataIsKeptButNotCounted() throws {
+        defaults.set([1021, 1083], forKey: FavouritesStorage.key)
+        let userData = makeUserData()
+        XCTAssertEqual(userData.favourites.map(\.id), [1083])
+        userData.toggleFavourite(try stadium(1002))
+        XCTAssertEqual(makeUserData().favouriteIDs, [1002, 1021, 1083])
+    }
+
+    private func makeUserData() -> UserData {
+        UserData(storage: FavouritesStorage(defaults: defaults))
     }
 
     private func stadium(_ id: Int) throws -> Stadium {
@@ -170,6 +200,12 @@ class FavouriteClubTests: XCTestCase {
         SettingsStore().clubFav = .everton
         XCTAssertEqual(UserDefaults.standard.string(forKey: "clubFav"), "Everton")
         XCTAssertEqual(SettingsStore().clubFav, .everton)
+    }
+
+    func testUnknownClubFallsBackWithoutLosingTheSavedValue() {
+        UserDefaults.standard.set("Macclesfield Town", forKey: "clubFav")
+        XCTAssertEqual(UserDefaults.clubFav, .arsenal)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "clubFav"), "Macclesfield Town")
     }
 
     /// Any of these may be saved on someone's phone, so each must stay readable or be converted.
@@ -245,8 +281,8 @@ class ProgressTests: XCTestCase {
 
     /// The badge comes back wrapped in `AnyView`, so look inside it for the `StadBadge`.
     private func badgeName(_ count: Int) -> String? {
-        let summary = FanProfileSummary(numberOfFavs: count, profile: .default)
-        return findBadge(in: summary.viewEvaluator(), depth: 0)?.name
+        let summary = FanProfileSummary(profile: .default)
+        return findBadge(in: summary.viewEvaluator(numberOfFavs: count), depth: 0)?.name
     }
 
     private func findBadge(in value: Any, depth: Int) -> StadBadge? {
