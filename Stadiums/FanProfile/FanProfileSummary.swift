@@ -44,7 +44,7 @@ struct FanProfileSummary: View {
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 15) {
-                            viewEvaluator(numberOfFavs: userData.favourites.count)
+                            viewEvaluator(numberOfFavs: userData.favourites.count, total: userData.stadiums.count)
                         }
                         .padding()
                     }
@@ -126,7 +126,8 @@ struct FanProfileSummary: View {
         }
     }
     
-    func viewEvaluator(numberOfFavs: Int) -> AnyView {
+    func viewEvaluator(numberOfFavs: Int, total: Int) -> AnyView {
+        if numberOfFavs == total { return AnyView(StadBadge(name: "Champion! All Stadiums complete!")) }
         switch numberOfFavs {
         case 0: return AnyView(StadBadge(name: "Getting started!"))
         case 1...9: return AnyView(StadBadge(name: "The Journey Begins (1+ Stadiums)"))
@@ -138,8 +139,7 @@ struct FanProfileSummary: View {
         case 60...69: return AnyView(StadBadge(name: "Up and Down the Land (60+ Stadiums)"))
         case 70...79: return AnyView(StadBadge(name: "Let's All Have a Disco (70+ Stadiums)"))
         case 80...89: return AnyView(StadBadge(name: "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"))
-        case 90...91: return AnyView(StadBadge(name: "Everywhere We Go! (90+ Stadiums!)"))
-        case 92: return AnyView(StadBadge(name: "Champion! All Stadiums complete!"))
+        case 90...: return AnyView(StadBadge(name: "Everywhere We Go! (90+ Stadiums!)"))
         default: return AnyView(StadBadge(name: "Achievement in progress."))
         }
     }
@@ -151,7 +151,7 @@ struct LeagueProgress {
     let total: Int
     
     var isComplete: Bool {
-        return completed == total
+        return total > 0 && completed == total
     }
     
     var description: String {

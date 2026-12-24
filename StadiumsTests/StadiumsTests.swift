@@ -300,10 +300,8 @@ class ProgressTests: XCTestCase {
             (60...69, "Up and Down the Land (60+ Stadiums)"),
             (70...79, "Let's All Have a Disco (70+ Stadiums)"),
             (80...89, "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"),
-            (90...91, "Everywhere We Go! (90+ Stadiums!)"),
-            (92...92, "Champion! All Stadiums complete!"),
-            // KNOWN BUG (M7): 93 is every stadium, so it should be the champion badge.
-            (93...93, "Achievement in progress."),
+            (90...92, "Everywhere We Go! (90+ Stadiums!)"),
+            (93...93, "Champion! All Stadiums complete!"),
         ]
         for (range, name) in expected {
             for count in range {
@@ -317,9 +315,8 @@ class ProgressTests: XCTestCase {
         XCTAssertTrue(LeagueProgress(category: .leagueone, completed: 24, total: 24).isComplete)
     }
 
-    /// KNOWN BUG (S14): a league with no stadiums should not count as complete.
-    func testEmptyLeagueCountsAsComplete() {
-        XCTAssertTrue(LeagueProgress(category: .leagueone, completed: 0, total: 0).isComplete)
+    func testEmptyLeagueIsNotComplete() {
+        XCTAssertFalse(LeagueProgress(category: .leagueone, completed: 0, total: 0).isComplete)
     }
 
     func testLeagueProgressText() {
@@ -330,7 +327,7 @@ class ProgressTests: XCTestCase {
     /// The badge comes back wrapped in `AnyView`, so look inside it for the `StadBadge`.
     private func badgeName(_ count: Int) -> String? {
         let summary = FanProfileSummary(profile: .default)
-        return findBadge(in: summary.viewEvaluator(numberOfFavs: count), depth: 0)?.name
+        return findBadge(in: summary.viewEvaluator(numberOfFavs: count, total: stadiumData.count), depth: 0)?.name
     }
 
     private func findBadge(in value: Any, depth: Int) -> StadBadge? {
