@@ -1472,7 +1472,7 @@
 		9A35C5152435EB7300580C20 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "";
+				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 4VRL73RTDL;
 				INFOPLIST_FILE = StadiumsTests/Info.plist;
@@ -1486,14 +1486,14 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Landmarks.app/Landmarks";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stadiums.app/Stadiums";
 			};
 			name = Debug;
 		};
 		9A35C5162435EB7300580C20 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "";
+				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 4VRL73RTDL;
 				INFOPLIST_FILE = StadiumsTests/Info.plist;
@@ -1507,7 +1507,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Landmarks.app/Landmarks";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stadiums.app/Stadiums";
 			};
 			name = Release;
 		};
