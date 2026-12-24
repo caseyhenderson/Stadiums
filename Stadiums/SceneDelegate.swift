@@ -39,6 +39,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             self.window = window
             window.makeKeyAndVisible()
 
+            stadiumAlerts.onRefused = { [userData] in userData.profile.notificationPreference = false }
             // Runs now with the saved choice, then each time the user changes it.
             notificationPreference = userData.$profile
                 .map(\.notificationPreference)

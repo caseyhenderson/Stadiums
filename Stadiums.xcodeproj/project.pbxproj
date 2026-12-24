@@ -183,8 +183,6 @@
 		9A5F837724C73E8F009597D3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837624C73E8F009597D3 /* ContentView.swift */; };
 		9A5F837924C73E8F009597D3 /* HostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837824C73E8F009597D3 /* HostingController.swift */; };
 		9A5F837B24C73E8F009597D3 /* ExtensionDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837A24C73E8F009597D3 /* ExtensionDelegate.swift */; };
-		9A5F837D24C73E8F009597D3 /* NotificationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837C24C73E8F009597D3 /* NotificationController.swift */; };
-		9A5F837F24C73E8F009597D3 /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837E24C73E8F009597D3 /* NotificationView.swift */; };
 		9A5F838124C73E8F009597D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A5F838024C73E8F009597D3 /* Assets.xcassets */; };
 		9A5F838424C73E8F009597D3 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A5F838324C73E8F009597D3 /* Preview Assets.xcassets */; };
 		9A5F838924C73E8F009597D3 /* WatchStadiums.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 9A5F836524C73E8E009597D3 /* WatchStadiums.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -407,12 +405,9 @@
 		9A5F837624C73E8F009597D3 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		9A5F837824C73E8F009597D3 /* HostingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostingController.swift; sourceTree = "<group>"; };
 		9A5F837A24C73E8F009597D3 /* ExtensionDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionDelegate.swift; sourceTree = "<group>"; };
-		9A5F837C24C73E8F009597D3 /* NotificationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationController.swift; sourceTree = "<group>"; };
-		9A5F837E24C73E8F009597D3 /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
 		9A5F838024C73E8F009597D3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9A5F838324C73E8F009597D3 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		9A5F838524C73E8F009597D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		9A5F838624C73E8F009597D3 /* PushNotificationPayload.apns */ = {isa = PBXFileReference; lastKnownFileType = text; path = PushNotificationPayload.apns; sourceTree = "<group>"; };
 		9A5F839224C73F0B009597D3 /* VisitedBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedBadge.swift; sourceTree = "<group>"; };
 		9A5F839424C73F2D009597D3 /* ShapeParameters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeParameters.swift; sourceTree = "<group>"; };
 		9A5F839624C74003009597D3 /* VisitedBadgeBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedBadgeBackground.swift; sourceTree = "<group>"; };
@@ -744,11 +739,8 @@
 				9A5F837624C73E8F009597D3 /* ContentView.swift */,
 				9A5F837824C73E8F009597D3 /* HostingController.swift */,
 				9A5F837A24C73E8F009597D3 /* ExtensionDelegate.swift */,
-				9A5F837C24C73E8F009597D3 /* NotificationController.swift */,
-				9A5F837E24C73E8F009597D3 /* NotificationView.swift */,
 				9A5F838024C73E8F009597D3 /* Assets.xcassets */,
 				9A5F838524C73E8F009597D3 /* Info.plist */,
-				9A5F838624C73E8F009597D3 /* PushNotificationPayload.apns */,
 				9A5F838224C73E8F009597D3 /* Preview Content */,
 				9A30357E24D4352C007D5086 /* WatchStadiumDetail.swift */,
 			);
@@ -1261,12 +1253,10 @@
 				9A30358124D4399A007D5086 /* WatchMapView.swift in Sources */,
 				9A30351E24D43468007D5086 /* FanProfile.swift in Sources */,
 				9A30351D24D43468007D5086 /* UserData.swift in Sources */,
-				9A5F837D24C73E8F009597D3 /* NotificationController.swift in Sources */,
 				9A30358824D46F65007D5086 /* Helper.swift in Sources */,
 				9AA7DDBA24D8284000A286E0 /* SlimStadium.swift in Sources */,
 				9A30358624D46F4D007D5086 /* StadiumList.swift in Sources */,
 				9A5F837B24C73E8F009597D3 /* ExtensionDelegate.swift in Sources */,
-				9A5F837F24C73E8F009597D3 /* NotificationView.swift in Sources */,
 				9A1E663F2CDA345B00BBC2BB /* Data.swift in Sources */,
 				9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */,
 				9A30351F24D43468007D5086 /* StadiumRow.swift in Sources */,

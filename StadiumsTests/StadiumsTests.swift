@@ -226,11 +226,103 @@ class StadiumAlertsTests: XCTestCase {
         XCTAssertFalse(nearest.contains { $0.id == 1002 }, "Wembley is too far away")
     }
 
+    func testDoesNothingUntilTurnedOn() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.refresh()
+        XCTAssertFalse(scheduler.askedPermission)
+        XCTAssertFalse(location.askedAccess)
+        XCTAssertEqual(alerts.status, .off)
+    }
+
+    func testTurningOnAsksThenWatchesNearestAndTurningOffCancelsAll() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.setEnabled(true)
+        XCTAssertTrue(location.askedAccess)
+        XCTAssertEqual(alerts.status, .off, "Not on until location is allowed")
+
+        location.answer(.allowed)
+        XCTAssertEqual(alerts.status, .on)
+        location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
+        XCTAssertEqual(scheduler.pending.count, 20)
+        XCTAssertTrue(scheduler.pending.contains("stadium-1083"))
+
+        // Travelling to London and reopening the app swaps the stadiums.
+        alerts.refresh()
+        location.onLocation(CLLocation(latitude: 51.5563, longitude: -0.2794))
+        XCTAssertEqual(scheduler.pending.count, 20)
+        XCTAssertTrue(scheduler.pending.contains("stadium-1002"))
+        XCTAssertFalse(scheduler.pending.contains("stadium-1083"))
+
+        alerts.setEnabled(false)
+        XCTAssertEqual(scheduler.pending, [])
+        XCTAssertEqual(alerts.status, .off)
+        location.onLocation(CLLocation(latitude: 51.5563, longitude: -0.2794))
+        XCTAssertEqual(scheduler.pending, [], "A late location must not turn alerts back on")
+    }
+
+    func testRefusedNotificationsTurnTheSwitchOff() {
+        let (alerts, scheduler, location) = makeAlerts()
+        scheduler.granted = false
+        checkRefusal(alerts) { alerts.setEnabled(true) }
+        XCTAssertFalse(location.askedAccess)
+    }
+
+    func testRefusedLocationTurnsTheSwitchOff() {
+        let (alerts, _, location) = makeAlerts()
+        alerts.setEnabled(true)
+        checkRefusal(alerts) { location.answer(.refused) }
+    }
+
+    func testPermissionRemovedLaterCancelsAlerts() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.setEnabled(true)
+        location.answer(.allowed)
+        location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
+        location.access = .refused
+        checkRefusal(alerts) { alerts.refresh() }
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
+    private func checkRefusal(_ alerts: StadiumAlerts, line: UInt = #line, when action: () -> Void) {
+        var switchedOff = 0
+        alerts.onRefused = { [weak alerts] in
+            switchedOff += 1
+            alerts?.setEnabled(false) // What the app does when the switch goes off
+        }
+        action()
+        XCTAssertEqual(switchedOff, 1, line: line)
+        XCTAssertEqual(alerts.status, .refused, "Should still explain why", line: line)
+    }
+
+    private func makeAlerts() -> (StadiumAlerts, FakeScheduler, FakeLocation) {
+        let scheduler = FakeScheduler()
+        let location = FakeLocation()
+        return (StadiumAlerts(stadiums: stadiumData, scheduler: scheduler, location: location), scheduler, location)
+    }
+
+    private class FakeScheduler: AlertScheduler {
+        var granted = true
+        var askedPermission = false
+        var pending: Set<String> = []
+        func requestPermission(_ completion: @escaping (Bool) -> Void) { askedPermission = true; completion(granted) }
+        func add(_ request: UNNotificationRequest) { pending.insert(request.identifier) }
+        func remove(identifiers: [String]) { pending.subtract(identifiers) }
+    }
+
+    private class FakeLocation: LocationSource {
+        var access = LocationAccess.notAsked
+        var askedAccess = false
+        var onAccessChange: () -> Void = {}
+        var onLocation: (CLLocation) -> Void = { _ in }
+        func requestAccess() { askedAccess = true }
+        func requestLocation() {}
+        func answer(_ answer: LocationAccess) { access = answer; onAccessChange() }
+    }
+
     func testAlertFiresOnceOnArrivingWithin500Metres() throws {
         let anfield = try XCTUnwrap(stadiumData.first { $0.id == 1083 })
         let request = StadiumAlerts.request(for: anfield)
-        XCTAssertEqual(request.content.title, "You're near Anfield")
-        XCTAssertEqual(request.content.body, "Home of Liverpool F.C. Open Stadiums to mark your visit.")
+        XCTAssertEqual(request.content.body, "You're near Anfield, home of Liverpool F.C.")
 
         let trigger = try XCTUnwrap(request.trigger as? UNLocationNotificationTrigger)
         let region = try XCTUnwrap(trigger.region as? CLCircularRegion)

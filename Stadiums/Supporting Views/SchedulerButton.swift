@@ -15,11 +15,11 @@ import UserNotifications
 /// iOS watches for the stadiums itself, so the app doesn't need to be running and never sees the user's
 /// location in the background. It can only watch about 20 places at once, so the nearest 20 are used and
 /// refreshed each time the app is opened.
-final class StadiumAlerts: NSObject, ObservableObject {
+final class StadiumAlerts: ObservableObject {
     enum Status: String {
         case off = "Off"
         case on = "On"
-        case blocked = "Blocked. In Settings, allow Stadiums to send notifications and use your precise location."
+        case refused = "Off. To get alerts, allow notifications and your precise location for Stadiums in Settings, then turn them on again."
     }
 
     static let maximumWatched = 20
@@ -27,72 +27,78 @@ final class StadiumAlerts: NSObject, ObservableObject {
 
     @Published private(set) var status = Status.off
 
-    private let locationManager = CLLocationManager()
-    private let center = UNUserNotificationCenter.current()
+    /// Called when permission is refused, so the switch can be turned back off.
+    var onRefused: () -> Void = {}
+
+    private let stadiums: [Stadium]
+    private let scheduler: AlertScheduler
+    private let location: LocationSource
     private var isEnabled = false
     private var notificationsAllowed = false
 
-    override init() {
-        super.init()
-        locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        locationManager.delegate = self
-        center.delegate = self
+    init(stadiums: [Stadium] = stadiumData,
+         scheduler: AlertScheduler = SystemAlertScheduler(),
+         location: LocationSource = SystemLocationSource()) {
+        self.stadiums = stadiums
+        self.scheduler = scheduler
+        self.location = location
+        location.onAccessChange = { [weak self] in self?.checkLocationAccess() }
+        location.onLocation = { [weak self] in self?.watchStadiums(near: $0) }
     }
 
     func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
-        refresh()
+        if enabled {
+            refresh()
+        } else {
+            cancelAll()
+            // Keep the explanation on screen if this is because permission was refused.
+            if status == .on { status = .off }
+        }
     }
 
     /// Asks for any permission not yet given, then watches the stadiums nearest to the user.
     func refresh() {
-        guard isEnabled else {
-            status = .off
-            center.removePendingNotificationRequests(withIdentifiers: stadiumData.map(Self.identifier))
-            return
-        }
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            DispatchQueue.main.async {
-                self.notificationsAllowed = granted
-                self.checkLocationAccess()
-            }
+        guard isEnabled else { return }
+        scheduler.requestPermission { [weak self] granted in
+            guard let self = self, self.isEnabled else { return }
+            self.notificationsAllowed = granted
+            if granted { self.checkLocationAccess() } else { self.refused() }
         }
     }
 
     private func checkLocationAccess() {
+        guard isEnabled, notificationsAllowed else { return }
+        switch location.access {
+        case .notAsked:
+            location.requestAccess()
+        case .allowed:
+            status = .on
+            location.requestLocation()
+        case .refused:
+            refused()
+        }
+    }
+
+    private func refused() {
+        isEnabled = false
+        cancelAll()
+        status = .refused
+        onRefused()
+    }
+
+    private func cancelAll() {
+        notificationsAllowed = false
+        scheduler.remove(identifiers: stadiums.map(Self.identifier))
+    }
+
+    private func watchStadiums(near place: CLLocation) {
         guard isEnabled else { return }
-        guard notificationsAllowed else {
-            status = .blocked
-            return
-        }
-        switch authorizationStatus {
-        case .notDetermined:
-            locationManager.requestWhenInUseAuthorization()
-        case .authorizedWhenInUse, .authorizedAlways:
-            // iOS can't watch for a place if it's only allowed the approximate location.
-            if #available(iOS 14.0, *), locationManager.accuracyAuthorization == .reducedAccuracy {
-                status = .blocked
-            } else {
-                status = .on
-                locationManager.requestLocation()
-            }
-        default:
-            status = .blocked
-        }
-    }
-
-    private var authorizationStatus: CLAuthorizationStatus {
-        if #available(iOS 14.0, *) { return locationManager.authorizationStatus }
-        return CLLocationManager.authorizationStatus()
-    }
-
-    private func watchStadiums(near location: CLLocation) {
-        let requests = Self.nearestStadiums(to: location, in: stadiumData).map(Self.request)
+        let requests = Self.nearestStadiums(to: place, in: stadiums).map(Self.request)
         let watched = Set(requests.map(\.identifier))
-        center.removePendingNotificationRequests(
-            withIdentifiers: stadiumData.map(Self.identifier).filter { !watched.contains($0) })
+        scheduler.remove(identifiers: stadiums.map(Self.identifier).filter { !watched.contains($0) })
         // Adding a request replaces any earlier one for the same stadium.
-        requests.forEach { center.add($0) }
+        requests.forEach(scheduler.add)
     }
 
     // MARK: - Choosing stadiums and building alerts
@@ -111,8 +117,8 @@ final class StadiumAlerts: NSObject, ObservableObject {
 
     static func request(for stadium: Stadium) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "You're near \(stadium.name)"
-        content.body = "Home of \(stadium.club)\(stadium.club.hasSuffix(".") ? "" : ".") Open Stadiums to mark your visit."
+        let sentence = "You're near \(stadium.name), home of \(stadium.club)"
+        content.body = sentence.hasSuffix(".") ? sentence : sentence + "."
         content.sound = .default
 
         let region = CLCircularRegion(center: stadium.locationCoordinate, radius: radius,
@@ -125,26 +131,98 @@ final class StadiumAlerts: NSObject, ObservableObject {
     }
 }
 
-extension StadiumAlerts: CLLocationManagerDelegate {
-    func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
-        if notificationsAllowed { checkLocationAccess() }
-    }
+// MARK: - The parts of iOS this uses, kept behind protocols so tests can replace them
 
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard isEnabled, let location = locations.last else { return }
-        watchStadiums(near: location)
-    }
-
-    /// Any stadiums already being watched stay watched.
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        print("Couldn't get the location for stadium alerts: \(error.localizedDescription)")
-    }
+protocol AlertScheduler: AnyObject {
+    /// Calls back on the main queue.
+    func requestPermission(_ completion: @escaping (Bool) -> Void)
+    func add(_ request: UNNotificationRequest)
+    func remove(identifiers: [String])
 }
 
-extension StadiumAlerts: UNUserNotificationCenterDelegate {
+enum LocationAccess {
+    case notAsked, allowed, refused
+}
+
+protocol LocationSource: AnyObject {
+    var access: LocationAccess { get }
+    var onAccessChange: () -> Void { get set }
+    var onLocation: (CLLocation) -> Void { get set }
+    func requestAccess()
+    func requestLocation()
+}
+
+final class SystemAlertScheduler: NSObject, AlertScheduler, UNUserNotificationCenterDelegate {
+    private let center = UNUserNotificationCenter.current()
+
+    override init() {
+        super.init()
+        center.delegate = self
+    }
+
+    func requestPermission(_ completion: @escaping (Bool) -> Void) {
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            DispatchQueue.main.async { completion(granted) }
+        }
+    }
+
+    func add(_ request: UNNotificationRequest) {
+        center.add(request)
+    }
+
+    func remove(identifiers: [String]) {
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+
     /// Without this, iOS hides alerts while the app is open.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         if #available(iOS 14.0, *) { completionHandler([.banner, .list, .sound]) } else { completionHandler([.alert, .sound]) }
     }
+}
+
+final class SystemLocationSource: NSObject, LocationSource, CLLocationManagerDelegate {
+    var onAccessChange: () -> Void = {}
+    var onLocation: (CLLocation) -> Void = { _ in }
+    private let manager = CLLocationManager()
+
+    override init() {
+        super.init()
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.delegate = self
+    }
+
+    var access: LocationAccess {
+        let status: CLAuthorizationStatus
+        if #available(iOS 14.0, *) { status = manager.authorizationStatus } else { status = CLLocationManager.authorizationStatus() }
+        switch status {
+        case .notDetermined:
+            return .notAsked
+        case .authorizedWhenInUse, .authorizedAlways:
+            // iOS can't watch for a place if it's only allowed the approximate location.
+            if #available(iOS 14.0, *), manager.accuracyAuthorization == .reducedAccuracy { return .refused }
+            return .allowed
+        default:
+            return .refused
+        }
+    }
+
+    func requestAccess() {
+        manager.requestWhenInUseAuthorization()
+    }
+
+    func requestLocation() {
+        manager.requestLocation()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
+        onAccessChange()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if let location = locations.last { onLocation(location) }
+    }
+
+    /// Nothing to do: stadiums already being watched stay watched, and the next time the app opens it tries again.
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }
