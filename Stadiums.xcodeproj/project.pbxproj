@@ -69,7 +69,6 @@
 		9A30352524D4350D007D5086 /* fratton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20236248E8396008A81F1 /* fratton.jpg */; };
 		9A30352624D4350D007D5086 /* highbury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20237248E8396008A81F1 /* highbury.jpg */; };
 		9A30352724D4350D007D5086 /* kassam.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20245248E8397008A81F1 /* kassam.jpg */; };
-		9A30352824D4350D007D5086 /* kingsmeadow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023F248E8397008A81F1 /* kingsmeadow.jpg */; };
 		9A30352924D4350D007D5086 /* lincoln.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20241248E8397008A81F1 /* lincoln.jpg */; };
 		9A30352A24D4350D007D5086 /* memorial.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20238248E8396008A81F1 /* memorial.jpg */; };
 		9A30352B24D4350D007D5086 /* mk.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20235248E8396008A81F1 /* mk.jpg */; };
@@ -78,14 +77,12 @@
 		9A30352E24D4350D007D5086 /* prenton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20243248E8397008A81F1 /* prenton.jpg */; };
 		9A30352F24D4350D007D5086 /* priestfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20233248E8396008A81F1 /* priestfield.jpg */; };
 		9A30353024D4350D007D5086 /* pufc.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023A248E8396008A81F1 /* pufc.jpg */; };
-		9A30353124D4350D007D5086 /* roots.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20248248E8397008A81F1 /* roots.jpg */; };
 		9A30353224D4350D007D5086 /* rot.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20244248E8397008A81F1 /* rot.jpg */; };
 		9A30353324D4350D007D5086 /* shrew.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20242248E8397008A81F1 /* shrew.jpg */; };
 		9A30353424D4350D007D5086 /* standrews.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023C248E8397008A81F1 /* standrews.jpg */; };
 		9A30353524D4350D007D5086 /* sunderland.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023D248E8397008A81F1 /* sunderland.jpg */; };
 		9A30353624D4350D007D5086 /* wham.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20246248E8397008A81F1 /* wham.jpg */; };
 		9A30353724D4350D007D5086 /* wycombe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20247248E8397008A81F1 /* wycombe.jpg */; };
-		9A30353824D4350D007D5086 /* mrg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2022B24742B35008A81F1 /* mrg.jpg */; };
 		9A30353924D4350D007D5086 /* keepmoat.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2022924742A60008A81F1 /* keepmoat.jpg */; };
 		9A30353A24D4350D007D5086 /* abbey.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F324742701008A81F1 /* abbey.jpg */; };
 		9A30353B24D4350D007D5086 /* alexandra.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020324742702008A81F1 /* alexandra.jpg */; };
@@ -100,16 +97,13 @@
 		9A30354424D4350D007D5086 /* countyg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F924742702008A81F1 /* countyg.jpg */; };
 		9A30354524D4350D007D5086 /* emirates.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FF24742702008A81F1 /* emirates.jpg */; };
 		9A30354624D4350D007D5086 /* fieldmill.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020224742702008A81F1 /* fieldmill.jpg */; };
-		9A30354724D4350D007D5086 /* glanford.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F224742701008A81F1 /* glanford.jpg */; };
 		9A30354824D4350D007D5086 /* globe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020A24742702008A81F1 /* globe.jpg */; };
 		9A30354924D4350D007D5086 /* hpp.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F524742701008A81F1 /* hpp.jpg */; };
 		9A30354A24D4350D007D5086 /* lamex.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FE24742702008A81F1 /* lamex.jpg */; };
 		9A30354B24D4350D007D5086 /* peninsula.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FB24742702008A81F1 /* peninsula.jpg */; };
 		9A30354C24D4350D007D5086 /* pridepark.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020424742702008A81F1 /* pridepark.jpg */; };
-		9A30354D24D4350D007D5086 /* pts.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020124742702008A81F1 /* pts.jpg */; };
 		9A30354E24D4350D007D5086 /* rodney.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020724742702008A81F1 /* rodney.jpg */; };
 		9A30354F24D4350D007D5086 /* stjamese.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020824742702008A81F1 /* stjamese.jpg */; };
-		9A30355024D4350D007D5086 /* tnl.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020524742702008A81F1 /* tnl.jpg */; };
 		9A30355124D4350D007D5086 /* vale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FD24742702008A81F1 /* vale.jpg */; };
 		9A30355224D4350D007D5086 /* valleyparade.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F724742701008A81F1 /* valleyparade.jpg */; };
 		9A30355324D4350D007D5086 /* wembley.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FA24742702008A81F1 /* wembley.jpg */; };
@@ -199,14 +193,12 @@
 		9A9E85D52A759BEE00DEC511 /* ploughlane.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D42A759BEE00DEC511 /* ploughlane.jpg */; };
 		9A9E85D72A759C3500DEC511 /* meadow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D62A759C3500DEC511 /* meadow.jpg */; };
 		9A9E85D92A759C5B00DEC511 /* stockport.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D82A759C5B00DEC511 /* stockport.jpg */; };
-		9A9E85DB2A759C7700DEC511 /* sutton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85DA2A759C7700DEC511 /* sutton.jpg */; };
 		9A9E85DD2A759CA700DEC511 /* racecourse.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85DC2A759CA700DEC511 /* racecourse.jpg */; };
-		9AA4846024C1BB7F00C9245F /* SchedulerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA4845F24C1BB7F00C9245F /* SchedulerButton.swift */; };
+		9AA4846024C1BB7F00C9245F /* StadiumAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA4845F24C1BB7F00C9245F /* StadiumAlerts.swift */; };
 		9AA7DDBA24D8284000A286E0 /* SlimStadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */; };
 		9AA82D0724B341E400F9C6BE /* Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0624B341E400F9C6BE /* Helper.swift */; };
 		9AA82D0924B38EE000F9C6BE /* SlimStadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */; };
 		9AB2020D24742703008A81F1 /* chelt.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F124742701008A81F1 /* chelt.jpg */; };
-		9AB2020E24742703008A81F1 /* glanford.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F224742701008A81F1 /* glanford.jpg */; };
 		9AB2020F24742703008A81F1 /* abbey.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F324742701008A81F1 /* abbey.jpg */; };
 		9AB2021024742703008A81F1 /* blp.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F424742701008A81F1 /* blp.jpg */; };
 		9AB2021124742703008A81F1 /* hpp.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201F524742701008A81F1 /* hpp.jpg */; };
@@ -220,11 +212,9 @@
 		9AB2021924742703008A81F1 /* vale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FD24742702008A81F1 /* vale.jpg */; };
 		9AB2021A24742703008A81F1 /* lamex.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FE24742702008A81F1 /* lamex.jpg */; };
 		9AB2021B24742703008A81F1 /* emirates.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB201FF24742702008A81F1 /* emirates.jpg */; };
-		9AB2021D24742703008A81F1 /* pts.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020124742702008A81F1 /* pts.jpg */; };
 		9AB2021E24742703008A81F1 /* fieldmill.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020224742702008A81F1 /* fieldmill.jpg */; };
 		9AB2021F24742703008A81F1 /* alexandra.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020324742702008A81F1 /* alexandra.jpg */; };
 		9AB2022024742703008A81F1 /* pridepark.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020424742702008A81F1 /* pridepark.jpg */; };
-		9AB2022124742703008A81F1 /* tnl.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020524742702008A81F1 /* tnl.jpg */; };
 		9AB2022224742703008A81F1 /* bescot.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020624742702008A81F1 /* bescot.jpg */; };
 		9AB2022324742703008A81F1 /* rodney.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020724742702008A81F1 /* rodney.jpg */; };
 		9AB2022424742703008A81F1 /* stjamese.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020824742702008A81F1 /* stjamese.jpg */; };
@@ -232,7 +222,6 @@
 		9AB2022624742703008A81F1 /* globe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020A24742702008A81F1 /* globe.jpg */; };
 		9AB2022724742703008A81F1 /* boundary.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2020B24742703008A81F1 /* boundary.jpg */; };
 		9AB2022A24742A60008A81F1 /* keepmoat.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2022924742A60008A81F1 /* keepmoat.jpg */; };
-		9AB2022C24742B35008A81F1 /* mrg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2022B24742B35008A81F1 /* mrg.jpg */; };
 		9AB2022E2483C5C8008A81F1 /* CategoryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB2022D2483C5C8008A81F1 /* CategoryRow.swift */; };
 		9AB202302483C5D4008A81F1 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB2022F2483C5D4008A81F1 /* Home.swift */; };
 		9AB20249248E8397008A81F1 /* priestfield.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20233248E8396008A81F1 /* priestfield.jpg */; };
@@ -246,7 +235,6 @@
 		9AB20252248E8397008A81F1 /* standrews.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023C248E8397008A81F1 /* standrews.jpg */; };
 		9AB20253248E8397008A81F1 /* sunderland.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023D248E8397008A81F1 /* sunderland.jpg */; };
 		9AB20254248E8397008A81F1 /* bolton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023E248E8397008A81F1 /* bolton.jpg */; };
-		9AB20255248E8397008A81F1 /* kingsmeadow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2023F248E8397008A81F1 /* kingsmeadow.jpg */; };
 		9AB20256248E8397008A81F1 /* pirelli.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20240248E8397008A81F1 /* pirelli.jpg */; };
 		9AB20257248E8397008A81F1 /* lincoln.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20241248E8397008A81F1 /* lincoln.jpg */; };
 		9AB20258248E8397008A81F1 /* shrew.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20242248E8397008A81F1 /* shrew.jpg */; };
@@ -255,7 +243,6 @@
 		9AB2025B248E8397008A81F1 /* kassam.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20245248E8397008A81F1 /* kassam.jpg */; };
 		9AB2025C248E8397008A81F1 /* wham.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20246248E8397008A81F1 /* wham.jpg */; };
 		9AB2025D248E8397008A81F1 /* wycombe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20247248E8397008A81F1 /* wycombe.jpg */; };
-		9AB2025E248E8397008A81F1 /* roots.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20248248E8397008A81F1 /* roots.jpg */; };
 		9AB20260248E8419008A81F1 /* dale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2025F248E8419008A81F1 /* dale.jpg */; };
 		9AF2C0DE2F00000100A1B2C3 /* coventry.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D22A759BA300DEC511 /* coventry.jpg */; };
 		9AF2C0DE2F00000200A1B2C3 /* stockport.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D82A759C5B00DEC511 /* stockport.jpg */; };
@@ -420,13 +407,11 @@
 		9A9E85D42A759BEE00DEC511 /* ploughlane.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ploughlane.jpg; sourceTree = "<group>"; };
 		9A9E85D62A759C3500DEC511 /* meadow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = meadow.jpg; sourceTree = "<group>"; };
 		9A9E85D82A759C5B00DEC511 /* stockport.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = stockport.jpg; sourceTree = "<group>"; };
-		9A9E85DA2A759C7700DEC511 /* sutton.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = sutton.jpg; sourceTree = "<group>"; };
 		9A9E85DC2A759CA700DEC511 /* racecourse.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = racecourse.jpg; sourceTree = "<group>"; };
-		9AA4845F24C1BB7F00C9245F /* SchedulerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulerButton.swift; sourceTree = "<group>"; };
+		9AA4845F24C1BB7F00C9245F /* StadiumAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumAlerts.swift; sourceTree = "<group>"; };
 		9AA82D0624B341E400F9C6BE /* Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helper.swift; sourceTree = "<group>"; };
 		9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlimStadium.swift; sourceTree = "<group>"; };
 		9AB201F124742701008A81F1 /* chelt.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = chelt.jpg; sourceTree = "<group>"; };
-		9AB201F224742701008A81F1 /* glanford.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = glanford.jpg; sourceTree = "<group>"; };
 		9AB201F324742701008A81F1 /* abbey.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = abbey.jpg; sourceTree = "<group>"; };
 		9AB201F424742701008A81F1 /* blp.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = blp.jpg; sourceTree = "<group>"; };
 		9AB201F524742701008A81F1 /* hpp.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = hpp.jpg; sourceTree = "<group>"; };
@@ -440,11 +425,9 @@
 		9AB201FD24742702008A81F1 /* vale.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = vale.jpg; sourceTree = "<group>"; };
 		9AB201FE24742702008A81F1 /* lamex.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = lamex.jpg; sourceTree = "<group>"; };
 		9AB201FF24742702008A81F1 /* emirates.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = emirates.jpg; sourceTree = "<group>"; };
-		9AB2020124742702008A81F1 /* pts.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = pts.jpg; sourceTree = "<group>"; };
 		9AB2020224742702008A81F1 /* fieldmill.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = fieldmill.jpg; sourceTree = "<group>"; };
 		9AB2020324742702008A81F1 /* alexandra.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = alexandra.jpg; sourceTree = "<group>"; };
 		9AB2020424742702008A81F1 /* pridepark.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = pridepark.jpg; sourceTree = "<group>"; };
-		9AB2020524742702008A81F1 /* tnl.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tnl.jpg; sourceTree = "<group>"; };
 		9AB2020624742702008A81F1 /* bescot.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bescot.jpg; sourceTree = "<group>"; };
 		9AB2020724742702008A81F1 /* rodney.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = rodney.jpg; sourceTree = "<group>"; };
 		9AB2020824742702008A81F1 /* stjamese.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = stjamese.jpg; sourceTree = "<group>"; };
@@ -452,7 +435,6 @@
 		9AB2020A24742702008A81F1 /* globe.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = globe.jpg; sourceTree = "<group>"; };
 		9AB2020B24742703008A81F1 /* boundary.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = boundary.jpg; sourceTree = "<group>"; };
 		9AB2022924742A60008A81F1 /* keepmoat.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = keepmoat.jpg; sourceTree = "<group>"; };
-		9AB2022B24742B35008A81F1 /* mrg.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = mrg.jpg; sourceTree = "<group>"; };
 		9AB2022D2483C5C8008A81F1 /* CategoryRow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CategoryRow.swift; sourceTree = "<group>"; };
 		9AB2022F2483C5D4008A81F1 /* Home.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		9AB20233248E8396008A81F1 /* priestfield.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = priestfield.jpg; sourceTree = "<group>"; };
@@ -466,7 +448,6 @@
 		9AB2023C248E8397008A81F1 /* standrews.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = standrews.jpg; sourceTree = "<group>"; };
 		9AB2023D248E8397008A81F1 /* sunderland.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = sunderland.jpg; sourceTree = "<group>"; };
 		9AB2023E248E8397008A81F1 /* bolton.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bolton.jpg; sourceTree = "<group>"; };
-		9AB2023F248E8397008A81F1 /* kingsmeadow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = kingsmeadow.jpg; sourceTree = "<group>"; };
 		9AB20240248E8397008A81F1 /* pirelli.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = pirelli.jpg; sourceTree = "<group>"; };
 		9AB20241248E8397008A81F1 /* lincoln.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = lincoln.jpg; sourceTree = "<group>"; };
 		9AB20242248E8397008A81F1 /* shrew.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = shrew.jpg; sourceTree = "<group>"; };
@@ -475,7 +456,6 @@
 		9AB20245248E8397008A81F1 /* kassam.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = kassam.jpg; sourceTree = "<group>"; };
 		9AB20246248E8397008A81F1 /* wham.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = wham.jpg; sourceTree = "<group>"; };
 		9AB20247248E8397008A81F1 /* wycombe.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = wycombe.jpg; sourceTree = "<group>"; };
-		9AB20248248E8397008A81F1 /* roots.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = roots.jpg; sourceTree = "<group>"; };
 		9AB2025F248E8419008A81F1 /* dale.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = dale.jpg; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -517,7 +497,7 @@
 				9A35C51A2435EE3000580C20 /* CircleImage.swift */,
 				9A8476E424C6F2A300EB824F /* ActivityViewController.swift */,
 				9A35C51C2435EF4900580C20 /* MapView.swift */,
-				9AA4845F24C1BB7F00C9245F /* SchedulerButton.swift */,
+				9AA4845F24C1BB7F00C9245F /* StadiumAlerts.swift */,
 				9A5F839224C73F0B009597D3 /* VisitedBadge.swift */,
 				9A5F839C24C83AAB009597D3 /* StadBadge.swift */,
 				9A5F839624C74003009597D3 /* VisitedBadgeBackground.swift */,
@@ -618,7 +598,6 @@
 				9AB20236248E8396008A81F1 /* fratton.jpg */,
 				9AB20237248E8396008A81F1 /* highbury.jpg */,
 				9AB20245248E8397008A81F1 /* kassam.jpg */,
-				9AB2023F248E8397008A81F1 /* kingsmeadow.jpg */,
 				9AB20241248E8397008A81F1 /* lincoln.jpg */,
 				9AB20238248E8396008A81F1 /* memorial.jpg */,
 				9AB20235248E8396008A81F1 /* mk.jpg */,
@@ -627,9 +606,7 @@
 				9A9E85D42A759BEE00DEC511 /* ploughlane.jpg */,
 				9AB20243248E8397008A81F1 /* prenton.jpg */,
 				9AB20233248E8396008A81F1 /* priestfield.jpg */,
-				9A9E85DA2A759C7700DEC511 /* sutton.jpg */,
 				9AB2023A248E8396008A81F1 /* pufc.jpg */,
-				9AB20248248E8397008A81F1 /* roots.jpg */,
 				9AB20244248E8397008A81F1 /* rot.jpg */,
 				9AB20242248E8397008A81F1 /* shrew.jpg */,
 				9A9E85D82A759C5B00DEC511 /* stockport.jpg */,
@@ -638,7 +615,6 @@
 				9AB2023D248E8397008A81F1 /* sunderland.jpg */,
 				9AB20246248E8397008A81F1 /* wham.jpg */,
 				9AB20247248E8397008A81F1 /* wycombe.jpg */,
-				9AB2022B24742B35008A81F1 /* mrg.jpg */,
 				9AB2022924742A60008A81F1 /* keepmoat.jpg */,
 				9AB201F324742701008A81F1 /* abbey.jpg */,
 				9AB2020324742702008A81F1 /* alexandra.jpg */,
@@ -653,16 +629,13 @@
 				9AB201F924742702008A81F1 /* countyg.jpg */,
 				9AB201FF24742702008A81F1 /* emirates.jpg */,
 				9AB2020224742702008A81F1 /* fieldmill.jpg */,
-				9AB201F224742701008A81F1 /* glanford.jpg */,
 				9AB2020A24742702008A81F1 /* globe.jpg */,
 				9AB201F524742701008A81F1 /* hpp.jpg */,
 				9AB201FE24742702008A81F1 /* lamex.jpg */,
 				9AB201FB24742702008A81F1 /* peninsula.jpg */,
 				9AB2020424742702008A81F1 /* pridepark.jpg */,
-				9AB2020124742702008A81F1 /* pts.jpg */,
 				9AB2020724742702008A81F1 /* rodney.jpg */,
 				9AB2020824742702008A81F1 /* stjamese.jpg */,
-				9AB2020524742702008A81F1 /* tnl.jpg */,
 				9AB201FD24742702008A81F1 /* vale.jpg */,
 				9AB201F724742701008A81F1 /* valleyparade.jpg */,
 				9A5E545C24F948760012EA03 /* harrogate.jpg */,
@@ -950,7 +923,6 @@
 				9A2A759F2497B47F00EA286E /* SJP.jpg in Resources */,
 				9AB2025B248E8397008A81F1 /* kassam.jpg in Resources */,
 				9AB2022524742703008A81F1 /* brunton.jpg in Resources */,
-				9AB2022124742703008A81F1 /* tnl.jpg in Resources */,
 				9A2A75742493D63800EA286E /* qpr.jpg in Resources */,
 				9A35C4F72435EB7200580C20 /* LaunchScreen.storyboard in Resources */,
 				9A2A75902497B47F00EA286E /* dean.jpg in Resources */,
@@ -964,13 +936,11 @@
 				9AB2024D248E8397008A81F1 /* highbury.jpg in Resources */,
 				9A35C5392435F58400580C20 /* stadiumData.json in Resources */,
 				9AB2022A24742A60008A81F1 /* keepmoat.jpg in Resources */,
-				9AB2021D24742703008A81F1 /* pts.jpg in Resources */,
 				9A2A757A2493D6B800EA286E /* leeds.jpg in Resources */,
 				9A2A756F2493D63800EA286E /* stoke.jpg in Resources */,
 				9A2A75942497B47F00EA286E /* amex.jpg in Resources */,
 				9A2A75782493D63800EA286E /* deepdale.jpg in Resources */,
 				9A2A75A42497B53800EA286E /* SMP.jpg in Resources */,
-				9AB2025E248E8397008A81F1 /* roots.jpg in Resources */,
 				9AB20260248E8419008A81F1 /* dale.jpg in Resources */,
 				9AB2021F24742703008A81F1 /* alexandra.jpg in Resources */,
 				9A2A756B2493D63800EA286E /* den.jpg in Resources */,
@@ -995,7 +965,6 @@
 				9A9E85D92A759C5B00DEC511 /* stockport.jpg in Resources */,
 				9AB2024E248E8397008A81F1 /* memorial.jpg in Resources */,
 				9A2A75652493D63800EA286E /* kcom.jpg in Resources */,
-				9A9E85DB2A759C7700DEC511 /* sutton.jpg in Resources */,
 				9AB2021924742703008A81F1 /* vale.jpg in Resources */,
 				9A2A75672493D63800EA286E /* brentford.jpg in Resources */,
 				9A9E85D32A759BA300DEC511 /* coventry.jpg in Resources */,
@@ -1008,13 +977,11 @@
 				9AB20256248E8397008A81F1 /* pirelli.jpg in Resources */,
 				9A2A75932497B47F00EA286E /* WOL.jpg in Resources */,
 				9A5E545B24F946530012EA03 /* holker.jpg in Resources */,
-				9AB2020E24742703008A81F1 /* glanford.jpg in Resources */,
 				9A2A75962497B47F00EA286E /* OT.jpg in Resources */,
 				9A2A756A2493D63800EA286E /* hudds.jpg in Resources */,
 				9A9E85D52A759BEE00DEC511 /* ploughlane.jpg in Resources */,
 				9A2A75762493D63800EA286E /* valley.jpg in Resources */,
 				9AB2025C248E8397008A81F1 /* wham.jpg in Resources */,
-				9AB2022C24742B35008A81F1 /* mrg.jpg in Resources */,
 				9A2A75752493D63800EA286E /* swan.jpg in Resources */,
 				9A2A75982497B47F00EA286E /* goodison.jpg in Resources */,
 				9AB2024B248E8397008A81F1 /* mk.jpg in Resources */,
@@ -1039,7 +1006,6 @@
 				9AB20254248E8397008A81F1 /* bolton.jpg in Resources */,
 				9A2A758E2497B47F00EA286E /* turf.jpg in Resources */,
 				9AB2021024742703008A81F1 /* blp.jpg in Resources */,
-				9AB20255248E8397008A81F1 /* kingsmeadow.jpg in Resources */,
 				9AB2021824742703008A81F1 /* brisbane.jpg in Resources */,
 				9AB2021624742703008A81F1 /* wembley.jpg in Resources */,
 				9AB2021724742703008A81F1 /* peninsula.jpg in Resources */,
@@ -1086,7 +1052,6 @@
 				9A30356E24D4350D007D5086 /* carrow.jpg in Resources */,
 				9A30356624D4350D007D5086 /* riverside.jpg in Resources */,
 				9A30354624D4350D007D5086 /* fieldmill.jpg in Resources */,
-				9A30354D24D4350D007D5086 /* pts.jpg in Resources */,
 				9A30354824D4350D007D5086 /* globe.jpg in Resources */,
 				9A30353F24D4350D007D5086 /* brisbane.jpg in Resources */,
 				9A30354A24D4350D007D5086 /* lamex.jpg in Resources */,
@@ -1106,7 +1071,6 @@
 				9A30353D24D4350D007D5086 /* blp.jpg in Resources */,
 				9A5F838424C73E8F009597D3 /* Preview Assets.xcassets in Resources */,
 				9A30354924D4350D007D5086 /* hpp.jpg in Resources */,
-				9A30353124D4350D007D5086 /* roots.jpg in Resources */,
 				9A30352D24D4350D007D5086 /* portman.jpg in Resources */,
 				9A30356B24D4350D007D5086 /* amex.jpg in Resources */,
 				9A30355B24D4350D007D5086 /* dw.jpg in Resources */,
@@ -1124,7 +1088,6 @@
 				9A30352C24D4350D007D5086 /* pirelli.jpg in Resources */,
 				9A30356124D4350D007D5086 /* luton.jpg in Resources */,
 				9A30355124D4350D007D5086 /* vale.jpg in Resources */,
-				9A30354724D4350D007D5086 /* glanford.jpg in Resources */,
 				9A10117D2D581B97006F40CA /* chesterfield.jpg in Resources */,
 				9A30352724D4350D007D5086 /* kassam.jpg in Resources */,
 				9A30355724D4350D007D5086 /* cardiff.jpg in Resources */,
@@ -1136,7 +1099,6 @@
 				9A30357A24D4350D007D5086 /* villa.jpg in Resources */,
 				9A30353424D4350D007D5086 /* standrews.jpg in Resources */,
 				9A30355E24D4350D007D5086 /* hills.jpg in Resources */,
-				9A30352824D4350D007D5086 /* kingsmeadow.jpg in Resources */,
 				9A30357624D4350D007D5086 /* SJP.jpg in Resources */,
 				9A30357D24D4350D007D5086 /* WOL.jpg in Resources */,
 				9A10117A2D581A35006F40CA /* sixfields.jpg in Resources */,
@@ -1171,7 +1133,6 @@
 				9A30357924D4350D007D5086 /* turf.jpg in Resources */,
 				9A30352624D4350D007D5086 /* highbury.jpg in Resources */,
 				9A30357224D4350D007D5086 /* kp.jpg in Resources */,
-				9A30355024D4350D007D5086 /* tnl.jpg in Resources */,
 				9A30353C24D4350D007D5086 /* bescot.jpg in Resources */,
 				9A30354524D4350D007D5086 /* emirates.jpg in Resources */,
 				9A30352224D4350D007D5086 /* bloomfield.jpg in Resources */,
@@ -1179,7 +1140,6 @@
 				9A30352324D4350D007D5086 /* bolton.jpg in Resources */,
 				9A30354E24D4350D007D5086 /* rodney.jpg in Resources */,
 				9A30356024D4350D007D5086 /* kcom.jpg in Resources */,
-				9A30353824D4350D007D5086 /* mrg.jpg in Resources */,
 				9A30354424D4350D007D5086 /* countyg.jpg in Resources */,
 				9A30355324D4350D007D5086 /* wembley.jpg in Resources */,
 			);
@@ -1193,7 +1153,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9A5F839324C73F0B009597D3 /* VisitedBadge.swift in Sources */,
-				9AA4846024C1BB7F00C9245F /* SchedulerButton.swift in Sources */,
+				9AA4846024C1BB7F00C9245F /* StadiumAlerts.swift in Sources */,
 				9A8476F324C708FC00EB824F /* ProfileEditor.swift in Sources */,
 				9A5F839924C74078009597D3 /* VisitedBadgeSymbol.swift in Sources */,
 				9A1E66412CDC05D500BBC2BB /* AppDelegate.swift in Sources */,

@@ -63,17 +63,5 @@ extension URL {
     }
         
 }
-// test for the annotation and pins later.
-#if os (iOS)
-extension MKPointAnnotation {
-        var point: MKPointAnnotation {
-            let annotation = MKPointAnnotation()
-            annotation.title = "Stadium"
-            annotation.subtitle = "Yeah, this is a stadium. Yay."
-            annotation.coordinate = CLLocationCoordinate2D(latitude: 50.0, longitude: 50.5)
-            return annotation
-}
-}
-#endif
 //list of favs
 //then defaults.bool forKey favs

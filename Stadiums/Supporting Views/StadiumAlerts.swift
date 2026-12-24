@@ -1,5 +1,5 @@
 //
-//  SchedulerButton.swift
+//  StadiumAlerts.swift
 //  Stadiums
 //
 //  Created by Casey Henderson on 17/07/2020.

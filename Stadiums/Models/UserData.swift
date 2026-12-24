@@ -10,7 +10,6 @@ import SwiftUI
 import Combine
 /// The app's shared data. This is the only place that knows which stadiums are favourites.
 final class UserData: ObservableObject {
-    @Published var showFavoritesOnly = false
     @Published var stadiums = stadiumData
     @Published var profile = Profile.default {
         didSet {

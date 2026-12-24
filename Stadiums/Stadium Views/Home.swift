@@ -20,12 +20,6 @@ struct CategoryHome: View {
     }
 
     
-    // the central coordinates for England, to centre the map.
-    var centralCoordinates: CLLocationCoordinate2D {
-         CLLocationCoordinate2D(
-            latitude: 52.568827,
-            longitude: -1.485026)
-     }
     @EnvironmentObject var userData: UserData
     var profileButton: some View {
         NavigationLink(destination: ProfileHost()) {
