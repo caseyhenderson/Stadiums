@@ -15,7 +15,7 @@ The UI tests change the profile and permissions of the app they run on, so use a
 
 ## Working here
 - Refactor in small steps, and don't mix refactoring with new features.
-- Branch from `Stadiums2023`. `master` is GitHub's default branch, but it is from 2020 and doesn't build.
+- Branch from `main`, which is GitHub's default branch.
 
 ## Gotchas
 - Every `imageName` in `stadiumData.json` needs a matching `.jpg` in both the iPhone app and watch extension targets. A missing one shows a grey square, and a test fails.
