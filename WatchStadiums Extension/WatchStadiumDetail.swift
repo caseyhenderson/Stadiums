@@ -20,7 +20,6 @@ struct WatchStadiumDetail: View {
                     
                     Text(self.stadium.name)
                         .font(.headline)
-                        .lineLimit(0)
                     
                      Button(action: {
                                  self.userData.toggleFavourite(self.stadium)
@@ -28,6 +27,7 @@ struct WatchStadiumDetail: View {
                                      Image(systemName: userData.isFavourite(stadium) ? "star.fill" : "star")
                                      .foregroundColor(.yellow)
                             }
+                            .accessibility(label: Text(userData.isFavourite(stadium) ? "Remove from favourites" : "Add to favourites"))
                     
   
                     
@@ -36,7 +36,6 @@ struct WatchStadiumDetail: View {
                     Text(self.stadium.county)
                         .font(.caption)
                         .bold()
-                        .lineLimit(0)
                     
                     Text(self.stadium.club)
                         .font(.caption)

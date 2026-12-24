@@ -50,6 +50,7 @@ struct StadiumDetail: View {
                                 Image(systemName: userData.isFavourite(stadium) ? "star.fill" : "star")
                                 .foregroundColor(.yellow)
                         }
+                        .accessibility(label: Text(userData.isFavourite(stadium) ? "Remove from favourites" : "Add to favourites"))
  
                 }
                 // Smaller HStack containing club name and county name, which are aligned and subheadlines.

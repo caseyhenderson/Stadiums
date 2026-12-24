@@ -50,6 +50,8 @@ struct CategoryItem: View {
                 .resizable()
                 .frame(width: 155, height: 155)
                 .cornerRadius(5)
+                // The name below says the same thing.
+                .accessibility(hidden: true)
             // retrieve stadium name and set as caption.
             Text(stadium.name)
                 .foregroundColor(.primary)

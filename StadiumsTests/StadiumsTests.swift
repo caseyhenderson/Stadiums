@@ -52,7 +52,7 @@ class StadiumDataTests: XCTestCase {
 
     func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
         XCTAssertNil(ImageStore.loadImage(name: "no such photo"))
-        _ = ImageStore.shared.image(name: "no such photo")
+        _ = ImageStore.shared.image(name: "no such photo", label: "No photo")
     }
 
     func testEveryStadiumIsInEnglandOrWales() {

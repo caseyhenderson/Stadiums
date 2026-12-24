@@ -36,10 +36,10 @@ final class ImageStore {
     private static let scale: CGFloat = 2
     private var images: [String: CGImage] = [:]
 
-    func image(name: String) -> Image {
+    func image(name: String, label: String) -> Image {
         let image = images[name] ?? Self.loadImage(name: name) ?? Self.placeholder
         images[name] = image
-        return Image(image, scale: Self.scale, label: Text(name))
+        return Image(image, scale: Self.scale, label: Text(label))
     }
 
     /// Returns nil if the photo is missing or damaged, so the caller can show the placeholder.

@@ -26,6 +26,7 @@ struct SlimStadium: View {
                         stadium.image
                             .resizable()
                             .frame(width: 50, height: 50)
+                            .accessibility(hidden: true)
        
                         Text(stadium.name + " (" + stadium.club+")")
                                  .font(.subheadline)

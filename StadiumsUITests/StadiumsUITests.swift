@@ -45,6 +45,12 @@ class StadiumsUITests: XCTestCase {
         app.staticTexts["Anfield (Liverpool F.C.)"].tap()
         XCTAssertTrue(app.buttons["View on Wikipedia"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Merseyside"].exists)
+        XCTAssertTrue(app.images["Photo of Anfield"].exists)
+
+        app.buttons["Add to favourites"].tap()
+        XCTAssertTrue(app.buttons["Remove from favourites"].waitForExistence(timeout: 5))
+        app.buttons["Remove from favourites"].tap()
+        XCTAssertTrue(app.buttons["Add to favourites"].waitForExistence(timeout: 5))
 
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
