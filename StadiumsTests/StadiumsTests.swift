@@ -33,12 +33,15 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(try missingPhotos(in: Bundle.main.bundleURL), [])
     }
 
-    /// KNOWN BUG (M1): these seven photos are missing, which crashes the watch app. Expect [] once fixed.
-    func testPhotosMissingFromTheWatchApp() throws {
+    func testEveryStadiumHasAPhotoInTheWatchApp() throws {
         let watchApp = Bundle.main.bundleURL
             .appendingPathComponent("Watch/WatchStadiums.app/PlugIns/WatchStadiums Extension.appex")
-        XCTAssertEqual(try missingPhotos(in: watchApp),
-                       ["coventry", "harrogate", "holker", "meadow", "ploughlane", "racecourse", "stockport"])
+        XCTAssertEqual(try missingPhotos(in: watchApp), [])
+    }
+
+    func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
+        XCTAssertNil(ImageStore.loadImage(name: "no such photo"))
+        _ = ImageStore.shared.image(name: "no such photo")
     }
 
     /// KNOWN BUG (M3): Hayes Lane has its latitude and longitude swapped. Expect [] once fixed.

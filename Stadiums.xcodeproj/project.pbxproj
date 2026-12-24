@@ -261,6 +261,13 @@
 		9AB2025D248E8397008A81F1 /* wycombe.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20247248E8397008A81F1 /* wycombe.jpg */; };
 		9AB2025E248E8397008A81F1 /* roots.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB20248248E8397008A81F1 /* roots.jpg */; };
 		9AB20260248E8419008A81F1 /* dale.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AB2025F248E8419008A81F1 /* dale.jpg */; };
+		9AF2C0DE2F00000100A1B2C3 /* coventry.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D22A759BA300DEC511 /* coventry.jpg */; };
+		9AF2C0DE2F00000200A1B2C3 /* stockport.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D82A759C5B00DEC511 /* stockport.jpg */; };
+		9AF2C0DE2F00000300A1B2C3 /* racecourse.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85DC2A759CA700DEC511 /* racecourse.jpg */; };
+		9AF2C0DE2F00000400A1B2C3 /* ploughlane.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D42A759BEE00DEC511 /* ploughlane.jpg */; };
+		9AF2C0DE2F00000500A1B2C3 /* holker.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545A24F946530012EA03 /* holker.jpg */; };
+		9AF2C0DE2F00000600A1B2C3 /* harrogate.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545C24F948760012EA03 /* harrogate.jpg */; };
+		9AF2C0DE2F00000700A1B2C3 /* meadow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A9E85D62A759C3500DEC511 /* meadow.jpg */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1163,6 +1170,13 @@
 				9A30353624D4350D007D5086 /* wham.jpg in Resources */,
 				9A30353E24D4350D007D5086 /* boundary.jpg in Resources */,
 				9A30355424D4350D007D5086 /* stadiumData.json in Resources */,
+				9AF2C0DE2F00000100A1B2C3 /* coventry.jpg in Resources */,
+				9AF2C0DE2F00000200A1B2C3 /* stockport.jpg in Resources */,
+				9AF2C0DE2F00000300A1B2C3 /* racecourse.jpg in Resources */,
+				9AF2C0DE2F00000400A1B2C3 /* ploughlane.jpg in Resources */,
+				9AF2C0DE2F00000500A1B2C3 /* holker.jpg in Resources */,
+				9AF2C0DE2F00000600A1B2C3 /* harrogate.jpg in Resources */,
+				9AF2C0DE2F00000700A1B2C3 /* meadow.jpg in Resources */,
 				9A30355224D4350D007D5086 /* valleyparade.jpg in Resources */,
 				9A30355924D4350D007D5086 /* deepdale.jpg in Resources */,
 				9A30354124D4350D007D5086 /* brunton.jpg in Resources */,
