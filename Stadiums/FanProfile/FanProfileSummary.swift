@@ -1,14 +1,12 @@
 import SwiftUI
 
 struct FanProfileSummary: View {
-    @State var numberOfFavs = Helper.getNumberFavs()
     @EnvironmentObject var userData: UserData
-    @ObservedObject var settingsStore: SettingsStore = SettingsStore()
-    @State var clubFav: [Club] = [.arsenal, .doncaster, .burton, .oxford, .portsmouth]
+    @EnvironmentObject var stadiumAlerts: StadiumAlerts
     var profile: Profile
     
     private var leagueProgress: [LeagueProgress] {
-        let favorites = Helper.getFavourites()
+        let favorites = userData.favourites
         
         return Stadium.Category.allCases.map { category in
             let stadiumsInLeague = userData.stadiums.filter { $0.category == category }
@@ -31,8 +29,8 @@ struct FanProfileSummary: View {
                         .bold()
                         .font(.title)
                     
-                    Text("Notifications: \(self.profile.notificationPreference ? "On": "Off" )")
-                    Text("Favourite club: \(settingsStore.clubFav.rawValue)")
+                    Text("Notifications: \(stadiumAlerts.status.rawValue)")
+                    Text("Favourite club: \(FavouriteClubStorage().load(from: userData.stadiums).name)")
                 }
                 .padding(.horizontal)
                 
@@ -44,7 +42,7 @@ struct FanProfileSummary: View {
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 15) {
-                            viewEvaluator()
+                            viewEvaluator(numberOfFavs: userData.favourites.count, total: userData.stadiums.count)
                         }
                         .padding()
                     }
@@ -126,7 +124,8 @@ struct FanProfileSummary: View {
         }
     }
     
-    func viewEvaluator() -> AnyView {
+    func viewEvaluator(numberOfFavs: Int, total: Int) -> AnyView {
+        if total > 0 && numberOfFavs == total { return AnyView(StadBadge(name: "Champion! All Stadiums complete!")) }
         switch numberOfFavs {
         case 0: return AnyView(StadBadge(name: "Getting started!"))
         case 1...9: return AnyView(StadBadge(name: "The Journey Begins (1+ Stadiums)"))
@@ -138,8 +137,7 @@ struct FanProfileSummary: View {
         case 60...69: return AnyView(StadBadge(name: "Up and Down the Land (60+ Stadiums)"))
         case 70...79: return AnyView(StadBadge(name: "Let's All Have a Disco (70+ Stadiums)"))
         case 80...89: return AnyView(StadBadge(name: "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"))
-        case 90...91: return AnyView(StadBadge(name: "Everywhere We Go! (90+ Stadiums!)"))
-        case 92: return AnyView(StadBadge(name: "Champion! All Stadiums complete!"))
+        case 90...: return AnyView(StadBadge(name: "Everywhere We Go! (90+ Stadiums!)"))
         default: return AnyView(StadBadge(name: "Achievement in progress."))
         }
     }
@@ -151,7 +149,7 @@ struct LeagueProgress {
     let total: Int
     
     var isComplete: Bool {
-        return completed == total
+        return total > 0 && completed == total
     }
     
     var description: String {
@@ -165,7 +163,7 @@ struct CustomProgressBar: View {
     var color: Color = .blue
     
     private var percentage: Double {
-        min(max(value / total, 0.0), 1.0)
+        total > 0 ? min(max(value / total, 0.0), 1.0) : 0
     }
     
     var body: some View {
@@ -191,5 +189,6 @@ struct FanProfileSummary_Previews: PreviewProvider {
     static var previews: some View {
         FanProfileSummary(profile: Profile.default)
             .environmentObject(UserData())
+            .environmentObject(StadiumAlerts())
     }
 }

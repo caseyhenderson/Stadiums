@@ -8,24 +8,15 @@
 
 import SwiftUI
 import MapKit
-import UserNotifications
 import UIKit
 
 
 struct StadiumDetail: View {
-        // using stadium index to access/update so we always get correct version
         @EnvironmentObject var userData: UserData
         @State var alertVisible = false
         @State var stadium: Stadium
         @State private var isShareViewPresented: Bool = false
 
-        // state for when stadium changes: this helps us pass favourites across and ensure they are persistent
-        var stadiumIndex: Int {
-            userData.stadiums.firstIndex(where: { $0.id == stadium.id })!
-        }
-//        let locationNotificationScheduler = LocationNotificationScheduler()
-//        var notificationInfo =                LocationNotificationInfo(notificationId: stadium.name, locationId: stadium.county, radius: 500.0, latitude: stadium.locationCoordinate.latitude, longitude: stadium.locationCoordinate.longitude, title: stadium.name, body: stadium.club, data: ["location": "Location"])
-        // schedule notification when near the stadium, using the example of a button
         var body: some View {
   
         //contained in a vstack for layout purposes
@@ -54,12 +45,12 @@ struct StadiumDetail: View {
                     // button to add favourite
         
                         Button(action: {
-                            Helper.addRemoveFavourite(stadium: self.stadium)
-                            self.userData.stadiums[self.stadiumIndex].favourite.toggle()
+                            self.userData.toggleFavourite(self.stadium)
                             }) {
-                                Image(systemName: Helper.isFavourite(name: stadium.name) ? "star.fill" : "star")
+                                Image(systemName: userData.isFavourite(stadium) ? "star.fill" : "star")
                                 .foregroundColor(.yellow)
                         }
+                        .accessibility(label: Text(userData.isFavourite(stadium) ? "Remove from favourites" : "Add to favourites"))
  
                 }
                 // Smaller HStack containing club name and county name, which are aligned and subheadlines.
@@ -89,13 +80,8 @@ struct StadiumDetail: View {
                     Button("Share") {
                         self.isShareViewPresented = true
                     }
-                    .sheet(isPresented: $isShareViewPresented, onDismiss: {
-                        print("Dismiss")
-                    }, content: {
-                        ActivityViewController(shareItems: [NSURL(string: self.stadium.wikiLink)!] as [Any], appActivities: nil) })
-//                    Button("Schedule", action: { locationNotificationScheduler.requestNotification(with: notificationInfo)})
-//                                
-//                }
+                    .sheet(isPresented: $isShareViewPresented, content: {
+                        ActivityViewController(shareItems: [URL(string: self.stadium.wikiLink)].compactMap { $0 }, appActivities: nil) })
 
             }
 

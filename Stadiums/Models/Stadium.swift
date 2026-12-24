@@ -17,10 +17,9 @@ struct Stadium: Hashable, Codable, Identifiable {
     fileprivate var coordinates: Coordinates
     var county: String
     var club: String
+    /// Never changes, even if the club is renamed or moves ground.
+    var clubID: String
     var category: Category
-    var isFavorite: Bool
-    var favourite = false
-    // this can be assigned by user
     var isFeatured: Bool
     // this is default
     var wikiLink: String
@@ -50,7 +49,7 @@ struct Coordinates: Hashable, Codable {
 // helps to handle the appropriate images for stadium.
 extension Stadium {
     var image: Image {
-        ImageStore.shared.image(name: imageName)
+        ImageStore.shared.image(name: imageName, label: "Photo of \(name)")
     }
 }
 
@@ -64,17 +63,5 @@ extension URL {
     }
         
 }
-// test for the annotation and pins later.
-#if os (iOS)
-extension MKPointAnnotation {
-        var point: MKPointAnnotation {
-            let annotation = MKPointAnnotation()
-            annotation.title = "Stadium"
-            annotation.subtitle = "Yeah, this is a stadium. Yay."
-            annotation.coordinate = CLLocationCoordinate2D(latitude: 50.0, longitude: 50.5)
-            return annotation
-}
-}
-#endif
 //list of favs
 //then defaults.bool forKey favs

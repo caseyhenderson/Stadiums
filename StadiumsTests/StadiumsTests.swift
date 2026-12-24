@@ -11,6 +11,7 @@
 import XCTest
 import SwiftUI
 import CoreLocation
+import UserNotifications
 @testable import Stadiums
 
 // MARK: - Stadium data
@@ -24,6 +25,16 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(Set(stadiumData.map(\.name)).count, 93)
     }
 
+    func testUnreadableStadiumsAreSkippedAndTheRestAreKept() throws {
+        let file = try XCTUnwrap(Bundle.main.url(forResource: "stadiumData", withExtension: "json"))
+        var records = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [[String: Any]])
+        records[0]["category"] = "National League"
+        records[1]["name"] = nil
+        let stadiums = decodeStadiums(from: try JSONSerialization.data(withJSONObject: records))
+        XCTAssertEqual(stadiums, Array(stadiumData.dropFirst(2)))
+        XCTAssertEqual(decodeStadiums(from: Data("not JSON".utf8)), [])
+    }
+
     func testStadiumsPerLeague() {
         let counts = Dictionary(grouping: stadiumData, by: \.category).mapValues(\.count)
         XCTAssertEqual(counts, [.international: 1, .premierleague: 20, .championship: 24, .leagueone: 24, .leaguetwo: 24])
@@ -33,21 +44,36 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(try missingPhotos(in: Bundle.main.bundleURL), [])
     }
 
-    /// KNOWN BUG (M1): these seven photos are missing, which crashes the watch app. Expect [] once fixed.
-    func testPhotosMissingFromTheWatchApp() throws {
+    func testEveryStadiumHasAPhotoInTheWatchApp() throws {
         let watchApp = Bundle.main.bundleURL
             .appendingPathComponent("Watch/WatchStadiums.app/PlugIns/WatchStadiums Extension.appex")
-        XCTAssertEqual(try missingPhotos(in: watchApp),
-                       ["coventry", "harrogate", "holker", "meadow", "ploughlane", "racecourse", "stockport"])
+        XCTAssertEqual(try missingPhotos(in: watchApp), [])
     }
 
-    /// KNOWN BUG (M3): Hayes Lane has its latitude and longitude swapped. Expect [] once fixed.
-    func testStadiumsOutsideEnglandAndWales() {
+    func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
+        XCTAssertNil(ImageStore.loadImage(name: "no such photo"))
+        _ = ImageStore.shared.image(name: "no such photo", label: "No photo")
+    }
+
+    func testEveryStadiumIsInEnglandOrWales() {
         let outside = stadiumData.filter {
             let place = $0.locationCoordinate
             return !(49.8...55.9).contains(place.latitude) || !(-5.8...1.8).contains(place.longitude)
         }
-        XCTAssertEqual(outside.map(\.name), ["Hayes Lane"])
+        XCTAssertEqual(outside.map(\.name), [])
+    }
+
+    func testCorrectedLocations() throws {
+        let expected = [1101: (51.39, 0.0211), 1024: (53.5136, -2.2767), 1035: (52.4481, -1.4956)]
+        for (id, place) in expected {
+            let found = try XCTUnwrap(stadiumData.first { $0.id == id }).locationCoordinate
+            XCTAssertEqual(found.latitude, place.0, accuracy: 0.001, "\(id)")
+            XCTAssertEqual(found.longitude, place.1, accuracy: 0.001, "\(id)")
+        }
+    }
+
+    func testEveryStadiumHasAMapPin() {
+        XCTAssertEqual(CountryMap.pins(for: stadiumData).map(\.title), stadiumData.map(\.name))
     }
 
     func testEveryWikipediaLinkIsAValidURL() {
@@ -71,62 +97,92 @@ class StadiumDataTests: XCTestCase {
 // MARK: - Favourites
 
 class FavouritesTests: XCTestCase {
-    private let key = "favourites"
-    private var original: Any?
+    private let suite = "FavouritesTests"
+    private var defaults: UserDefaults!
 
-    override func setUp() {
-        super.setUp()
-        // The tests run inside the app, so put any real favourites back afterwards.
-        original = UserDefaults.standard.object(forKey: key)
-        UserDefaults.standard.removeObject(forKey: key)
+    override func setUpWithError() throws {
+        // A separate set of defaults, so the tests never touch real favourites.
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
     }
 
     override func tearDown() {
-        if let original = original {
-            UserDefaults.standard.set(original, forKey: key)
-        } else {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
+        defaults.removePersistentDomain(forName: suite)
         super.tearDown()
     }
 
     func testStartsEmpty() {
-        XCTAssertEqual(Helper.getFavourites(), [])
-        XCTAssertEqual(Helper.getNumberFavs(), 0)
+        XCTAssertEqual(makeUserData().favourites, [])
     }
 
     func testAddReadBackAndRemove() throws {
+        let userData = makeUserData()
         let anfield = try stadium(1083)
         let wembley = try stadium(1002)
 
-        Helper.addRemoveFavourite(stadium: anfield)
-        Helper.addRemoveFavourite(stadium: wembley)
-        XCTAssertEqual(Helper.getFavourites(), [anfield, wembley])
-        XCTAssertEqual(Helper.getNumberFavs(), 2)
-        XCTAssertTrue(Helper.isFavourite(name: "Anfield"))
+        userData.toggleFavourite(anfield)
+        userData.toggleFavourite(wembley)
+        XCTAssertTrue(userData.isFavourite(anfield))
+        XCTAssertEqual(Set(makeUserData().favourites), [anfield, wembley], "Should survive a relaunch")
 
-        Helper.addRemoveFavourite(stadium: anfield)
-        XCTAssertEqual(Helper.getFavourites(), [wembley])
-        XCTAssertFalse(Helper.isFavourite(name: "Anfield"))
+        userData.toggleFavourite(anfield)
+        XCTAssertFalse(userData.isFavourite(anfield))
+        XCTAssertEqual(makeUserData().favourites, [wembley])
     }
 
-    func testReadsFavouritesSavedByVersion2() {
-        UserDefaults.standard.set(SavedFavourites.version2, forKey: key)
-        XCTAssertEqual(Helper.getFavourites().map(\.id), [1083, 1082, 1081, 1002])
-        XCTAssertEqual(Helper.getFavourites().map(\.category), [.premierleague, .premierleague, .premierleague, .international])
-        XCTAssertEqual(Helper.getNumberFavs(), 4)
-        XCTAssertTrue(Helper.isFavourite(name: "Goodison Park"))
+    func testConvertsEveryFavouriteSavedByVersion2AndKeepsTheOldData() {
+        defaults.set(SavedFavourites.version2, forKey: FavouritesStorage.oldKey)
+        XCTAssertEqual(makeUserData().favouriteIDs, [1083, 1082, 1081, 1002])
+        XCTAssertEqual(defaults.data(forKey: FavouritesStorage.oldKey), SavedFavourites.version2)
     }
 
-    /// Proves the fixture is what version 2.0 really saves.
-    /// Delete this test when the saved format changes, but keep the fixture for the migration tests.
-    func testFixtureMatchesWhatTheAppSavesToday() throws {
-        for id in [1083, 1082, 1081, 1002] {
-            Helper.addRemoveFavourite(stadium: try stadium(id))
+    func testConvertsOnlyOnce() throws {
+        defaults.set(SavedFavourites.version2, forKey: FavouritesStorage.oldKey)
+        makeUserData().toggleFavourite(try stadium(1083))
+        XCTAssertEqual(makeUserData().favouriteIDs, [1082, 1081, 1002], "A removed favourite must not come back")
+    }
+
+    /// Between 2020 and 2025 some IDs were given to a different ground.
+    func testConvertsReusedIDsToTheGroundActuallyVisited() {
+        let cases: [(Int, String, Int)] = [
+            (1025, "Glanford Park", 2001), (1025, "Edgeley Park", 1025),
+            (1030, "Kingsmeadow", 2002), (1030, "Plough Lane", 1030),
+            (1016, "Moss Rose Ground", 2003), (1016, "Holker Street", 1016),
+            (1035, "St Andrew's", 1052), (1035, "Coventry Building Society Arena", 1035),
+            (1020, "PTS Academy Stadium", 1099), (1078, "Turf Moor", 1096),
+            (1001, "Keepmoat Stadium", 1001), (1021, "Boundary Park", 1021),
+        ]
+        for (id, name, expected) in cases {
+            let data = Data(#"[{"id": \#(id), "name": "\#(name)"}]"#.utf8)
+            XCTAssertEqual(FavouritesStorage.convert(data), [expected], name)
         }
-        let saved = try XCTUnwrap(UserDefaults.standard.data(forKey: key))
-        XCTAssertEqual(try JSONSerialization.jsonObject(with: saved) as? NSArray,
-                       try JSONSerialization.jsonObject(with: SavedFavourites.version2) as? NSArray)
+    }
+
+    func testReservedIDsAreNeverUsedByAStadium() {
+        XCTAssertTrue(Set(stadiumData.map(\.id)).isDisjoint(with: [2001, 2002, 2003, 1078, 1020]))
+    }
+
+    func testDamagedRecordIsSkippedAndTheRestAreKept() {
+        let data = Data(#"[{"id": 1083, "name": "Anfield", "category": "National League"}, {"name": "No ID"}]"#.utf8)
+        XCTAssertEqual(FavouritesStorage.convert(data), [1083])
+    }
+
+    func testUnreadableOldDataDoesNotCrashOrBlockALaterConversion() {
+        defaults.set(Data("not JSON".utf8), forKey: FavouritesStorage.oldKey)
+        XCTAssertEqual(makeUserData().favourites, [])
+        XCTAssertNil(defaults.object(forKey: FavouritesStorage.key))
+    }
+
+    func testStadiumThatLeftTheDataIsKeptButNotCounted() throws {
+        defaults.set([1021, 1083], forKey: FavouritesStorage.key)
+        let userData = makeUserData()
+        XCTAssertEqual(userData.favourites.map(\.id), [1083])
+        userData.toggleFavourite(try stadium(1002))
+        XCTAssertEqual(makeUserData().favouriteIDs, [1002, 1021, 1083])
+    }
+
+    private func makeUserData() -> UserData {
+        UserData(storage: FavouritesStorage(defaults: defaults))
     }
 
     private func stadium(_ id: Int) throws -> Stadium {
@@ -134,40 +190,225 @@ class FavouritesTests: XCTestCase {
     }
 }
 
+// MARK: - Profile
+
+class ProfileTests: XCTestCase {
+    func testNameIsSaved() throws {
+        let suite = "ProfileTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+
+        XCTAssertEqual(relaunch().profile.fanname, "Football fan")
+        relaunch().profile.fanname = "Groundhopper"
+        XCTAssertEqual(relaunch().profile.fanname, "Groundhopper")
+    }
+}
+
+// MARK: - Stadium alerts
+
+class StadiumAlertsTests: XCTestCase {
+    func testAppHasLocationPermissionText() {
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String,
+                       "Stadiums uses your location to alert you when you're near a football stadium.")
+    }
+
+    func testNotificationsAreOffUntilChosenAndTheChoiceIsSaved() throws {
+        let suite = "StadiumAlertsTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+
+        XCTAssertFalse(relaunch().profile.notificationPreference)
+        relaunch().profile.notificationPreference = true
+        XCTAssertTrue(relaunch().profile.notificationPreference)
+        relaunch().profile.notificationPreference = false
+        XCTAssertFalse(relaunch().profile.notificationPreference)
+    }
+
+    func testWatchesTheTwentyNearestStadiumsClosestFirst() {
+        let liverpool = CLLocation(latitude: 53.4308, longitude: -2.9608)
+        let nearest = StadiumAlerts.nearestStadiums(to: liverpool, in: stadiumData)
+        XCTAssertEqual(nearest.count, 20)
+        XCTAssertEqual(nearest.prefix(2).map(\.id), [1083, 1081], "Anfield, then Goodison Park")
+        XCTAssertFalse(nearest.contains { $0.id == 1002 }, "Wembley is too far away")
+    }
+
+    func testDoesNothingUntilTurnedOn() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.refresh()
+        XCTAssertFalse(scheduler.askedPermission)
+        XCTAssertFalse(location.askedAccess)
+        XCTAssertEqual(alerts.status, .off)
+    }
+
+    func testTurningOnAsksThenWatchesNearestAndTurningOffCancelsAll() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.setEnabled(true)
+        XCTAssertTrue(location.askedAccess)
+        XCTAssertEqual(alerts.status, .off, "Not on until location is allowed")
+
+        location.answer(.allowed)
+        XCTAssertEqual(alerts.status, .on)
+        location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
+        XCTAssertEqual(scheduler.pending.count, 20)
+        XCTAssertTrue(scheduler.pending.contains("stadium-1083"))
+
+        // Travelling to London and reopening the app swaps the stadiums.
+        alerts.refresh()
+        location.onLocation(CLLocation(latitude: 51.5563, longitude: -0.2794))
+        XCTAssertEqual(scheduler.pending.count, 20)
+        XCTAssertTrue(scheduler.pending.contains("stadium-1002"))
+        XCTAssertFalse(scheduler.pending.contains("stadium-1083"))
+
+        alerts.setEnabled(false)
+        XCTAssertEqual(scheduler.pending, [])
+        XCTAssertEqual(alerts.status, .off)
+        location.onLocation(CLLocation(latitude: 51.5563, longitude: -0.2794))
+        XCTAssertEqual(scheduler.pending, [], "A late location must not turn alerts back on")
+    }
+
+    func testRefusedNotificationsTurnTheSwitchOff() {
+        let (alerts, scheduler, location) = makeAlerts()
+        scheduler.granted = false
+        checkRefusal(alerts) { alerts.setEnabled(true) }
+        XCTAssertFalse(location.askedAccess)
+    }
+
+    func testRefusedLocationTurnsTheSwitchOff() {
+        let (alerts, _, location) = makeAlerts()
+        alerts.setEnabled(true)
+        checkRefusal(alerts) { location.answer(.refused) }
+    }
+
+    func testPermissionRemovedLaterCancelsAlerts() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.setEnabled(true)
+        location.answer(.allowed)
+        location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
+        location.access = .refused
+        checkRefusal(alerts) { alerts.refresh() }
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
+    private func checkRefusal(_ alerts: StadiumAlerts, line: UInt = #line, when action: () -> Void) {
+        var switchedOff = 0
+        alerts.onRefused = { [weak alerts] in
+            switchedOff += 1
+            alerts?.setEnabled(false) // What the app does when the switch goes off
+        }
+        action()
+        XCTAssertEqual(switchedOff, 1, line: line)
+        XCTAssertEqual(alerts.status, .refused, "Should still explain why", line: line)
+    }
+
+    private func makeAlerts() -> (StadiumAlerts, FakeScheduler, FakeLocation) {
+        let scheduler = FakeScheduler()
+        let location = FakeLocation()
+        return (StadiumAlerts(stadiums: stadiumData, scheduler: scheduler, location: location), scheduler, location)
+    }
+
+    private class FakeScheduler: AlertScheduler {
+        var granted = true
+        var askedPermission = false
+        var pending: Set<String> = []
+        func requestPermission(_ completion: @escaping (Bool) -> Void) { askedPermission = true; completion(granted) }
+        func add(_ request: UNNotificationRequest) { pending.insert(request.identifier) }
+        func remove(identifiers: [String]) { pending.subtract(identifiers) }
+    }
+
+    private class FakeLocation: LocationSource {
+        var access = LocationAccess.notAsked
+        var askedAccess = false
+        var onAccessChange: () -> Void = {}
+        var onLocation: (CLLocation) -> Void = { _ in }
+        func requestAccess() { askedAccess = true }
+        func requestLocation() {}
+        func answer(_ answer: LocationAccess) { access = answer; onAccessChange() }
+    }
+
+    func testAlertFiresOnceOnArrivingWithin500Metres() throws {
+        let anfield = try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+        let request = StadiumAlerts.request(for: anfield)
+        XCTAssertEqual(request.content.body, "You're near Anfield, home of Liverpool F.C.")
+
+        let trigger = try XCTUnwrap(request.trigger as? UNLocationNotificationTrigger)
+        let region = try XCTUnwrap(trigger.region as? CLCircularRegion)
+        XCTAssertFalse(trigger.repeats)
+        XCTAssertTrue(region.notifyOnEntry)
+        XCTAssertFalse(region.notifyOnExit)
+        XCTAssertEqual(region.radius, 500)
+        XCTAssertEqual(region.center.latitude, anfield.locationCoordinate.latitude)
+        XCTAssertEqual(region.center.longitude, anfield.locationCoordinate.longitude)
+    }
+}
+
 // MARK: - Favourite club
 
 class FavouriteClubTests: XCTestCase {
-    private var original: Any?
+    private let suite = "FavouriteClubTests"
+    private var defaults: UserDefaults!
+    private var storage: FavouriteClubStorage { FavouriteClubStorage(defaults: defaults) }
 
-    override func setUp() {
-        super.setUp()
-        original = UserDefaults.standard.object(forKey: "clubFav")
-        UserDefaults.standard.removeObject(forKey: "clubFav")
+    override func setUpWithError() throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
     }
 
     override func tearDown() {
-        if let original = original {
-            UserDefaults.standard.set(original, forKey: "clubFav")
-        } else {
-            UserDefaults.standard.removeObject(forKey: "clubFav")
-        }
+        defaults.removePersistentDomain(forName: suite)
         super.tearDown()
     }
 
-    func testDefaultsToArsenalAndSavesTheShortName() {
-        XCTAssertEqual(UserDefaults.clubFav, .arsenal)
-        SettingsStore().clubFav = .everton
-        XCTAssertEqual(UserDefaults.standard.string(forKey: "clubFav"), "Everton")
-        XCTAssertEqual(SettingsStore().clubFav, .everton)
+    func testPickerOffersEveryClubInTheData() {
+        let clubs = Club.all(in: stadiumData)
+        XCTAssertEqual(clubs.count, 92)
+        XCTAssertEqual(Set(clubs.map(\.id)).count, 92)
+        XCTAssertEqual(clubs.map(\.name), clubs.map(\.name).sorted())
+        for name in ["Stevenage", "Stockport County", "Wrexham", "Bromley", "Chesterfield", "Notts County", "Bradford City"] {
+            XCTAssertTrue(clubs.contains { $0.name == name }, name)
+        }
     }
 
-    /// Any of these may be saved on someone's phone, so each must stay readable or be converted.
-    func testEverySavedClubNameCanBeRead() {
-        XCTAssertEqual(Club.allCases.map(\.rawValue), savedNames)
-        for name in savedNames where Club(rawValue: name) != nil {
-            UserDefaults.standard.set(name, forKey: "clubFav")
-            XCTAssertEqual(UserDefaults.clubFav.rawValue, name)
+    func testDefaultsToArsenalAndSavesTheID() throws {
+        XCTAssertEqual(storage.load().name, "Arsenal")
+        storage.save(try XCTUnwrap(Club.all(in: stadiumData).first { $0.name == "Everton" }))
+        XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "everton")
+        XCTAssertEqual(storage.load().name, "Everton")
+    }
+
+    /// Any of these may be saved on someone's phone.
+    func testEveryClubSavedByVersion2IsConverted() {
+        XCTAssertEqual(savedNames.count, 91)
+        var converted: Set<String> = []
+        for name in savedNames {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(name, forKey: "clubFav")
+            let club = storage.load()
+            if name != "Arsenal" { XCTAssertNotEqual(club, .default, name) }
+            converted.insert(club.id)
         }
+        XCTAssertEqual(converted.count, 91, "No two clubs should become the same one")
+    }
+
+    func testConvertsOldNamesToTheRightClub() {
+        let cases = ["Wolves": "Wolverhampton Wanderers", "QPR": "Queens Park Rangers", "MK Dons": "Milton Keynes Dons",
+                     "West Brom": "West Bromwich Albion", "Bristol City": "Bristol City", "Bristol Rovers": "Bristol Rovers",
+                     "Oldham": "Oldham Athletic"]
+        for (old, new) in cases {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(old, forKey: "clubFav")
+            XCTAssertEqual(storage.load().name, new)
+        }
+    }
+
+    func testUnknownClubFallsBackWithoutLosingTheSavedValue() {
+        defaults.set("Macclesfield Town", forKey: "clubFav")
+        XCTAssertEqual(storage.load(), .default)
+        XCTAssertEqual(defaults.string(forKey: "clubFav"), "Macclesfield Town")
+        XCTAssertNil(defaults.object(forKey: "favouriteClubID"))
     }
 
     private let savedNames = [
@@ -205,10 +446,8 @@ class ProgressTests: XCTestCase {
             (60...69, "Up and Down the Land (60+ Stadiums)"),
             (70...79, "Let's All Have a Disco (70+ Stadiums)"),
             (80...89, "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"),
-            (90...91, "Everywhere We Go! (90+ Stadiums!)"),
-            (92...92, "Champion! All Stadiums complete!"),
-            // KNOWN BUG (M7): 93 is every stadium, so it should be the champion badge.
-            (93...93, "Achievement in progress."),
+            (90...92, "Everywhere We Go! (90+ Stadiums!)"),
+            (93...93, "Champion! All Stadiums complete!"),
         ]
         for (range, name) in expected {
             for count in range {
@@ -222,9 +461,8 @@ class ProgressTests: XCTestCase {
         XCTAssertTrue(LeagueProgress(category: .leagueone, completed: 24, total: 24).isComplete)
     }
 
-    /// KNOWN BUG (S14): a league with no stadiums should not count as complete.
-    func testEmptyLeagueCountsAsComplete() {
-        XCTAssertTrue(LeagueProgress(category: .leagueone, completed: 0, total: 0).isComplete)
+    func testEmptyLeagueIsNotComplete() {
+        XCTAssertFalse(LeagueProgress(category: .leagueone, completed: 0, total: 0).isComplete)
     }
 
     func testLeagueProgressText() {
@@ -234,8 +472,8 @@ class ProgressTests: XCTestCase {
 
     /// The badge comes back wrapped in `AnyView`, so look inside it for the `StadBadge`.
     private func badgeName(_ count: Int) -> String? {
-        let summary = FanProfileSummary(numberOfFavs: count, profile: .default)
-        return findBadge(in: summary.viewEvaluator(), depth: 0)?.name
+        let summary = FanProfileSummary(profile: .default)
+        return findBadge(in: summary.viewEvaluator(numberOfFavs: count, total: stadiumData.count), depth: 0)?.name
     }
 
     private func findBadge(in value: Any, depth: Int) -> StadBadge? {

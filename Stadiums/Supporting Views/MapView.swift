@@ -26,17 +26,6 @@ struct MapView: UIViewRepresentable {
     }
     
 }
-// needed later for annotation
-
-extension MKPointAnnotation {
-    static var example: MKPointAnnotation {
-        let annotation = MKPointAnnotation()
-        annotation.title = "Keepmoat Stadium"
-        annotation.subtitle = "Home to Doncaster Rovers."
-        annotation.coordinate = CLLocationCoordinate2D(latitude: 51.5, longitude: -0.13)
-        return annotation
-    }
-}
 struct MapView_Previews: PreviewProvider {
     static var previews: some View {
         MapView(coordinate: stadiumData[0].locationCoordinate)

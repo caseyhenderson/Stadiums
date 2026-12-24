@@ -11,9 +11,6 @@ import SwiftUI
 struct WatchStadiumDetail: View {
     @EnvironmentObject var userData: UserData
     var stadium: Stadium
-    var stadiumIndex: Int {
-        userData.stadiums.firstIndex(where: { $0.id == stadium.id })!
-    }
            
     var body: some View {
             ScrollView {
@@ -23,15 +20,14 @@ struct WatchStadiumDetail: View {
                     
                     Text(self.stadium.name)
                         .font(.headline)
-                        .lineLimit(0)
                     
                      Button(action: {
-                                 Helper.addRemoveFavourite(stadium: self.stadium)
-                                 self.userData.stadiums[self.stadiumIndex].favourite.toggle()
+                                 self.userData.toggleFavourite(self.stadium)
                                  }) {
-                                     Image(systemName: Helper.isFavourite(name: stadium.name) ? "star.fill" : "star")
+                                     Image(systemName: userData.isFavourite(stadium) ? "star.fill" : "star")
                                      .foregroundColor(.yellow)
                             }
+                            .accessibility(label: Text(userData.isFavourite(stadium) ? "Remove from favourites" : "Add to favourites"))
                     
   
                     
@@ -40,7 +36,6 @@ struct WatchStadiumDetail: View {
                     Text(self.stadium.county)
                         .font(.caption)
                         .bold()
-                        .lineLimit(0)
                     
                     Text(self.stadium.club)
                         .font(.caption)

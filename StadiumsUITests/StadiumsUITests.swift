@@ -8,6 +8,7 @@
 // These tests record what the main screens show today.
 
 import XCTest
+import CoreLocation
 
 class StadiumsUITests: XCTestCase {
     private let app = XCUIApplication()
@@ -18,7 +19,7 @@ class StadiumsUITests: XCTestCase {
     }
 
     func testProfileShowsLeagueProgressForSavedFavourites() {
-        launch(favourites: [("Anfield", "Premier League"), ("Villa Park", "Premier League"), ("Wembley", "International")])
+        launch(favourites: [1083, 1076, 1002])
         app.buttons["User Profile"].firstMatch.tap()
 
         XCTAssertTrue(app.staticTexts["2/20 Premier League stadiums"].waitForExistence(timeout: 5))
@@ -29,12 +30,12 @@ class StadiumsUITests: XCTestCase {
     }
 
     func testFavouritesListShowsOnlySavedFavourites() {
-        launch(favourites: [("Anfield", "Premier League")])
+        launch(favourites: [1083])
         openFullList()
         XCTAssertTrue(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
 
         app.buttons["Favourites"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Anfield (Test F.C.)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
     }
 
@@ -44,25 +45,100 @@ class StadiumsUITests: XCTestCase {
         app.staticTexts["Anfield (Liverpool F.C.)"].tap()
         XCTAssertTrue(app.buttons["View on Wikipedia"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Merseyside"].exists)
+        XCTAssertTrue(app.images["Photo of Anfield"].exists)
+
+        app.buttons["Add to favourites"].tap()
+        XCTAssertTrue(app.buttons["Remove from favourites"].waitForExistence(timeout: 5))
+        app.buttons["Remove from favourites"].tap()
+        XCTAssertTrue(app.buttons["Add to favourites"].waitForExistence(timeout: 5))
 
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["View on Wikipedia"].exists)
     }
 
+    func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
+        launch(favourites: [])
+        app.buttons["User Profile"].firstMatch.tap()
+
+        editProfile(name: "Hopper", club: "Everton", finishWith: "Done")
+        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hopper"].exists)
+
+        editProfile(name: "Someone", club: "Fulham", finishWith: "Cancel")
+        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hopper"].exists)
+
+        launch(favourites: [])
+        app.buttons["User Profile"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].exists)
+    }
+
+    /// Turns notifications on, travels to Anfield with the app closed, then turns them off again.
+    func testArrivingAtAStadiumSendsAnAlert() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.resetAuthorizationStatus(for: .location)
+        travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
+        launch(favourites: [])
+        app.buttons["User Profile"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
+
+        toggleNotifications()
+        // iOS asks about notifications only the first time.
+        let allowNotifications = springboard.buttons["Allow"]
+        if allowNotifications.waitForExistence(timeout: 5) { allowNotifications.tap() }
+        let allowLocation = springboard.buttons["Allow While Using App"]
+        XCTAssertTrue(allowLocation.waitForExistence(timeout: 10))
+        XCTAssertTrue(springboard.staticTexts["Stadiums uses your location to alert you when you're near a football stadium."].exists)
+        allowLocation.tap()
+        XCTAssertTrue(app.staticTexts["Notifications: On"].waitForExistence(timeout: 10))
+        sleep(5) // Time to get the location and set up the alerts
+
+        XCUIDevice.shared.press(.home)
+        travel(to: CLLocationCoordinate2D(latitude: 53.4308, longitude: -2.9608))
+        let alert = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "near Anfield")).firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 90))
+        // The banner would cover the Edit button.
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 20))
+
+        app.activate()
+        toggleNotifications()
+        XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
+    }
+
     // MARK: - Helpers
 
+    private func travel(to place: CLLocationCoordinate2D) {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))
+    }
+
+    private func editProfile(name: String, club: String, finishWith button: String) {
+        app.buttons["Edit"].firstMatch.tap()
+        let field = app.textFields["Username"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // Tap the end of the field, so deleting clears all of the old name.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + name + "\n")
+        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: club)
+        XCTAssertTrue(app.staticTexts["Fav Club: \(club)"].waitForExistence(timeout: 5))
+        app.buttons[button].firstMatch.tap()
+    }
+
+    private func toggleNotifications() {
+        app.buttons["Edit"].firstMatch.tap()
+        let toggle = app.switches["Enable Notifications"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        // The label is part of the switch, so tap the control at its right-hand end.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        app.buttons["Done"].firstMatch.tap()
+    }
+
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites: [(name: String, league: String)]) {
-        let records: [[String: Any]] = favourites.enumerated().map { index, favourite in
-            ["id": index, "name": favourite.name, "imageName": "anfield", "county": "Test", "club": "Test F.C.",
-             "coordinates": ["latitude": 53.4, "longitude": -2.9], "category": favourite.league,
-             "isFavorite": false, "favourite": false, "isFeatured": false,
-             "wikiLink": "https://en.wikipedia.org/wiki/Anfield", "credit": "Test"]
-        }
-        let data = try! JSONSerialization.data(withJSONObject: records)
-        let hex = data.map { String(format: "%02x", $0) }.joined()
-        app.launchArguments = ["-favourites", "<\(hex)>"]
+    private func launch(favourites ids: [Int]) {
+        let items = ids.map { "<integer>\($0)</integer>" }.joined()
+        app.launchArguments = ["-favouriteStadiumIDs", "<array>\(items)</array>", "-notificationsEnabled", "NO"]
         app.launch()
     }
 

@@ -8,12 +8,16 @@
 
 import UIKit
 import SwiftUI
+import Combine
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
 //    let firstLaunch = UserDefaults.standard.bool(forKey: "firstLaunch")
     let opener = CategoryHome()
+    private let userData = UserData()
+    private let stadiumAlerts = StadiumAlerts()
+    private var notificationPreference: AnyCancellable?
 //    let firstOpener = WelcomeView()
     
 
@@ -26,15 +30,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let windowScene = scene as? UIWindowScene {
             let window = UIWindow(windowScene: windowScene)
 //            if firstLaunch {
-            window.rootViewController = UIHostingController(rootView: opener.environmentObject(UserData()))
 //            }
 //            else {
-            window.rootViewController = UIHostingController(rootView: opener.environmentObject(UserData()))
+            window.rootViewController = UIHostingController(rootView: opener.environmentObject(userData).environmentObject(stadiumAlerts))
 //                UserDefaults.standard.set(true, forKey: "firstLaunch")
             // this makes sure stadium list has a user data object when run on a device/sim
             
             self.window = window
             window.makeKeyAndVisible()
+
+            stadiumAlerts.onRefused = { [userData] in userData.profile.notificationPreference = false }
+            // Runs now with the saved choice, then each time the user changes it.
+            notificationPreference = userData.$profile
+                .map(\.notificationPreference)
+                .removeDuplicates()
+                .sink { [stadiumAlerts] in stadiumAlerts.setEnabled($0) }
         }
     }
 
@@ -56,8 +66,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {
-        // Called as the scene transitions from the background to the foreground.
-        // Use this method to undo the changes made on entering the background.
+        // The user may have travelled, or changed permissions in Settings, since the app was last open.
+        stadiumAlerts.refresh()
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {

@@ -11,42 +11,38 @@ import MapKit
 
 
 struct CountryMap: UIViewRepresentable {
-    // all the necessary vars.
-    var coordinate: CLLocationCoordinate2D // we're no longer hard coding
-    @EnvironmentObject var userData: UserData
-    var stadium: Stadium
-    var stadiumIndex: Int {
-        userData.stadiums.firstIndex(where: { $0.id == stadium.id })!
-    }
+    var coordinate = CLLocationCoordinate2D(latitude: 51.554861, longitude: -0.108831)
     // setting the visible portion of the map to cover the UK (initial view, no zooming)
     public var latDelta = 15.0
     public var longDelta = 15.0
     
     func makeUIView(context: Context) -> MKMapView {
-        MKMapView(frame: .zero)
-        
-    }
-    // This populates the view with the map pins/annotations for each and every stadium. It also defines span and region for the map, centering it on the centre point of England.
-    func updateUIView(_ uiView: MKMapView, context: Context) {
+        let map = MKMapView(frame: .zero)
+        map.addAnnotations(Self.pins(for: stadiumData))
         let span = MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: longDelta)
-        let region = MKCoordinateRegion(center:coordinate, span: span)
-        uiView.setRegion(region, animated: true)
-        for increment in 0...91 {
-            let testLocation = stadiumData[increment].locationCoordinate
-            let annotation = MKPointAnnotation()
-            annotation.coordinate = testLocation
-            annotation.title = stadiumData[increment].name
-            annotation.subtitle = stadiumData[increment].club
-            uiView.addAnnotation(annotation)
+        map.setRegion(MKCoordinateRegion(center: coordinate, span: span), animated: false)
+        return map
+    }
+
+    // Nothing to update. Setting the region here would move the map back while someone is using it.
+    func updateUIView(_ uiView: MKMapView, context: Context) {}
+
+    /// One pin for each stadium. They're added once, when the map is made, so updates don't duplicate them.
+    static func pins(for stadiums: [Stadium]) -> [MKPointAnnotation] {
+        stadiums.map { stadium in
+            let pin = MKPointAnnotation()
+            pin.coordinate = stadium.locationCoordinate
+            pin.title = stadium.name
+            pin.subtitle = stadium.club
+            return pin
         }
-        
     }
     
 }
 
 struct CountryMap_Previews: PreviewProvider {
     static var previews: some View {
-        CountryMap(coordinate: stadiumData[0].locationCoordinate, stadium: stadiumData[0])
+        CountryMap()
     }
 }
 

@@ -17,7 +17,7 @@ struct StadiumList<DetailView: View>: View {
     
     // Computed property to get sorted and sectioned stadiums
     private var sectionedStadiums: [(Stadium.Category, [Stadium])] {
-        let stadiumsToUse = viewIndex == 0 ? userData.stadiums : Helper.getFavourites()
+        let stadiumsToUse = viewIndex == 0 ? userData.stadiums : userData.favourites
         
         // Sort stadiums based on selected option
         let sortedStadiums = stadiumsToUse.sorted { stadium1, stadium2 in
@@ -83,7 +83,8 @@ struct StadiumList<DetailView: View>: View {
                     Section(header: Text(section.0.rawValue)) {
                         ForEach(section.1, id: \.id) { stadium in
                             NavigationLink(
-                                destination: detailViewProducer(stadium)
+                                // watchOS doesn't pass shared data on to a new screen, so do it here.
+                                destination: detailViewProducer(stadium).environmentObject(userData)
                             ) {
                                 SlimStadium(stadium: stadium)
                             }

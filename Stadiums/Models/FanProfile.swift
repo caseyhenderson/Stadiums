@@ -12,9 +12,9 @@ struct Profile {
     var notificationPreference: Bool
 //    var badge: Badge
     
-    static let `default` = Self(fanname: "s_swift", notificationPreference: true)
+    static let `default` = Self(fanname: "Football fan")
     
-    init(fanname: String, notificationPreference: Bool = true) {
+    init(fanname: String, notificationPreference: Bool = false) {
         self.fanname = fanname
         self.notificationPreference = notificationPreference
 //        self.badge = badge

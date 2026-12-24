@@ -20,12 +20,6 @@ struct CategoryHome: View {
     }
 
     
-    // the central coordinates for England, to centre the map.
-    var centralCoordinates: CLLocationCoordinate2D {
-         CLLocationCoordinate2D(
-            latitude: 52.568827,
-            longitude: -1.485026)
-     }
     @EnvironmentObject var userData: UserData
     var profileButton: some View {
         NavigationLink(destination: ProfileHost()) {
@@ -38,7 +32,7 @@ struct CategoryHome: View {
     }
     var mapButton: some View {
         // This var exists to handle the view for the map button, launching the Country View that displays the national map.
-        NavigationLink(destination: Country(stadium: stadiumData[0])) {
+        NavigationLink(destination: Country()) {
             // system icons, thanks SF Symbols
             Image(systemName: "map")
                 .imageScale(.large)
@@ -65,7 +59,7 @@ struct CategoryHome: View {
                     .listRowInsets(EdgeInsets())
                 // sorts categories
                 ForEach(categories.keys.sorted(), id: \.self) { key in
-                    CategoryRow(categoryName: key, items: self.categories[key]!)
+                    CategoryRow(categoryName: key, items: self.categories[key] ?? [])
                 }
                 .listRowInsets(EdgeInsets())
                 // gateway to the full list
@@ -99,7 +93,7 @@ struct CategoryHome: View {
 struct FeaturedStadiums: View {
     var stadiums: [Stadium]
     var body: some View {
-        stadiums[0].image.resizable()
+        stadiums.first?.image.resizable()
     }
 }
 
