@@ -190,6 +190,87 @@ class FavouritesTests: XCTestCase {
     }
 }
 
+// MARK: - Want to visit
+
+class WantToVisitTests: XCTestCase {
+    private let suite = "WantToVisitTests"
+    private var defaults: UserDefaults!
+
+    override func setUpWithError() throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+        super.tearDown()
+    }
+
+    func testAddReadBackAndRemove() throws {
+        let userData = relaunch()
+        let anfield = try stadium(1083)
+        XCTAssertEqual(userData.wantToVisit, [])
+
+        userData.toggleWantToVisit(anfield)
+        XCTAssertTrue(userData.wantsToVisit(anfield))
+        XCTAssertEqual(relaunch().wantToVisit, [anfield], "Should survive a relaunch")
+
+        userData.toggleWantToVisit(anfield)
+        XCTAssertFalse(userData.wantsToVisit(anfield))
+        XCTAssertEqual(relaunch().wantToVisit, [])
+    }
+
+    func testMarkingAsVisitedTakesAStadiumOffTheList() throws {
+        let userData = relaunch()
+        let anfield = try stadium(1083)
+        let wembley = try stadium(1002)
+        userData.toggleWantToVisit(anfield)
+        userData.toggleWantToVisit(wembley)
+
+        userData.toggleFavourite(anfield)
+        XCTAssertEqual(userData.wantToVisit, [wembley])
+        XCTAssertEqual(relaunch().wantToVisit, [wembley])
+        XCTAssertEqual(relaunch().favourites, [anfield])
+
+        userData.toggleFavourite(anfield)
+        XCTAssertEqual(userData.wantToVisit, [wembley], "Undoing a visit doesn't put it back on the list")
+    }
+
+    func testAVisitedStadiumCannotBeAdded() throws {
+        let userData = relaunch()
+        let anfield = try stadium(1083)
+        userData.toggleFavourite(anfield)
+        userData.toggleWantToVisit(anfield)
+        XCTAssertEqual(userData.wantToVisit, [])
+        XCTAssertEqual(relaunch().wantToVisitIDs, [])
+    }
+
+    func testExistingVisitsAreUntouchedByTheUpdate() throws {
+        defaults.set([1021, 1083], forKey: "favouriteStadiumIDs")
+        let userData = relaunch()
+        XCTAssertEqual(userData.favouriteIDs, [1021, 1083])
+        XCTAssertEqual(userData.wantToVisitIDs, [])
+        userData.toggleWantToVisit(try stadium(1002))
+        XCTAssertEqual(relaunch().favouriteIDs, [1021, 1083])
+    }
+
+    func testStadiumThatLeftTheDataIsKeptButNotShown() throws {
+        defaults.set([1021, 1083], forKey: WantToVisitStorage.key)
+        let userData = relaunch()
+        XCTAssertEqual(userData.wantToVisit.map(\.id), [1083])
+        userData.toggleWantToVisit(try stadium(1002))
+        XCTAssertEqual(relaunch().wantToVisitIDs, [1002, 1021, 1083])
+    }
+
+    private func relaunch() -> UserData {
+        UserData(storage: FavouritesStorage(defaults: defaults))
+    }
+
+    private func stadium(_ id: Int) throws -> Stadium {
+        try XCTUnwrap(stadiumData.first { $0.id == id })
+    }
+}
+
 // MARK: - Profile
 
 class ProfileTests: XCTestCase {
@@ -211,7 +292,7 @@ class ProfileTests: XCTestCase {
 class StadiumAlertsTests: XCTestCase {
     func testAppHasLocationPermissionText() {
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String,
-                       "Stadiums uses your location to alert you when you're near a football stadium.")
+                       "Stadiums uses your location to alert you when you're near a football stadium you want to visit.")
     }
 
     func testNotificationsAreOffUntilChosenAndTheChoiceIsSaved() throws {
@@ -270,6 +351,40 @@ class StadiumAlertsTests: XCTestCase {
         XCTAssertEqual(scheduler.pending, [], "A late location must not turn alerts back on")
     }
 
+    func testWatchesOnlyStadiumsOnTheListAndCancelsRemovedOnesAtOnce() {
+        let (alerts, scheduler, location) = makeAlerts(wantToVisit: [1083, 1002])
+        alerts.setEnabled(true)
+        location.answer(.allowed)
+        location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
+        XCTAssertEqual(scheduler.pending, ["stadium-1083", "stadium-1002"])
+
+        // Visited or removed. No new location has arrived yet.
+        alerts.setWantToVisit(stadiumData.filter { $0.id == 1002 })
+        XCTAssertEqual(scheduler.pending, ["stadium-1002"])
+
+        alerts.setWantToVisit(stadiumData.filter { [1002, 1081].contains($0.id) })
+        location.onLocation(CLLocation(latitude: 53.4308, longitude: -2.9608))
+        XCTAssertEqual(scheduler.pending, ["stadium-1002", "stadium-1081"])
+    }
+
+    func testEmptyListWatchesNothingAndClearsAlertsFromEarlierVersions() {
+        let (alerts, scheduler, location) = makeAlerts(wantToVisit: [])
+        scheduler.pending = ["stadium-1083", "stadium-1002"]
+        location.access = .allowed
+        alerts.setEnabled(true)
+        XCTAssertEqual(alerts.status, .on)
+        XCTAssertEqual(scheduler.pending, [])
+        XCTAssertFalse(location.askedLocation)
+    }
+
+    func testChangingTheListWhileOffDoesNothing() {
+        let (alerts, scheduler, location) = makeAlerts(wantToVisit: [])
+        alerts.setWantToVisit(stadiumData)
+        XCTAssertFalse(scheduler.askedPermission)
+        XCTAssertFalse(location.askedAccess)
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
     func testRefusedNotificationsTurnTheSwitchOff() {
         let (alerts, scheduler, location) = makeAlerts()
         scheduler.granted = false
@@ -304,10 +419,13 @@ class StadiumAlertsTests: XCTestCase {
         XCTAssertEqual(alerts.status, .refused, "Should still explain why", line: line)
     }
 
-    private func makeAlerts() -> (StadiumAlerts, FakeScheduler, FakeLocation) {
+    /// Every stadium is on the list unless a test says otherwise.
+    private func makeAlerts(wantToVisit ids: [Int]? = nil) -> (StadiumAlerts, FakeScheduler, FakeLocation) {
         let scheduler = FakeScheduler()
         let location = FakeLocation()
-        return (StadiumAlerts(stadiums: stadiumData, scheduler: scheduler, location: location), scheduler, location)
+        let alerts = StadiumAlerts(stadiums: stadiumData, scheduler: scheduler, location: location)
+        alerts.setWantToVisit(stadiumData.filter { ids?.contains($0.id) ?? true })
+        return (alerts, scheduler, location)
     }
 
     private class FakeScheduler: AlertScheduler {
@@ -322,10 +440,11 @@ class StadiumAlertsTests: XCTestCase {
     private class FakeLocation: LocationSource {
         var access = LocationAccess.notAsked
         var askedAccess = false
+        var askedLocation = false
         var onAccessChange: () -> Void = {}
         var onLocation: (CLLocation) -> Void = { _ in }
         func requestAccess() { askedAccess = true }
-        func requestLocation() {}
+        func requestLocation() { askedLocation = true }
         func answer(_ answer: LocationAccess) { access = answer; onAccessChange() }
     }
 

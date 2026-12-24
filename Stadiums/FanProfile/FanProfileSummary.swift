@@ -30,6 +30,10 @@ struct FanProfileSummary: View {
                         .font(.title)
                     
                     Text("Notifications: \(stadiumAlerts.status.rawValue)")
+                    if stadiumAlerts.status == .on && userData.wantToVisit.isEmpty {
+                        Text("Add stadiums you want to visit")
+                            .foregroundColor(.secondary)
+                    }
                     Text("Favourite club: \(FavouriteClubStorage().load(from: userData.stadiums).name)")
                 }
                 .padding(.horizontal)

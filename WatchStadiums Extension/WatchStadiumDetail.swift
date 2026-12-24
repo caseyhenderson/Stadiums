@@ -24,10 +24,10 @@ struct WatchStadiumDetail: View {
                      Button(action: {
                                  self.userData.toggleFavourite(self.stadium)
                                  }) {
-                                     Image(systemName: userData.isFavourite(stadium) ? "star.fill" : "star")
-                                     .foregroundColor(.yellow)
+                                     Image(systemName: userData.isFavourite(stadium) ? "checkmark.circle.fill" : "checkmark.circle")
+                                     .foregroundColor(.green)
                             }
-                            .accessibility(label: Text(userData.isFavourite(stadium) ? "Remove from favourites" : "Add to favourites"))
+                            .accessibility(label: Text(userData.isFavourite(stadium) ? "Mark as not visited" : "Mark as visited"))
                     
   
                     

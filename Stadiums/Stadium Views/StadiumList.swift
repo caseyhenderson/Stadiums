@@ -11,13 +11,24 @@ struct StadiumList<DetailView: View>: View {
     @EnvironmentObject var userData: UserData
     @State private var viewIndex = 0
     @State private var sortOption = SortOption.name
+    /// The stadiums listed when one was opened. Without this, marking a stadium as visited would remove its row
+    /// from "Want to visit", and SwiftUI closes a screen when the row that opened it goes.
+    @State private var stadiumsWhileOpen: [Stadium]?
     
     var stadiums = [Stadium]()
     let detailViewProducer: (Stadium) -> DetailView
     
+    private var chosenStadiums: [Stadium] {
+        switch viewIndex {
+        case 1: return userData.favourites
+        case 2: return userData.wantToVisit
+        default: return userData.stadiums
+        }
+    }
+
     // Computed property to get sorted and sectioned stadiums
     private var sectionedStadiums: [(Stadium.Category, [Stadium])] {
-        let stadiumsToUse = viewIndex == 0 ? userData.stadiums : userData.favourites
+        let stadiumsToUse = stadiumsWhileOpen ?? chosenStadiums
         
         // Sort stadiums based on selected option
         let sortedStadiums = stadiumsToUse.sorted { stadium1, stadium2 in
@@ -47,13 +58,14 @@ struct StadiumList<DetailView: View>: View {
             #if os(watchOS)
             Picker(selection: $viewIndex, label: Text("")) {
                 Text("Stadiums").tag(0)
-                Text("Favourites").tag(1)
+                Text("Visited").tag(1)
             }
             .pickerStyle(DefaultPickerStyle())
             #else
             Picker(selection: $viewIndex, label: Text("")) {
                 Text("Stadiums").tag(0)
-                Text("Favourites").tag(1)
+                Text("Visited").tag(1)
+                Text("Want to visit").tag(2)
             }
             .pickerStyle(SegmentedPickerStyle())
             #endif
@@ -93,6 +105,8 @@ struct StadiumList<DetailView: View>: View {
                 }
             }
         }
+        .onDisappear { stadiumsWhileOpen = chosenStadiums }
+        .onAppear { stadiumsWhileOpen = nil }
     }
 }
 

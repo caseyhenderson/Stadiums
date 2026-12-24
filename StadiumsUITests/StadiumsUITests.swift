@@ -29,12 +29,12 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Badge for International Icon! (All International Venues) 🏆."].exists)
     }
 
-    func testFavouritesListShowsOnlySavedFavourites() {
+    func testVisitedListShowsOnlyVisitedStadiums() {
         launch(favourites: [1083])
         openFullList()
         XCTAssertTrue(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
 
-        app.buttons["Favourites"].firstMatch.tap()
+        app.buttons["Visited"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
     }
@@ -47,14 +47,44 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Merseyside"].exists)
         XCTAssertTrue(app.images["Photo of Anfield"].exists)
 
-        app.buttons["Add to favourites"].tap()
-        XCTAssertTrue(app.buttons["Remove from favourites"].waitForExistence(timeout: 5))
-        app.buttons["Remove from favourites"].tap()
-        XCTAssertTrue(app.buttons["Add to favourites"].waitForExistence(timeout: 5))
+        app.buttons["Mark as visited"].tap()
+        XCTAssertTrue(app.buttons["Mark as not visited"].waitForExistence(timeout: 5))
+        app.buttons["Mark as not visited"].tap()
+        XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
 
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["View on Wikipedia"].exists)
+    }
+
+    func testStadiumMovesFromWantToVisitToVisited() {
+        let anfield = app.staticTexts["Anfield (Liverpool F.C.)"]
+        launch(favourites: [])
+        openFullList()
+        anfield.tap()
+        XCTAssertTrue(app.buttons["Add to Want to visit"].waitForExistence(timeout: 5))
+        app.buttons["Add to Want to visit"].tap()
+        XCTAssertTrue(app.buttons["Remove from Want to visit"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        app.buttons["Want to visit"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["City Ground (Nottingham Forest F.C.)"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(anfield.exists)
+
+        anfield.tap()
+        XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
+        app.buttons["Mark as visited"].tap()
+        XCTAssertTrue(app.buttons["Mark as not visited"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Remove from Want to visit"].exists)
+        XCTAssertFalse(app.buttons["Add to Want to visit"].exists)
+        sleep(2)
+        XCTAssertTrue(app.buttons["View on Wikipedia"].exists, "Leaving the list must not close the stadium")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        XCTAssertTrue(app.buttons["Want to visit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(anfield.waitForNonExistence(timeout: 5))
+        app.buttons["Visited"].firstMatch.tap()
+        XCTAssertTrue(anfield.waitForExistence(timeout: 5))
     }
 
     func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
@@ -80,7 +110,7 @@ class StadiumsUITests: XCTestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.resetAuthorizationStatus(for: .location)
         travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
-        launch(favourites: [])
+        launch(favourites: [], wantToVisit: [1083])
         app.buttons["User Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
 
@@ -90,9 +120,10 @@ class StadiumsUITests: XCTestCase {
         if allowNotifications.waitForExistence(timeout: 5) { allowNotifications.tap() }
         let allowLocation = springboard.buttons["Allow While Using App"]
         XCTAssertTrue(allowLocation.waitForExistence(timeout: 10))
-        XCTAssertTrue(springboard.staticTexts["Stadiums uses your location to alert you when you're near a football stadium."].exists)
+        XCTAssertTrue(springboard.staticTexts["Stadiums uses your location to alert you when you're near a football stadium you want to visit."].exists)
         allowLocation.tap()
         XCTAssertTrue(app.staticTexts["Notifications: On"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Add stadiums you want to visit"].exists)
         sleep(5) // Time to get the location and set up the alerts
 
         XCUIDevice.shared.press(.home)
@@ -127,7 +158,11 @@ class StadiumsUITests: XCTestCase {
     }
 
     private func toggleNotifications() {
-        app.buttons["Edit"].firstMatch.tap()
+        let edit = app.buttons["Edit"].firstMatch
+        // Just after the app is reopened the button exists but is still moving, and a tap would miss it.
+        let ready = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: edit)
+        wait(for: [ready], timeout: 10)
+        edit.tap()
         let toggle = app.switches["Enable Notifications"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         // The label is part of the switch, so tap the control at its right-hand end.
@@ -136,9 +171,12 @@ class StadiumsUITests: XCTestCase {
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites ids: [Int]) {
-        let items = ids.map { "<integer>\($0)</integer>" }.joined()
-        app.launchArguments = ["-favouriteStadiumIDs", "<array>\(items)</array>", "-notificationsEnabled", "NO"]
+    private func launch(favourites: [Int], wantToVisit: [Int] = []) {
+        func list(_ ids: [Int]) -> String {
+            "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
+        }
+        app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
+                               "-notificationsEnabled", "NO"]
         app.launch()
     }
 

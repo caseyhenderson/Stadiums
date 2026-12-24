@@ -18,6 +18,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private let userData = UserData()
     private let stadiumAlerts = StadiumAlerts()
     private var notificationPreference: AnyCancellable?
+    private var wantToVisit: AnyCancellable?
 //    let firstOpener = WelcomeView()
     
 
@@ -40,6 +41,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             window.makeKeyAndVisible()
 
             stadiumAlerts.onRefused = { [userData] in userData.profile.notificationPreference = false }
+            // Runs now with the saved list, then each time it changes. This comes first, so the list is ready
+            // when alerts are turned on. It uses the IDs passed in, because `userData` still has the old ones here.
+            wantToVisit = userData.$wantToVisitIDs
+                .map { [userData] ids in userData.stadiums.filter { ids.contains($0.id) } }
+                .sink { [stadiumAlerts] in stadiumAlerts.setWantToVisit($0) }
             // Runs now with the saved choice, then each time the user changes it.
             notificationPreference = userData.$profile
                 .map(\.notificationPreference)
