@@ -22,6 +22,6 @@ The UI tests change the profile and permissions of the app they run on, so use a
 - Favourites mean "visited". They are saved in `UserDefaults` as stadium IDs under `favouriteStadiumIDs`. Never change a stadium's ID or give an old one to a different ground.
 - IDs 1013, 1020, 1021, 1044, 1047, 1078 and 2001 to 2003 belong to grounds no longer in the data, and may be in people's saved favourites.
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
-- `favourite` and `isFavorite` in `Stadium` are leftovers from the data file. Use `UserData.isFavourite`.
-- Club names in `Club` are saved, so renaming or removing one resets that user's club to Arsenal.
-- iOS can only watch about 20 places at once. `StadiumAlerts`, in `SchedulerButton.swift`, picks the nearest 20.
+- The favourite club is saved as its `clubID`, so never change one. A club keeps its `clubID` when it moves ground. `FavouriteClubStorage` converts the short names saved by version 2.0 and earlier.
+- A stadium with a missing field or unknown league is skipped, not shown. The tests catch this for the supplied data.
+- iOS can only watch about 20 places at once. `StadiumAlerts` picks the nearest 20.
