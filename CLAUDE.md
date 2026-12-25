@@ -11,7 +11,9 @@ Then run the tests, using a simulator from `xcrun simctl list devices available`
 ```
 xcodebuild test -project Stadiums.xcodeproj -scheme Stadiums -destination 'id=<simulator ID>' -derivedDataPath .build/dd
 ```
-The UI tests change the profile and permissions of the app they run on, so use a simulator. The watch app's screens have no tests. Check visible changes in the simulator.
+The UI tests change the profile and permissions of the app they run on, so use a simulator. Check visible changes in the simulator.
+
+The watch app has its own UI test. Run it on a watch simulator with `-scheme WatchStadiums`.
 
 ## Working here
 - Refactor in small steps, and don't mix refactoring with new features.
