@@ -151,7 +151,6 @@
 		9A30357D24D4350D007D5086 /* WOL.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A2A75802497B47E00EA286E /* WOL.jpg */; };
 		9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A30357E24D4352C007D5086 /* WatchStadiumDetail.swift */; };
 		9A30358124D4399A007D5086 /* WatchMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A30358024D43999007D5086 /* WatchMapView.swift */; };
-		9A30358224D46872007D5086 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A35C4F02435EB7200580C20 /* Assets.xcassets */; };
 		9A30358524D468AF007D5086 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A30358424D468AF007D5086 /* Assets.xcassets */; };
 		9A30358624D46F4D007D5086 /* StadiumList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5412435F7EE00580C20 /* StadiumList.swift */; };
 		9A30358824D46F65007D5086 /* Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA82D0624B341E400F9C6BE /* Helper.swift */; };
@@ -1057,7 +1056,6 @@
 				9AF2C0DE2F00000200A1B2C3 /* stockport.jpg in Resources */,
 				9A30355624D4350D007D5086 /* brentford.jpg in Resources */,
 				9AF2C0DE2F00000700A1B2C3 /* meadow.jpg in Resources */,
-				9A30358224D46872007D5086 /* Assets.xcassets in Resources */,
 				9A30354C24D4350D007D5086 /* pridepark.jpg in Resources */,
 				9A30356824D4350D007D5086 /* swan.jpg in Resources */,
 				9A30354524D4350D007D5086 /* emirates.jpg in Resources */,
