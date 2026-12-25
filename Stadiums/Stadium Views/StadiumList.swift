@@ -61,6 +61,7 @@ struct StadiumList: View {
                 Text("Want to visit").tag(2)
             }
             .pickerStyle(SegmentedPickerStyle())
+            .padding(.horizontal)
             #endif
             
             // Sort option picker
