@@ -17,7 +17,6 @@ final class WatchStadiumsUITests: XCTestCase {
 
         let markVisited = app.buttons["Mark as visited"]
         XCTAssertTrue(markVisited.waitForExistence(timeout: 5))
-        scroll(to: markVisited)
         markVisited.tap()
         let markNotVisited = app.buttons["Mark as not visited"]
         XCTAssertTrue(markNotVisited.waitForExistence(timeout: 5))
@@ -28,9 +27,5 @@ final class WatchStadiumsUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(wembley.waitForExistence(timeout: 5))
         XCTAssertTrue(markVisited.waitForNonExistence(timeout: 5))
-    }
-
-    private func scroll(to element: XCUIElement) {
-        for _ in 0..<5 where !element.isHittable { app.swipeUp() }
     }
 }

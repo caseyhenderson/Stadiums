@@ -48,7 +48,7 @@ struct WatchStadiumDetail: View {
                 }
                 .padding(16)
             }
-            .navigationBarTitle("Stadiums")
+            .navigationTitle("Stadiums")
         }
        
 }

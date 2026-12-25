@@ -21,11 +21,7 @@ struct CategoryRow: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(self.items) { stadium in
-                        NavigationLink(
-                            destination: StadiumDetail(
-                                stadium: stadium
-                            )
-                        ) {
+                        NavigationLink(value: stadium) {
                             CategoryItem(stadium: stadium)
                         }
                     }

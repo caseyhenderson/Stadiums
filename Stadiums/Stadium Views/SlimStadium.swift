@@ -12,53 +12,32 @@
 import SwiftUI
 
 struct SlimStadium: View {
-    // object to reflect changes and access the needed data.
-    @Environment(UserData.self) var userData
-    
-    @State var stadium: Stadium
-    
+    var stadium: Stadium
+
     var body: some View {
-        // layout: First the link to StadiumDetail (where the user can perform the 'favourite' action, check map, etc). Then the image, and then the name.
-        Group {
-            #if os(watchOS)
-                VStack(alignment: .leading){
-                    NavigationLink(destination: WatchStadiumDetail(stadium: stadium).environment(userData)) {
-                        stadium.image
-                            .resizable()
-                            .frame(width: 50, height: 50)
-                            .accessibility(hidden: true)
-       
-                        Text(stadium.name + " (" + stadium.club+")")
-                                 .font(.subheadline)
-            }
-            }
-            #else
-                VStack(alignment: .leading){
-                    NavigationLink(destination: StadiumDetail(stadium: stadium)) {
-                          stadium.image
-                              .resizable()
-                              .frame(width: 50, height: 50)
-                    }
-                    Text(stadium.name + " (" + stadium.club+")")
-                                 .font(.subheadline)
-                    
-                    // text on watchOS is a bit weird
-                }            
-        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .trailing)
-        .navigationBarTitle("Stadiums")
-
-    
-
+        #if os(watchOS)
+        HStack {
+            photo
+            name
+        }
+        #else
+        VStack(alignment: .leading) {
+            photo
+            name
+        }
         #endif
-
-    
-            
     }
+
+    private var photo: some View {
+        stadium.image
+            .resizable()
+            .frame(width: 50, height: 50)
+            // The name says the same thing.
+            .accessibilityHidden(true)
+    }
+
+    private var name: some View {
+        Text(stadium.name + " (" + stadium.club + ")")
+            .font(.subheadline)
     }
 }
-
-
-
-
-
-

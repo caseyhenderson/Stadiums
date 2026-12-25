@@ -11,7 +11,8 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         NavigationStack {
-            StadiumList { WatchStadiumDetail(stadium: $0) }
+            StadiumList()
+                .navigationDestination(for: Stadium.self) { WatchStadiumDetail(stadium: $0) }
         }
     }
 }

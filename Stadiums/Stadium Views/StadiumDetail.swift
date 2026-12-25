@@ -13,8 +13,7 @@ import UIKit
 
 struct StadiumDetail: View {
         @Environment(UserData.self) var userData
-        @State var alertVisible = false
-        @State var stadium: Stadium
+        var stadium: Stadium
         @State private var isShareViewPresented: Bool = false
 
         var body: some View {
