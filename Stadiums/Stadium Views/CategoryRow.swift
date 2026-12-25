@@ -27,7 +27,8 @@ struct CategoryRow: View {
                     }
                 }
             }
-            .frame(height: 185)
+            // Grows with the text, so large names aren't cut off.
+            .frame(minHeight: 185)
         }
     }
 }

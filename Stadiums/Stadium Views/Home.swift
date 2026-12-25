@@ -46,7 +46,7 @@ struct CategoryHome: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink(value: Screen.map) { Image(systemName: "map") }
-                        .accessibilityLabel("Map Button")
+                        .accessibilityLabel("Map")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: Screen.profile) { Image(systemName: "person.crop.circle") }

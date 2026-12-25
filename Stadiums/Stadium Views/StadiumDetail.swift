@@ -14,8 +14,20 @@ struct StadiumDetail: View {
         @Environment(UserData.self) var userData
         var stadium: Stadium
 
+        @Environment(\.dynamicTypeSize) private var textSize
+
         var body: some View {
-  
+            // Very large text doesn't fit on one screen, so scroll rather than cut off names or the photo's credit.
+            if textSize.isAccessibilitySize {
+                ScrollView { details(mapHeight: 300) }
+                    .ignoresSafeArea(edges: .top)
+            } else {
+                details(mapHeight: nil)
+            }
+        }
+
+        /// Without a height, the map fills whatever space is left.
+        private func details(mapHeight: CGFloat?) -> some View {
         //contained in a vstack for layout purposes
             VStack {
 
@@ -25,7 +37,7 @@ struct StadiumDetail: View {
                     .edgesIgnoringSafeArea(.all)
                  // again change to .top if necessary still deciding
                  // also could set fixed height???????
-                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: mapHeight ?? 0, maxHeight: mapHeight ?? .infinity)
             // image of stadium, cropped to be a nice circle.
                 CircleImage(image: stadium.image)
                     .offset(y: -130)
