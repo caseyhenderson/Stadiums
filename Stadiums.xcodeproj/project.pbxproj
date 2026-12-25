@@ -255,6 +255,8 @@
 		9AF2C0DE2F00001A00A1B2C3 /* yorkcommunity.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AF2C0DE2F00001900A1B2C3 /* yorkcommunity.jpg */; };
 		9AF2C0DE2F00001B00A1B2C3 /* yorkcommunity.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9AF2C0DE2F00001900A1B2C3 /* yorkcommunity.jpg */; };
 		9AF3C0DE2F00000100A1B2C3 /* WatchStadiumsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF3C0DE2F00000200A1B2C3 /* WatchStadiumsUITests.swift */; };
+		9AF4C0DE2F00000200A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */; };
+		9AF4C0DE2F00000300A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -451,6 +453,7 @@
 		9AF2C0DE2F00001900A1B2C3 /* yorkcommunity.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = yorkcommunity.jpg; sourceTree = "<group>"; };
 		9AF3C0DE2F00000200A1B2C3 /* WatchStadiumsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStadiumsUITests.swift; sourceTree = "<group>"; };
 		9AF3C0DE2F00000300A1B2C3 /* WatchStadiumsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WatchStadiumsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -548,6 +551,7 @@
 				9A1E66402CDC05D500BBC2BB /* StadiumsApp.swift */,
 				9A35C4F52435EB7200580C20 /* LaunchScreen.storyboard */,
 				9A35C4F82435EB7200580C20 /* Info.plist */,
+				9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */,
 				9A35C4F22435EB7200580C20 /* Preview Content */,
 			);
 			path = Stadiums;
@@ -937,6 +941,7 @@
 				9AB2022524742703008A81F1 /* brunton.jpg in Resources */,
 				9A2A75742493D63800EA286E /* qpr.jpg in Resources */,
 				9A35C4F72435EB7200580C20 /* LaunchScreen.storyboard in Resources */,
+				9AF4C0DE2F00000200A1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
 				9A2A75902497B47F00EA286E /* dean.jpg in Resources */,
 				9A2A75662493D63800EA286E /* dw.jpg in Resources */,
 				9A2A75A02497B47F00EA286E /* bramall.jpg in Resources */,
@@ -1113,6 +1118,7 @@
 				9A30357824D4350D007D5086 /* ths.jpg in Resources */,
 				9A30357624D4350D007D5086 /* SJP.jpg in Resources */,
 				9A30358524D468AF007D5086 /* Assets.xcassets in Resources */,
+				9AF4C0DE2F00000300A1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
 				9A1011812D581CA3006F40CA /* bromley.jpg in Resources */,
 				9A30356624D4350D007D5086 /* riverside.jpg in Resources */,
 				9A30352624D4350D007D5086 /* highbury.jpg in Resources */,
