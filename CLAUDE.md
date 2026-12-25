@@ -13,7 +13,7 @@ xcodebuild test -project Stadiums.xcodeproj -scheme Stadiums -destination 'id=<s
 ```
 The UI tests change the profile and permissions of the app they run on, so use a simulator. Check visible changes in the simulator.
 
-The watch app has its own UI test. Run it on a watch simulator with `-scheme WatchStadiums`.
+The watch app has its own UI tests. Run them on a watch simulator with `-scheme WatchStadiums -only-testing:WatchStadiumsUITests`. Without the second part, the iPhone UI tests run too.
 
 ## Working here
 - Refactor in small steps, and don't mix refactoring with new features.
@@ -28,4 +28,6 @@ The watch app has its own UI test. Run it on a watch simulator with `-scheme Wat
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
 - The favourite club is saved as its `clubID`, so never change one. A club keeps its `clubID` when it moves ground. `FavouriteClubStorage` converts the short names saved by version 2.0 and earlier.
 - A stadium with a missing field or unknown league is skipped, not shown. The tests catch this for the supplied data.
+- Links inside a `NavigationStack` must pass a value (`NavigationLink(value:)`), not hold their own screen. Mixing the two stopped stadiums opening from the full list.
+- `CountryMap` wraps UIKit's map on purpose. SwiftUI's draws every pin on top of the others.
 - iOS can only watch about 20 places at once. `StadiumAlerts` picks the nearest 20 on the "Want to visit" list, but cancelling must cover every stadium. When a ground leaves the data, add its ID to `departedIDs` there.
