@@ -9,7 +9,7 @@
 import SwiftUI
 /// The app's shared data. This is the only place that knows which stadiums are favourites (visited)
 /// and which the user wants to visit. A stadium is never both.
-@Observable
+@MainActor @Observable
 final class UserData {
     let stadiums: [Stadium]
     var profile: Profile {

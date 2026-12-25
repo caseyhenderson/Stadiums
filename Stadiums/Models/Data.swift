@@ -31,6 +31,7 @@ struct Skippable<Value: Decodable>: Decodable {
 }
 
 /// Loads the stadium photos and keeps them for reuse. All photos are .jpg.
+@MainActor
 final class ImageStore {
     static let shared = ImageStore()
     private static let scale: CGFloat = 2

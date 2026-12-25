@@ -10,10 +10,11 @@
 import XCTest
 import CoreLocation
 
+@MainActor
 class StadiumsUITests: XCTestCase {
     private let app = XCUIApplication()
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
     }

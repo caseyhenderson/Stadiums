@@ -1421,7 +1421,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums;
 				PRODUCT_NAME = Stadiums;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -1442,7 +1442,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums;
 				PRODUCT_NAME = Stadiums;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -1462,7 +1462,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stadiums.app/Stadiums";
 			};
@@ -1483,7 +1483,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stadiums.app/Stadiums";
 			};
@@ -1502,7 +1502,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Stadiums;
 			};
@@ -1521,7 +1521,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Stadiums;
 			};
@@ -1545,7 +1545,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
@@ -1569,7 +1569,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
@@ -1584,7 +1584,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.WatchStadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				TEST_TARGET_NAME = WatchStadiums;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
@@ -1600,7 +1600,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.WatchStadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				TEST_TARGET_NAME = WatchStadiums;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;

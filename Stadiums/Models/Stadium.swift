@@ -48,7 +48,7 @@ struct Coordinates: Hashable, Codable {
 
 // helps to handle the appropriate images for stadium.
 extension Stadium {
-    var image: Image {
+    @MainActor var image: Image {
         ImageStore.shared.image(name: imageName, label: "Photo of \(name)")
     }
 }

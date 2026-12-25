@@ -181,7 +181,7 @@ struct CustomProgressBar: View {
                 Rectangle()
                     .frame(width: CGFloat(percentage) * geometry.size.width, height: 8)
                     .foregroundColor(color)
-                    .animation(.linear)
+                    .animation(.linear, value: percentage)
             }
             .cornerRadius(4)
         }

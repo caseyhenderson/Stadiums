@@ -16,6 +16,7 @@ import UserNotifications
 
 // MARK: - Stadium data
 
+@MainActor
 class StadiumDataTests: XCTestCase {
 
     func testAllStadiumsLoadWithUniqueIDs() {
@@ -96,19 +97,19 @@ class StadiumDataTests: XCTestCase {
 
 // MARK: - Favourites
 
+@MainActor
 class FavouritesTests: XCTestCase {
     private let suite = "FavouritesTests"
     private var defaults: UserDefaults!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         // A separate set of defaults, so the tests never touch real favourites.
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
     }
 
     func testStartsEmpty() {
@@ -220,18 +221,18 @@ class FavouritesTests: XCTestCase {
 
 // MARK: - Want to visit
 
+@MainActor
 class WantToVisitTests: XCTestCase {
     private let suite = "WantToVisitTests"
     private var defaults: UserDefaults!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
     }
 
     func testAddReadBackAndRemove() throws {
@@ -301,6 +302,7 @@ class WantToVisitTests: XCTestCase {
 
 // MARK: - Profile
 
+@MainActor
 class ProfileTests: XCTestCase {
     func testNameIsSaved() throws {
         let suite = "ProfileTests"
@@ -317,6 +319,7 @@ class ProfileTests: XCTestCase {
 
 // MARK: - Stadium alerts
 
+@MainActor
 class StadiumAlertsTests: XCTestCase {
     func testAppHasLocationPermissionText() {
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String,
@@ -468,7 +471,7 @@ class StadiumAlertsTests: XCTestCase {
         var granted = true
         var askedPermission = false
         var pending: Set<String> = []
-        func requestPermission(_ completion: @escaping (Bool) -> Void) { askedPermission = true; completion(granted) }
+        func requestPermission(_ completion: @escaping @MainActor (Bool) -> Void) { askedPermission = true; completion(granted) }
         func add(_ request: UNNotificationRequest) { pending.insert(request.identifier) }
         func remove(identifiers: [String]) { pending.subtract(identifiers) }
     }
@@ -502,19 +505,19 @@ class StadiumAlertsTests: XCTestCase {
 
 // MARK: - Favourite club
 
+@MainActor
 class FavouriteClubTests: XCTestCase {
     private let suite = "FavouriteClubTests"
     private var defaults: UserDefaults!
     private var storage: FavouriteClubStorage { FavouriteClubStorage(defaults: defaults) }
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
     }
 
     func testPickerOffersEveryClubInTheData() {
@@ -608,6 +611,7 @@ class FavouriteClubTests: XCTestCase {
 
 // MARK: - Badges and league progress
 
+@MainActor
 class ProgressTests: XCTestCase {
 
     func testBadgeThresholds() {
