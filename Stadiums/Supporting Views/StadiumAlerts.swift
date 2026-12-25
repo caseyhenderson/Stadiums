@@ -7,7 +7,7 @@
 //
 
 import CoreLocation
-import Combine
+import Observation
 import UserNotifications
 
 /// Alerts the user when they get near a stadium they want to visit, if they've turned notifications on in their profile.
@@ -15,7 +15,8 @@ import UserNotifications
 /// iOS watches for the stadiums itself, so the app doesn't need to be running and never sees the user's
 /// location in the background. It can only watch about 20 places at once, so the nearest 20 are used.
 /// They're refreshed each time the app is opened or the user's list changes.
-final class StadiumAlerts: ObservableObject {
+@Observable
+final class StadiumAlerts {
     enum Status: String {
         case off = "Off"
         case on = "On"
@@ -28,7 +29,7 @@ final class StadiumAlerts: ObservableObject {
     /// may still be waiting, so these are always cancelled too.
     static let departedIDs = [1007, 1016, 1018, 1054, 1081, 1094]
 
-    @Published private(set) var status = Status.off
+    private(set) var status = Status.off
 
     /// Called when permission is refused, so the switch can be turned back off.
     var onRefused: () -> Void = {}

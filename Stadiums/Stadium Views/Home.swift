@@ -20,7 +20,7 @@ struct CategoryHome: View {
     }
 
     
-    @EnvironmentObject var userData: UserData
+    @Environment(UserData.self) var userData
     var profileButton: some View {
         NavigationLink(destination: ProfileHost()) {
             Image(systemName: "person.crop.circle")
@@ -100,6 +100,6 @@ struct FeaturedStadiums: View {
 struct CategoryHome_Previews: PreviewProvider {
     static var previews: some View {
         CategoryHome()
-            .environmentObject(UserData())
+            .environment(UserData())
     }
 }

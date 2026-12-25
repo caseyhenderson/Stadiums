@@ -67,6 +67,6 @@ struct CategoryRow_Previews: PreviewProvider {
             categoryName: stadiumData[0].category.rawValue,
             items: Array(stadiumData.prefix(4))
         )
-        .environmentObject(UserData())
+        .environment(UserData())
     }
 }

@@ -567,6 +567,17 @@ class FavouriteClubTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: "favouriteClubID"))
     }
 
+    func testSharedDataSavesOnlyAChangedClub() throws {
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+        defaults.set("a-club-from-a-later-version", forKey: "favouriteClubID")
+        relaunch().setFavouriteClub(.default)
+        XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "a-club-from-a-later-version")
+
+        let everton = try XCTUnwrap(Club.all(in: stadiumData).first { $0.id == "everton" })
+        relaunch().setFavouriteClub(everton)
+        XCTAssertEqual(relaunch().favouriteClub, everton)
+    }
+
     private let savedNames = [
         "Arsenal", "Aston Villa", "Brighton", "Burnley", "Chelsea", "Crystal Palace", "Everton", "Fulham",
         "Leeds United", "Leicester City", "Liverpool", "Manchester City", "Manchester United",

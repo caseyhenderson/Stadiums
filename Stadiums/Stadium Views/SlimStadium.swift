@@ -13,7 +13,7 @@ import SwiftUI
 
 struct SlimStadium: View {
     // object to reflect changes and access the needed data.
-    @EnvironmentObject var userData: UserData
+    @Environment(UserData.self) var userData
     
     @State var stadium: Stadium
     
@@ -22,7 +22,7 @@ struct SlimStadium: View {
         Group {
             #if os(watchOS)
                 VStack(alignment: .leading){
-                    NavigationLink(destination: WatchStadiumDetail(stadium: stadium).environmentObject(userData)) {
+                    NavigationLink(destination: WatchStadiumDetail(stadium: stadium).environment(userData)) {
                         stadium.image
                             .resizable()
                             .frame(width: 50, height: 50)

@@ -12,7 +12,7 @@ import UIKit
 
 
 struct StadiumDetail: View {
-        @EnvironmentObject var userData: UserData
+        @Environment(UserData.self) var userData
         @State var alertVisible = false
         @State var stadium: Stadium
         @State private var isShareViewPresented: Bool = false
@@ -109,7 +109,7 @@ struct StadiumDetail: View {
 //struct StadiumDetail_Previews: PreviewProvider {
 //    static var previews: some View {
 //        let userData = UserData()
-//        return StadiumDetail(stadium: userData.stadiums[0], favs: favs[]).environmentObject(userData)
+//        return StadiumDetail(stadium: userData.stadiums[0], favs: favs[]).environment(userData)
 //    }
 //}
 

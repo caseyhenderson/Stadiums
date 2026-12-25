@@ -8,7 +8,7 @@ enum SortOption: String, CaseIterable {
 }
 
 struct StadiumList<DetailView: View>: View {
-    @EnvironmentObject var userData: UserData
+    @Environment(UserData.self) var userData
     @State private var viewIndex = 0
     @State private var sortOption = SortOption.name
     /// The stadiums listed when one was opened. Without this, marking a stadium as visited would remove its row
@@ -96,7 +96,7 @@ struct StadiumList<DetailView: View>: View {
                         ForEach(section.1, id: \.id) { stadium in
                             NavigationLink(
                                 // watchOS doesn't pass shared data on to a new screen, so do it here.
-                                destination: detailViewProducer(stadium).environmentObject(userData)
+                                destination: detailViewProducer(stadium).environment(userData)
                             ) {
                                 SlimStadium(stadium: stadium)
                             }
@@ -119,6 +119,6 @@ typealias PreviewDetailView = StadiumDetail
 struct StadiumList_Previews: PreviewProvider {
     static var previews: some View {
         StadiumList { PreviewDetailView(stadium: $0) }
-            .environmentObject(UserData())
+            .environment(UserData())
     }
 }

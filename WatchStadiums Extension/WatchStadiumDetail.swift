@@ -9,7 +9,7 @@
 import SwiftUI
 
 struct WatchStadiumDetail: View {
-    @EnvironmentObject var userData: UserData
+    @Environment(UserData.self) var userData
     var stadium: Stadium
            
     var body: some View {
@@ -57,10 +57,10 @@ struct WatchStadiumDetail_Previews: PreviewProvider {
     static var previews: some View {
         let userData = UserData()
         return Group {
-            WatchStadiumDetail(stadium: userData.stadiums[0]).environmentObject(userData)
+            WatchStadiumDetail(stadium: userData.stadiums[0]).environment(userData)
                 .previewDevice("Apple Watch Series 4 - 44mm")
             
-            WatchStadiumDetail(stadium: userData.stadiums[1]).environmentObject(userData)
+            WatchStadiumDetail(stadium: userData.stadiums[1]).environment(userData)
                 .previewDevice("Apple Watch Series 2 - 38mm")
         }
     }

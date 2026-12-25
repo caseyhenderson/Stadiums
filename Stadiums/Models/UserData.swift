@@ -7,35 +7,46 @@
 //
 
 import SwiftUI
-import Combine
 /// The app's shared data. This is the only place that knows which stadiums are favourites (visited)
 /// and which the user wants to visit. A stadium is never both.
-final class UserData: ObservableObject {
-    @Published var stadiums = stadiumData
-    @Published var profile = Profile.default {
+@Observable
+final class UserData {
+    var stadiums = stadiumData
+    var profile: Profile {
         didSet {
             storage.defaults.set(profile.fanname, forKey: Self.nameKey)
             storage.defaults.set(profile.notificationPreference, forKey: Self.notificationsKey)
         }
     }
-    @Published private(set) var favouriteIDs: Set<Int>
-    @Published private(set) var wantToVisitIDs: Set<Int>
+    private(set) var favouriteIDs: Set<Int>
+    private(set) var wantToVisitIDs: Set<Int>
+    private(set) var favouriteClub: Club
 
     static let nameKey = "profileName"
     static let notificationsKey = "notificationsEnabled"
 
     private let storage: FavouritesStorage
     private let wantToVisitStorage: WantToVisitStorage
+    private let clubStorage: FavouriteClubStorage
 
     init(storage: FavouritesStorage = FavouritesStorage()) {
         self.storage = storage
         wantToVisitStorage = WantToVisitStorage(defaults: storage.defaults)
+        clubStorage = FavouriteClubStorage(defaults: storage.defaults)
         favouriteIDs = storage.load()
         wantToVisitIDs = wantToVisitStorage.load()
+        favouriteClub = clubStorage.load(from: stadiumData)
         profile = Profile(
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
             // Off until the user turns it on.
             notificationPreference: storage.defaults.bool(forKey: Self.notificationsKey))
+    }
+
+    /// Only saves a change, so a club this version doesn't know isn't replaced by the default.
+    func setFavouriteClub(_ club: Club) {
+        guard club != favouriteClub else { return }
+        clubStorage.save(club)
+        favouriteClub = club
     }
 
     /// Saved IDs whose stadium has left the data are kept, but not listed or counted.

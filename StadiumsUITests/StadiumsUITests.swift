@@ -103,6 +103,10 @@ class StadiumsUITests: XCTestCase {
         app.buttons["User Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Favourite club: Everton"].exists)
+
+        // Changing only the club must still update the profile.
+        editProfile(name: "Hopper", club: "Fulham", finishWith: "Done")
+        XCTAssertTrue(app.staticTexts["Favourite club: Fulham"].waitForExistence(timeout: 5))
     }
 
     /// Turns notifications on, travels to Anfield with the app closed, then turns them off again.
