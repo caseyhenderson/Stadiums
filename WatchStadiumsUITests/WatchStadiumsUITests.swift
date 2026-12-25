@@ -28,4 +28,20 @@ final class WatchStadiumsUITests: XCTestCase {
         XCTAssertTrue(wembley.waitForExistence(timeout: 5))
         XCTAssertTrue(markVisited.waitForNonExistence(timeout: 5))
     }
+
+    func testTappingTheMapOpensMaps() {
+        app.launch()
+        let wembley = app.buttons["Wembley (England National Football Team)"]
+        XCTAssertTrue(wembley.waitForExistence(timeout: 10))
+        wembley.tap()
+
+        let map = app.buttons["Open Wembley in Maps"]
+        for _ in 0..<5 where !map.isHittable { app.swipeUp() }
+        XCTAssertTrue(map.isHittable)
+        map.tap()
+        let mapsOpened = expectation(for: NSPredicate { app, _ in
+            (app as? XCUIApplication)?.state != .runningForeground
+        }, evaluatedWith: app)
+        wait(for: [mapsOpened], timeout: 10)
+    }
 }

@@ -8,13 +8,11 @@
 
 import SwiftUI
 import MapKit
-import UIKit
 
 
 struct StadiumDetail: View {
         @Environment(UserData.self) var userData
         var stadium: Stadium
-        @State private var isShareViewPresented: Bool = false
 
         var body: some View {
   
@@ -76,22 +74,10 @@ struct StadiumDetail: View {
             
             // separate HStack containing the wikipedia button.
                 HStack (alignment: .center) {
-            // Handles button and URL link.
-
-                    Button("View on Wikipedia", action: { guard let link = URL(string: self.stadium.wikiLink), UIApplication.shared.canOpenURL(link) else {
-                    return
-                        }
-                // opens relevant wiki entry for stadium.
-                        UIApplication.shared.open(link, options: [:],
-                                          completionHandler: nil)
-                
-                    })
-                    Button("Share") {
-                        self.isShareViewPresented = true
+                    if let link = URL(string: stadium.wikiLink) {
+                        Link("View on Wikipedia", destination: link)
+                        ShareLink(item: link) { Text("Share") }
                     }
-                    .sheet(isPresented: $isShareViewPresented, content: {
-                        ActivityViewController(shareItems: [URL(string: self.stadium.wikiLink)].compactMap { $0 }, appActivities: nil) })
-
             }
 
 

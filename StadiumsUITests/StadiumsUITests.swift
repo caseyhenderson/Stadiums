@@ -43,7 +43,7 @@ class StadiumsUITests: XCTestCase {
         launch(favourites: [])
         openFullList()
         app.staticTexts["Anfield (Liverpool F.C.)"].tap()
-        XCTAssertTrue(app.buttons["View on Wikipedia"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.links["View on Wikipedia"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Merseyside"].exists)
         XCTAssertTrue(app.images["Photo of Anfield"].exists)
 
@@ -52,9 +52,16 @@ class StadiumsUITests: XCTestCase {
         app.buttons["Mark as not visited"].tap()
         XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
 
+        app.buttons["Share"].tap()
+        let shareSheet = app.otherElements["ActivityListView"]
+        XCTAssertTrue(shareSheet.waitForExistence(timeout: 10))
+        // Tapping above the sheet closes it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        XCTAssertTrue(shareSheet.waitForNonExistence(timeout: 5))
+
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["View on Wikipedia"].exists)
+        XCTAssertFalse(app.links["View on Wikipedia"].exists)
     }
 
     func testStadiumMovesFromWantToVisitToVisited() {
@@ -78,7 +85,7 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Remove from Want to visit"].exists)
         XCTAssertFalse(app.buttons["Add to Want to visit"].exists)
         sleep(2)
-        XCTAssertTrue(app.buttons["View on Wikipedia"].exists, "Leaving the list must not close the stadium")
+        XCTAssertTrue(app.links["View on Wikipedia"].exists, "Leaving the list must not close the stadium")
         app.navigationBars.buttons.firstMatch.tap()
 
         XCTAssertTrue(app.buttons["Want to visit"].waitForExistence(timeout: 5))

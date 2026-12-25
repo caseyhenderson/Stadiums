@@ -1,29 +1,29 @@
-/*
-See LICENSE folder for this sample’s licensing information.
-
-Abstract:
-A view that hosts a WatchKit map interface.
-*/
-
 import SwiftUI
+import MapKit
 
-struct WatchMapView: WKInterfaceObjectRepresentable {
+/// A still map of the area around a stadium. Tapping it opens Maps.
+struct WatchMapView: View {
     var stadium: Stadium
-    
-    func makeWKInterfaceObject(context: WKInterfaceObjectRepresentableContext<WatchMapView>) -> WKInterfaceMap {
-        return WKInterfaceMap()
+
+    var body: some View {
+        Button(action: openMaps) {
+            Map(initialPosition: .region(MKCoordinateRegion(
+                center: stadium.locationCoordinate,
+                span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02))),
+                interactionModes: [])
+                // The map would keep the tap for itself, so put something clear on top for the button.
+                .allowsHitTesting(false)
+                .overlay { Color.clear.contentShape(Rectangle()) }
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open \(stadium.name) in Maps")
     }
-    
-    func updateWKInterfaceObject(_ map: WKInterfaceMap, context: WKInterfaceObjectRepresentableContext<WatchMapView>) {
-        
-        let span = MKCoordinateSpan(latitudeDelta: 0.02,
-            longitudeDelta: 0.02)
-        
-        let region = MKCoordinateRegion(
-            center: stadium.locationCoordinate,
-            span: span)
-        
-        map.setRegion(region)
+
+    private func openMaps() {
+        let place = MKMapItem(placemark: MKPlacemark(coordinate: stadium.locationCoordinate))
+        place.name = stadium.name
+        place.openInMaps()
     }
 }
 

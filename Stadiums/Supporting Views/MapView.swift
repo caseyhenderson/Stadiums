@@ -8,27 +8,20 @@
 
 import SwiftUI
 import MapKit
-// the backbone behind all our mapViews.
 
-struct MapView: UIViewRepresentable {
-    var coordinate: CLLocationCoordinate2D // we're no longer hard coding
-    public var latDelta = 0.005
-    public var longDelta = 0.005
-    // sets initial visible region.
-    func makeUIView(context: Context) -> MKMapView {
-        MKMapView(frame: .zero)
+/// The area around a stadium.
+struct MapView: View {
+    var coordinate: CLLocationCoordinate2D
+
+    var body: some View {
+        Map(initialPosition: .region(MKCoordinateRegion(
+            center: coordinate,
+            span: MKCoordinateSpan(latitudeDelta: 0.005, longitudeDelta: 0.005))))
     }
-    // sets span, region
-    func updateUIView(_ uiView: MKMapView, context: Context) {
-        let span = MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: longDelta)
-        let region = MKCoordinateRegion(center:coordinate, span: span)
-        uiView.setRegion(region, animated: true)        
-    }
-    
 }
+
 struct MapView_Previews: PreviewProvider {
     static var previews: some View {
-        MapView(coordinate: stadiumData[0].locationCoordinate)
+        MapView(coordinate: UserData().stadiums[0].locationCoordinate)
     }
 }
-//iterate through to add pins
