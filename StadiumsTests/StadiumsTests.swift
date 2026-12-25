@@ -200,6 +200,15 @@ class FavouritesTests: XCTestCase {
         XCTAssertEqual(Set(makeUserData().favourites.map(\.name)), ["Boundary Park", "Spotland"])
     }
 
+    func testUsesTheStadiumsItIsGiven() throws {
+        let wembley = try stadium(1002)
+        let userData = UserData(stadiums: [wembley], storage: FavouritesStorage(defaults: defaults))
+        userData.toggleFavourite(wembley)
+        userData.toggleFavourite(try stadium(1083))
+        XCTAssertEqual(userData.stadiums, [wembley])
+        XCTAssertEqual(userData.favourites, [wembley])
+    }
+
     private func makeUserData() -> UserData {
         UserData(storage: FavouritesStorage(defaults: defaults))
     }
@@ -519,10 +528,10 @@ class FavouriteClubTests: XCTestCase {
     }
 
     func testDefaultsToArsenalAndSavesTheID() throws {
-        XCTAssertEqual(storage.load().name, "Arsenal")
+        XCTAssertEqual(storage.load(from: stadiumData).name, "Arsenal")
         storage.save(try XCTUnwrap(Club.all(in: stadiumData).first { $0.name == "Everton" }))
         XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "everton")
-        XCTAssertEqual(storage.load().name, "Everton")
+        XCTAssertEqual(storage.load(from: stadiumData).name, "Everton")
     }
 
     /// Any of these may be saved on someone's phone.
@@ -532,7 +541,7 @@ class FavouriteClubTests: XCTestCase {
         for name in savedNames {
             defaults.removePersistentDomain(forName: suite)
             defaults.set(name, forKey: "clubFav")
-            let club = storage.load()
+            let club = storage.load(from: stadiumData)
             if name != "Arsenal" { XCTAssertNotEqual(club, .default, name) }
             converted.insert(club.id)
         }
@@ -546,7 +555,7 @@ class FavouriteClubTests: XCTestCase {
         for (old, new) in cases {
             defaults.removePersistentDomain(forName: suite)
             defaults.set(old, forKey: "clubFav")
-            XCTAssertEqual(storage.load().name, new)
+            XCTAssertEqual(storage.load(from: stadiumData).name, new)
         }
     }
 
@@ -556,13 +565,13 @@ class FavouriteClubTests: XCTestCase {
         for (id, name) in cases {
             XCTAssertFalse(stadiumData.contains { $0.clubID == id }, id)
             defaults.set(id, forKey: "favouriteClubID")
-            XCTAssertEqual(storage.load().name, name)
+            XCTAssertEqual(storage.load(from: stadiumData).name, name)
         }
     }
 
     func testUnknownClubFallsBackWithoutLosingTheSavedValue() {
         defaults.set("Macclesfield Town", forKey: "clubFav")
-        XCTAssertEqual(storage.load(), .default)
+        XCTAssertEqual(storage.load(from: stadiumData), .default)
         XCTAssertEqual(defaults.string(forKey: "clubFav"), "Macclesfield Town")
         XCTAssertNil(defaults.object(forKey: "favouriteClubID"))
     }

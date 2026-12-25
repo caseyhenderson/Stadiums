@@ -59,10 +59,11 @@ struct CategoryItem: View {
 
 struct CategoryRow_Previews: PreviewProvider {
     static var previews: some View {
+        let userData = UserData()
         CategoryRow(
-            categoryName: stadiumData[0].category.rawValue,
-            items: Array(stadiumData.prefix(4))
+            categoryName: userData.stadiums[0].category.rawValue,
+            items: Array(userData.stadiums.prefix(4))
         )
-        .environment(UserData())
+        .environment(userData)
     }
 }

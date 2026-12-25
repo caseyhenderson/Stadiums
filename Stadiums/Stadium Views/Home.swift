@@ -11,16 +11,18 @@ struct CategoryHome: View {
         case map, profile, allStadiums
     }
 
+    @Environment(UserData.self) private var userData
+
     // sorts the stadiums into their categories
     var categories: [String: [Stadium]] {
         Dictionary(
-            grouping: stadiumData,
+            grouping: userData.stadiums,
             by: { $0.category.rawValue }
         )
     }
     // featured
     var featured: [Stadium] {
-        stadiumData.filter { $0.isFeatured }
+        userData.stadiums.filter { $0.isFeatured }
     }
 
     var body: some View {

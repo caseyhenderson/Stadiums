@@ -110,7 +110,7 @@ struct FavouriteClubStorage {
 
     var defaults: UserDefaults = .standard
 
-    func load(from stadiums: [Stadium] = stadiumData) -> Club {
+    func load(from stadiums: [Stadium]) -> Club {
         guard let id = savedID() else { return .default }
         if let club = Club.all(in: stadiums).first(where: { $0.id == id }) { return club }
         // Older versions offered some clubs that have since left the data. Fans of those keep their choice.

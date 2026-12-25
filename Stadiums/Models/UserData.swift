@@ -11,7 +11,7 @@ import SwiftUI
 /// and which the user wants to visit. A stadium is never both.
 @Observable
 final class UserData {
-    var stadiums = stadiumData
+    let stadiums: [Stadium]
     var profile: Profile {
         didSet {
             storage.defaults.set(profile.fanname, forKey: Self.nameKey)
@@ -29,13 +29,14 @@ final class UserData {
     private let wantToVisitStorage: WantToVisitStorage
     private let clubStorage: FavouriteClubStorage
 
-    init(storage: FavouritesStorage = FavouritesStorage()) {
+    init(stadiums: [Stadium] = stadiumData, storage: FavouritesStorage = FavouritesStorage()) {
+        self.stadiums = stadiums
         self.storage = storage
         wantToVisitStorage = WantToVisitStorage(defaults: storage.defaults)
         clubStorage = FavouriteClubStorage(defaults: storage.defaults)
         favouriteIDs = storage.load()
         wantToVisitIDs = wantToVisitStorage.load()
-        favouriteClub = clubStorage.load(from: stadiumData)
+        favouriteClub = clubStorage.load(from: stadiums)
         profile = Profile(
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
             // Off until the user turns it on.
