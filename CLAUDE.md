@@ -18,7 +18,7 @@ The UI tests change the profile and permissions of the app they run on, so use a
 - Branch from `main`, which is GitHub's default branch.
 
 ## Gotchas
-- Every `imageName` in `stadiumData.json` needs a matching `.jpg` in both the iPhone app and watch extension targets. A missing one shows a grey square, and a test fails.
+- Every `imageName` in `stadiumData.json` needs a matching `.jpg` in both the iPhone and watch app targets. A missing one shows a grey square, and a test fails.
 - Use traditional stadium names, not sponsor names, where there is one.
 - The app says "visited", but the code still says `favourite`. Visits are saved in `UserDefaults` as stadium IDs under `favouriteStadiumIDs`, so don't rename that key. "Want to visit" is saved the same way under `wantToVisitStadiumIDs`. Never change a stadium's ID or give an old one to a different ground.
 - A stadium is never both visited and on "Want to visit". `UserData` enforces this.
