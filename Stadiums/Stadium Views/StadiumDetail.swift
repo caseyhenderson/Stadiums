@@ -39,7 +39,7 @@ struct StadiumDetail: View {
                  // also could set fixed height???????
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: mapHeight ?? 0, maxHeight: mapHeight ?? .infinity)
             // image of stadium, cropped to be a nice circle.
-                CircleImage(image: stadium.image)
+                CircleImage(image: stadium.image(.large))
                     .offset(y: -130)
                     .padding(.bottom, -130)
             //credit for image

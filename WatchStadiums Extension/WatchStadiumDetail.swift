@@ -15,7 +15,7 @@ struct WatchStadiumDetail: View {
     var body: some View {
             ScrollView {
                 VStack {
-                    CircleImage(image: self.stadium.image.resizable())
+                    CircleImage(image: self.stadium.image(.medium).resizable())
                         .scaledToFit()
                     
                     Text(self.stadium.name)

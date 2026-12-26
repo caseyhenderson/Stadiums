@@ -69,7 +69,7 @@ struct CategoryHome: View {
 struct FeaturedStadiums: View {
     var stadiums: [Stadium]
     var body: some View {
-        stadiums.first?.image.resizable()
+        stadiums.first?.image(.large).resizable()
     }
 }
 

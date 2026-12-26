@@ -42,7 +42,7 @@ struct CategoryItem: View {
         // contain it in a vertical stack again
         VStack(alignment: .leading) {
             // retrieve stadium's image, make it resizable and square.
-            stadium.image
+            stadium.image(.medium)
                 .renderingMode(.original)
                 .resizable()
                 .frame(width: 155, height: 155)

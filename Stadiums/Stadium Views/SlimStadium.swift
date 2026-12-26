@@ -29,7 +29,7 @@ struct SlimStadium: View {
     }
 
     private var photo: some View {
-        stadium.image
+        stadium.image(.small)
             .resizable()
             .frame(width: 50, height: 50)
             // The name says the same thing.

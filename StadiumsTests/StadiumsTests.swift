@@ -52,8 +52,16 @@ class StadiumDataTests: XCTestCase {
     }
 
     func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
-        XCTAssertNil(ImageStore.loadImage(name: "no such photo"))
-        _ = ImageStore.shared.image(name: "no such photo", label: "No photo")
+        XCTAssertNil(ImageStore.loadImage(name: "no such photo", size: .large))
+        _ = ImageStore.shared.image(name: "no such photo", size: .large, label: "No photo")
+    }
+
+    func testPhotosAreLoadedNoBiggerThanNeeded() throws {
+        for size in [PhotoSize.small, .medium] {
+            let photo = try XCTUnwrap(ImageStore.loadImage(name: "wembley", size: size))
+            XCTAssertEqual(photo.width, size.rawValue)
+            XCTAssertEqual(photo.height, size.rawValue)
+        }
     }
 
     func testEveryStadiumIsInEnglandOrWales() {
