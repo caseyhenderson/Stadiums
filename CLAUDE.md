@@ -24,6 +24,9 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - Use traditional stadium names, not sponsor names, where there is one.
 - The app says "visited", but the code still says `favourite`. Visits are saved in `UserDefaults` as stadium IDs under `favouriteStadiumIDs`, so don't rename that key. "Want to visit" is saved the same way under `wantToVisitStadiumIDs`. Never change a stadium's ID or give an old one to a different ground.
 - A stadium is never both visited and on "Want to visit". `UserData` enforces this.
+- `VisitSync` keeps visits the same on the iPhone and watch, using the time of each change saved under `visitChangeDates`. The latest change wins. Change visits only through `UserData`'s toggle methods, or the change won't be dated or sent.
+- Syncing didn't work between a 27.3 iPhone and watch simulator, but the same code works on a 26.4 pair. Test it there or on real devices.
+- `StadiumList` uses a small title on purpose. A large one slides over the pickers on iPad and watch, and they miss taps. Run the UI tests on an iPad simulator after changing that screen.
 - IDs 1007, 1013, 1016, 1018, 1020, 1047, 1054, 1078, 1081, 1094 and 2001 to 2003 belong to grounds no longer in the data, and may be in people's saved favourites.
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
 - The favourite club is saved as its `clubID`, so never change one. A club keeps its `clubID` when it moves ground. `FavouriteClubStorage` converts the short names saved by version 2.0 and earlier.

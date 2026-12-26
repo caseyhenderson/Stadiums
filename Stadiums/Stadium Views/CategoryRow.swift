@@ -15,6 +15,8 @@ struct CategoryRow: View {
             // text displays the category name as a title for that section
             Text(self.categoryName)
                 .font(.headline)
+                // Lets VoiceOver users jump from league to league.
+                .accessibilityAddTraits(.isHeader)
                 .padding(.leading, 15)
                 .padding(.top, 5)
             // this view allows the user to scroll through the stadiums for each league, retrieving stadium objects.

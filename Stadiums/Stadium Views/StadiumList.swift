@@ -87,9 +87,8 @@ struct StadiumList: View {
         #if os(iOS)
         .searchable(text: $searchText, prompt: "Name, club or place")
         #endif
-        #if os(watchOS)
+        // On iPad and watch, a large title slides over the first picker, which then misses taps.
         .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     private var showPicker: some View {

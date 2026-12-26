@@ -15,11 +15,14 @@ struct StadiumDetail: View {
         var stadium: Stadium
 
         @Environment(\.dynamicTypeSize) private var textSize
+        /// Compact when an iPhone is on its side.
+        @Environment(\.verticalSizeClass) private var height
 
         var body: some View {
-            // Very large text doesn't fit on one screen, so scroll rather than cut off names or the photo's credit.
-            if textSize.isAccessibilitySize {
-                ScrollView { details(mapHeight: 300) }
+            // Very large text, or an iPhone on its side, doesn't fit on one screen. So scroll rather than cut anything off.
+            if textSize.isAccessibilitySize || height == .compact {
+                // A shorter map on its side, so the stadium's name shows without scrolling.
+                ScrollView { details(mapHeight: height == .compact ? 160 : 300) }
                     .ignoresSafeArea(edges: .top)
             } else {
                 details(mapHeight: nil)
@@ -29,7 +32,12 @@ struct StadiumDetail: View {
         @ViewBuilder private var visitButtons: some View {
             let isVisited = userData.isFavourite(stadium)
             Button { userData.toggleFavourite(stadium) } label: {
-                Label(isVisited ? "Visited" : "Mark as visited", systemImage: isVisited ? "checkmark.circle.fill" : "checkmark.circle")
+                Label {
+                    // Green words on pale green are too faint to read.
+                    Text(isVisited ? "Visited" : "Mark as visited").foregroundStyle(Color.primary)
+                } icon: {
+                    Image(systemName: isVisited ? "checkmark.circle.fill" : "checkmark.circle")
+                }
             }
             .buttonStyle(.bordered)
             .tint(.green)
@@ -39,11 +47,20 @@ struct StadiumDetail: View {
             if !isVisited {
                 let isWanted = userData.wantsToVisit(stadium)
                 Button { userData.toggleWantToVisit(stadium) } label: {
-                    Label("Want to visit", systemImage: isWanted ? "bookmark.fill" : "bookmark")
+                    Label {
+                        Text("Want to visit").foregroundStyle(Color.primary)
+                    } icon: {
+                        Image(systemName: isWanted ? "bookmark.fill" : "bookmark")
+                    }
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
             }
+        }
+
+        @ViewBuilder private func links(to article: URL) -> some View {
+            Link("View on Wikipedia", destination: article)
+            ShareLink(item: article) { Text("Share") }
         }
 
         /// Without a height, the map fills whatever space is left.
@@ -70,6 +87,7 @@ struct StadiumDetail: View {
                     // stadium name as title
                     Text(stadium.name)
                         .font(.title)
+                        .accessibilityAddTraits(.isHeader)
                 // Smaller HStack containing club name and county name, which are aligned and subheadlines.
                 HStack (alignment: .top) {
                     Text(stadium.club)
@@ -89,12 +107,15 @@ struct StadiumDetail: View {
 
             
             // separate HStack containing the wikipedia button.
-                HStack (alignment: .center) {
-                    if let link = URL(string: stadium.wikiLink) {
-                        Link("View on Wikipedia", destination: link)
-                        ShareLink(item: link) { Text("Share") }
+                if let link = URL(string: stadium.wikiLink) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack { links(to: link) }
+                        VStack { links(to: link) }
                     }
-            }
+                    // Easier to tap than plain words, and blue on grey is too faint to read.
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
+                }
 
 
         }
