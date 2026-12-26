@@ -55,13 +55,16 @@ class StadiumDataTests: XCTestCase {
     }
 
     func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
-        XCTAssertNil(ImageStore.loadImage(name: "no such photo", size: .large))
-        _ = ImageStore.shared.image(name: "no such photo", size: .large, label: "No photo")
+        let missing = URL(filePath: "/no such photo.jpg")
+        XCTAssertNil(ImageStore.loadImage(at: missing, size: .large))
+        _ = ImageStore.shared.image(at: missing, size: .large, label: "No photo")
+        _ = ImageStore.shared.image(at: nil, size: .large, label: "No photo")
     }
 
     func testPhotosAreLoadedNoBiggerThanNeeded() throws {
+        let wembley = try XCTUnwrap(Bundle.main.url(forResource: "wembley", withExtension: "jpg"))
         for size in [PhotoSize.small, .medium] {
-            let photo = try XCTUnwrap(ImageStore.loadImage(name: "wembley", size: size))
+            let photo = try XCTUnwrap(ImageStore.loadImage(at: wembley, size: size))
             XCTAssertEqual(photo.width, size.rawValue)
             XCTAssertEqual(photo.height, size.rawValue)
         }
@@ -948,6 +951,83 @@ class StadiumRepositoryTests: XCTestCase {
         XCTAssertEqual(userData.wantToVisit, [everton], "A returning ground comes back")
     }
 
+    // MARK: - Photos
+
+    func testPhotosAlreadyInTheAppAreNotDownloaded() async throws {
+        let source = FakeSource(summary(6, count: 93), stadiumData)
+        let photos = StadiumPhotos(folder: folder)
+        await photos.download(for: stadiumData, from: source)
+        XCTAssertEqual(source.photosAskedFor, [])
+        XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "anfield.jpg")
+    }
+
+    func testChangedAndNewPhotosAreDownloadedOnceAndSurviveARelaunch() async throws {
+        let source = FakeSource(summary(6, count: 2), [])
+        source.photo = try realPhoto()
+        var changed = try anfield()
+        changed.photoVersion = 2
+        var new = changed
+        new.id = 1999
+        new.photoVersion = 1
+        let photos = StadiumPhotos(folder: folder)
+        XCTAssertEqual(photos.file(for: changed)?.lastPathComponent, "anfield.jpg", "The old photo until the new one arrives")
+        XCTAssertNil(photos.file(for: new))
+
+        await photos.download(for: [changed, new], from: source)
+        for photos in [photos, StadiumPhotos(folder: folder)] {
+            await photos.download(for: [changed, new], from: source)
+            XCTAssertEqual(source.photosAskedFor, [1083, 1999])
+            let file = try XCTUnwrap(photos.file(for: changed))
+            XCTAssertEqual(file.lastPathComponent, "1083-2.jpg")
+            XCTAssertNotNil(ImageStore.loadImage(at: file, size: .small))
+            XCTAssertEqual(photos.file(for: new)?.lastPathComponent, "1999-1.jpg")
+        }
+
+        changed.photoVersion = 3
+        await photos.download(for: [changed], from: source)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["1083-3.jpg", "1999-1.jpg"],
+                       "The photo it replaces is deleted")
+    }
+
+    func testAnAppUpdateWithTheSamePhotoReplacesTheDownload() async throws {
+        let source = FakeSource(summary(6, count: 1), [])
+        source.photo = try realPhoto()
+        var changed = try anfield()
+        changed.photoVersion = 2
+        await StadiumPhotos(folder: folder).download(for: [changed], from: source)
+
+        let photos = StadiumPhotos(folder: folder, supplied: [changed])
+        XCTAssertEqual(photos.file(for: changed)?.lastPathComponent, "anfield.jpg")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+    }
+
+    func testDamagedPhotoIsRefusedAndTheRestAreTriedLater() async throws {
+        let source = FakeSource(summary(6, count: 93), [])
+        source.photo = Data("not a photo".utf8)
+        let changed = stadiumData.map { stadium in
+            var stadium = stadium
+            stadium.photoVersion = 2
+            return stadium
+        }
+        let photos = StadiumPhotos(folder: folder)
+        await photos.download(for: changed, from: source)
+        XCTAssertEqual(source.photosAskedFor.count, 3, "Gives up rather than failing 93 times")
+        XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "anfield.jpg")
+
+        source.photo = try realPhoto()
+        await photos.download(for: changed, from: source)
+        XCTAssertEqual(source.photosAskedFor.count, 3 + 93)
+        XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "1083-2.jpg")
+    }
+
+    private func anfield() throws -> Stadium {
+        try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+    }
+
+    private func realPhoto() throws -> Data {
+        try Data(contentsOf: try XCTUnwrap(Bundle.main.url(forResource: "wembley", withExtension: "jpg")))
+    }
+
     // MARK: - Helpers
 
     private func checkRefused(_ source: FakeSource, downloads: Int, _ message: String = "", line: UInt = #line) async {
@@ -960,7 +1040,8 @@ class StadiumRepositoryTests: XCTestCase {
     }
 
     private func makeRepository(_ source: StadiumSource?, supplied: StadiumRelease? = nil) -> StadiumRepository {
-        StadiumRepository(bundled: supplied ?? self.supplied, source: source, savedFile: savedFile,
+        StadiumRepository(bundled: supplied ?? self.supplied, source: source,
+                          photos: StadiumPhotos(folder: folder), savedFile: savedFile,
                           defaults: defaults, now: { [unowned self] in today })
     }
 
@@ -974,6 +1055,8 @@ class StadiumRepositoryTests: XCTestCase {
         var error: Error?
         private(set) var checks = 0
         private(set) var downloads = 0
+        var photo = Data()
+        private(set) var photosAskedFor: [Int] = []
         private let summary: StadiumReleaseSummary
         private let stadiums: [Stadium]
 
@@ -991,6 +1074,11 @@ class StadiumRepositoryTests: XCTestCase {
             downloads += 1
             if let error { throw error }
             return stadiums
+        }
+
+        func photo(forStadium id: Int) async throws -> Data {
+            photosAskedFor.append(id)
+            return photo
         }
     }
 }

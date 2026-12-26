@@ -13,7 +13,10 @@ import MapKit
 struct Stadium: Hashable, Codable, Identifiable {
     var id: Int
     var name: String
-    fileprivate var imageName: String
+    /// The photo supplied with the app. `StadiumPhotos` may have a newer one.
+    var imageName: String
+    /// Goes up when the photo changes.
+    var photoVersion: Int
     fileprivate var coordinates: Coordinates
     var county: String
     var club: String
@@ -49,7 +52,7 @@ struct Coordinates: Hashable, Codable {
 // helps to handle the appropriate images for stadium.
 extension Stadium {
     @MainActor func image(_ size: PhotoSize) -> Image {
-        ImageStore.shared.image(name: imageName, size: size, label: "Photo of \(name)")
+        ImageStore.shared.image(at: StadiumPhotos.shared.file(for: self), size: size, label: "Photo of \(name)")
     }
 }
 

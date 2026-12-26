@@ -26,6 +26,7 @@ struct WatchStadiumsApp: App {
     private func updateStadiums() {
         Task {
             if await repository.update() { userData.setStadiums(repository.stadiums) }
+            await repository.downloadPhotos()
         }
     }
 }

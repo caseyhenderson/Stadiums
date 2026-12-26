@@ -43,26 +43,23 @@ final class ImageStore {
         return cache
     }()
 
-    func image(name: String, size: PhotoSize, label: String) -> Image {
-        let image = cachedImage(name: name, size: size) ?? Self.placeholder
+    func image(at file: URL?, size: PhotoSize, label: String) -> Image {
+        let image = file.flatMap { cachedImage(at: $0, size: size) } ?? Self.placeholder
         return Image(image, scale: CGFloat(image.width) / Self.naturalWidth, label: Text(label))
     }
 
-    private func cachedImage(name: String, size: PhotoSize) -> CGImage? {
-        let key = "\(name)-\(size.rawValue)" as NSString
+    private func cachedImage(at file: URL, size: PhotoSize) -> CGImage? {
+        let key = "\(file.path)-\(size.rawValue)" as NSString
         if let image = images.object(forKey: key) { return image }
-        guard let image = Self.loadImage(name: name, size: size) else { return nil }
+        guard let image = Self.loadImage(at: file, size: size) else { return nil }
         images.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
         return image
     }
 
     /// Returns nil if the photo is missing or damaged, so the caller can show the placeholder.
     /// A photo smaller than `size` is loaded as it is, never enlarged.
-    static func loadImage(name: String, size: PhotoSize) -> CGImage? {
-        guard
-            let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
-            let source = CGImageSourceCreateWithURL(url as NSURL, nil)
-        else { return nil }
+    static func loadImage(at file: URL, size: PhotoSize) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(file as NSURL, nil) else { return nil }
         return CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceThumbnailMaxPixelSize: size.rawValue

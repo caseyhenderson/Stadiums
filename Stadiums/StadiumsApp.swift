@@ -39,9 +39,11 @@ struct StadiumsApp: App {
     /// Swaps in newer stadiums, if there are any.
     private func updateStadiums() {
         Task {
-            guard await repository.update() else { return }
-            userData.setStadiums(repository.stadiums)
-            stadiumAlerts.setStadiums(userData.stadiums, wantToVisit: userData.wantToVisit)
+            if await repository.update() {
+                userData.setStadiums(repository.stadiums)
+                stadiumAlerts.setStadiums(userData.stadiums, wantToVisit: userData.wantToVisit)
+            }
+            await repository.downloadPhotos()
         }
     }
 
