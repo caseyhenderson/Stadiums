@@ -92,6 +92,16 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(CountryMap.pins(for: stadiumData).map(\.title), stadiumData.map(\.name))
     }
 
+    func testSearchFindsStadiumsByNameClubOrPlace() {
+        func names(_ search: String) -> [String] { stadiumData.filter { $0.matches(search) }.map(\.name) }
+        XCTAssertEqual(names("").count, stadiumData.count)
+        XCTAssertEqual(names("  ANFIELD "), ["Anfield"])
+        XCTAssertEqual(names("st andrews"), ["St Andrew's"])
+        XCTAssertEqual(names("everton fc"), ["Bramley-Moore Dock"])
+        XCTAssertEqual(Set(names("merseyside")).isSuperset(of: ["Anfield", "Bramley-Moore Dock"]), true)
+        XCTAssertEqual(names("anfield everton"), [], "Every word must match")
+    }
+
     func testMapShowsEveryStadiumButNotTheRestOfEurope() throws {
         let region = try XCTUnwrap(CountryMap.region(for: stadiumData))
         func isShown(_ place: CLLocationCoordinate2D) -> Bool {
@@ -324,6 +334,73 @@ class WantToVisitTests: XCTestCase {
 
     private func stadium(_ id: Int) throws -> Stadium {
         try XCTUnwrap(stadiumData.first { $0.id == id })
+    }
+}
+
+// MARK: - Syncing visits between iPhone and Apple Watch
+
+@MainActor
+class SavedVisitsTests: XCTestCase {
+    private let early = Date(timeIntervalSince1970: 1000), late = Date(timeIntervalSince1970: 2000)
+
+    func testFirstSyncKeepsEverythingFromBothDevices() {
+        let phone = SavedVisits(visited: [1, 2], wantToVisit: [3, 4])
+        let watch = SavedVisits(visited: [3, 5], wantToVisit: [6])
+        check(phone, watch, SavedVisits(visited: [1, 2, 3, 5], wantToVisit: [4, 6]))
+    }
+
+    func testLatestChangeWins() {
+        let visited = SavedVisits(visited: [1], changed: [1: early])
+        let removed = SavedVisits(changed: [1: late])
+        check(visited, removed, removed)
+        check(SavedVisits(visited: [1], changed: [1: late]), SavedVisits(wantToVisit: [1], changed: [1: early]),
+              SavedVisits(visited: [1], changed: [1: late]))
+        // A visit saved before syncing existed doesn't come back once it's been removed.
+        check(SavedVisits(visited: [1]), removed, removed)
+    }
+
+    func testChangesToDifferentStadiumsAreBothKept() {
+        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [2], changed: [2: late]),
+              SavedVisits(visited: [1], wantToVisit: [2], changed: [1: early, 2: late]))
+    }
+
+    func testSurvivesBeingSent() throws {
+        let visits = SavedVisits(visited: [1], wantToVisit: [2], changed: [1: .now, 3: early])
+        XCTAssertEqual(try JSONDecoder().decode(SavedVisits.self, from: JSONEncoder().encode(visits)), visits)
+    }
+
+    func testMergingIsSavedAndOnlyTheUsersOwnChangesAreSent() throws {
+        let suite = "SavedVisitsTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+        let anfield = try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+
+        let userData = relaunch()
+        var sent = 0
+        userData.onVisitsChanged = { sent += 1 }
+        userData.toggleWantToVisit(anfield)
+        userData.toggleFavourite(anfield)
+        XCTAssertEqual(sent, 2)
+
+        userData.merge(SavedVisits(visited: [1002, 1013], wantToVisit: [1083, 1084]))
+        XCTAssertEqual(sent, 2)
+        XCTAssertEqual(userData.favouriteIDs, [1002, 1013, 1083], "The dated visit beats the undated Want to visit")
+        XCTAssertEqual(userData.wantToVisitIDs, [1084])
+        XCTAssertEqual(relaunch().savedVisits, userData.savedVisits)
+
+        userData.toggleFavourite(anfield)
+        userData.merge(SavedVisits(visited: [1083], changed: [1083: early]))
+        XCTAssertFalse(relaunch().isFavourite(anfield), "An older visit doesn't undo a removal")
+    }
+
+    /// Both devices must reach the same answer, whichever one works it out, and then stop.
+    private func check(_ a: SavedVisits, _ b: SavedVisits, _ expected: SavedVisits, line: UInt = #line) {
+        XCTAssertEqual(a.merged(with: b), expected, line: line)
+        XCTAssertEqual(b.merged(with: a), expected, line: line)
+        XCTAssertEqual(expected.merged(with: a), expected, line: line)
+        XCTAssertEqual(expected.merged(with: b), expected, line: line)
     }
 }
 

@@ -5,11 +5,15 @@ struct WatchStadiumsApp: App {
     @State private var userData: UserData
     @Environment(\.scenePhase) private var scenePhase
     private let repository: StadiumRepository
+    private let visitSync: VisitSync
 
     init() {
         let repository = StadiumRepository(source: CloudKitStadiums())
         self.repository = repository
-        _userData = State(initialValue: UserData(stadiums: repository.stadiums))
+        let userData = UserData(stadiums: repository.stadiums)
+        _userData = State(initialValue: userData)
+        // Here rather than when a screen appears, as the system can open the app in the background to deliver changes.
+        visitSync = VisitSync(userData: userData)
     }
 
     var body: some Scene {

@@ -21,9 +21,14 @@ final class UserData {
     private(set) var favouriteIDs: Set<Int>
     private(set) var wantToVisitIDs: Set<Int>
     private(set) var favouriteClub: Club
+    /// When each stadium was last marked or unmarked, so the iPhone and watch can agree on the latest choice.
+    @ObservationIgnored private var changed: [Int: Date]
+    /// Called when the user changes something here, but not when a change arrives from their other device.
+    @ObservationIgnored var onVisitsChanged: () -> Void = {}
 
     static let nameKey = "profileName"
     static let notificationsKey = "notificationsEnabled"
+    static let changedKey = "visitChangeDates"
 
     private let storage: FavouritesStorage
     private let wantToVisitStorage: WantToVisitStorage
@@ -36,6 +41,7 @@ final class UserData {
         clubStorage = FavouriteClubStorage(defaults: storage.defaults)
         favouriteIDs = storage.load()
         wantToVisitIDs = wantToVisitStorage.load()
+        changed = Self.loadChanged(from: storage.defaults)
         favouriteClub = clubStorage.load(from: stadiums)
         profile = Profile(
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
@@ -66,10 +72,11 @@ final class UserData {
     }
 
     func toggleFavourite(_ stadium: Stadium) {
+        defer { recordChange(to: stadium) }
         if favouriteIDs.remove(stadium.id) == nil {
             favouriteIDs.insert(stadium.id)
             // Visiting a stadium takes it off the list.
-            if wantToVisitIDs.contains(stadium.id) { toggleWantToVisit(stadium) }
+            if wantToVisitIDs.remove(stadium.id) != nil { wantToVisitStorage.save(wantToVisitIDs) }
         }
         storage.save(favouriteIDs)
     }
@@ -90,5 +97,39 @@ final class UserData {
             wantToVisitIDs.insert(stadium.id)
         }
         wantToVisitStorage.save(wantToVisitIDs)
+        recordChange(to: stadium)
+    }
+
+    // MARK: - Syncing with the user's other device
+
+    var savedVisits: SavedVisits {
+        SavedVisits(visited: favouriteIDs, wantToVisit: wantToVisitIDs, changed: changed)
+    }
+
+    func merge(_ other: SavedVisits) {
+        let merged = savedVisits.merged(with: other)
+        guard merged != savedVisits else { return }
+        favouriteIDs = merged.visited
+        wantToVisitIDs = merged.wantToVisit
+        changed = merged.changed
+        storage.save(favouriteIDs)
+        wantToVisitStorage.save(wantToVisitIDs)
+        saveChanged()
+    }
+
+    private func recordChange(to stadium: Stadium) {
+        changed[stadium.id] = .now
+        saveChanged()
+        onVisitsChanged()
+    }
+
+    /// Property lists only allow text as keys.
+    private func saveChanged() {
+        storage.defaults.set(Dictionary(uniqueKeysWithValues: changed.map { (String($0.key), $0.value) }), forKey: Self.changedKey)
+    }
+
+    private static func loadChanged(from defaults: UserDefaults) -> [Int: Date] {
+        let saved = defaults.dictionary(forKey: changedKey) as? [String: Date] ?? [:]
+        return Dictionary(saved.compactMap { key, date in Int(key).map { ($0, date) } }, uniquingKeysWith: max)
     }
 }
