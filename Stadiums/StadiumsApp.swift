@@ -18,7 +18,10 @@ struct StadiumsApp: App {
             CategoryHome()
                 .environment(userData)
                 .environment(stadiumAlerts)
-                .onAppear(perform: startAlerts)
+                .onAppear {
+                    startAlerts()
+                    updateStadiums()
+                }
                 .onChange(of: userData.wantToVisitIDs) {
                     stadiumAlerts.setWantToVisit(userData.wantToVisit)
                 }
@@ -28,7 +31,17 @@ struct StadiumsApp: App {
                 // The user may have travelled, or changed permissions in Settings, since the app was last open.
                 .onReceive(NotificationCenter.default.publisher(for: UIScene.willEnterForegroundNotification)) { _ in
                     stadiumAlerts.refresh()
+                    updateStadiums()
                 }
+        }
+    }
+
+    /// Swaps in newer stadiums, if there are any.
+    private func updateStadiums() {
+        Task {
+            guard await repository.update() else { return }
+            userData.setStadiums(repository.stadiums)
+            stadiumAlerts.setStadiums(userData.stadiums, wantToVisit: userData.wantToVisit)
         }
     }
 

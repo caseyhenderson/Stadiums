@@ -30,4 +30,6 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - A stadium with a missing field or unknown league is skipped, not shown. The tests catch this for the supplied data.
 - Links inside a `NavigationStack` must pass a value (`NavigationLink(value:)`), not hold their own screen. Mixing the two stopped stadiums opening from the full list.
 - `CountryMap` wraps UIKit's map on purpose. SwiftUI's draws every pin on top of the others.
+- `StadiumRepository` decides which stadiums the app uses: the last good download, or `stadiumData.json` if its `version` is higher. Raise `version` by one whenever that file changes, or people with a download won't see the change.
+- A downloaded set is refused unless it's complete. In the supplied file, one bad stadium is skipped instead.
 - iOS can only watch about 20 places at once. `StadiumAlerts` picks the nearest 20 on the "Want to visit" list, but cancelling must cover every stadium. When a ground leaves the data, add its ID to `departedIDs` there.

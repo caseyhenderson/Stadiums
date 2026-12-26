@@ -12,17 +12,7 @@ import CoreLocation
 import ImageIO
 
 /// The stadiums supplied with the app. Screens should read `UserData.stadiums` instead, so they can be given others.
-let stadiumData: [Stadium] = {
-    guard let file = Bundle.main.url(forResource: "stadiumData", withExtension: "json"),
-          let data = try? Data(contentsOf: file) else { return [] }
-    return decodeStadiums(from: data)
-}()
-
-/// Skips any stadium that can't be read, such as one in an unknown league, and keeps the rest.
-func decodeStadiums(from data: Data) -> [Stadium] {
-    let records = try? JSONDecoder().decode([Skippable<Stadium>].self, from: data)
-    return records?.compactMap(\.value) ?? []
-}
+let stadiumData = StadiumRelease.bundled.stadiums
 
 /// Lets one damaged record in a list be skipped without losing the others.
 struct Skippable<Value: Decodable>: Decodable {

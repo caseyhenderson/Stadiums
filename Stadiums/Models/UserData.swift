@@ -11,7 +11,7 @@ import SwiftUI
 /// and which the user wants to visit. A stadium is never both.
 @MainActor @Observable
 final class UserData {
-    let stadiums: [Stadium]
+    private(set) var stadiums: [Stadium]
     var profile: Profile {
         didSet {
             storage.defaults.set(profile.fanname, forKey: Self.nameKey)
@@ -41,6 +41,12 @@ final class UserData {
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
             // Off until the user turns it on.
             notificationPreference: storage.defaults.bool(forKey: Self.notificationsKey))
+    }
+
+    /// Uses a newly downloaded set. What the user has saved doesn't change, but the club's name might.
+    func setStadiums(_ new: [Stadium]) {
+        stadiums = new
+        favouriteClub = clubStorage.load(from: new)
     }
 
     /// Only saves a change, so a club this version doesn't know isn't replaced by the default.
