@@ -10,14 +10,15 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        StadiumList { WatchStadiumDetail(stadium: $0) }
-            .environmentObject(UserData())
+        NavigationStack {
+            StadiumList { WatchStadiumDetail(stadium: $0) }
+        }
     }
 }
 
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
-        StadiumList { WatchStadiumDetail(stadium: $0) }
+        ContentView()
             .environmentObject(UserData())
     }
 }

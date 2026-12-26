@@ -46,7 +46,7 @@ class StadiumDataTests: XCTestCase {
 
     func testEveryStadiumHasAPhotoInTheWatchApp() throws {
         let watchApp = Bundle.main.bundleURL
-            .appendingPathComponent("Watch/WatchStadiums.app/PlugIns/WatchStadiums Extension.appex")
+            .appendingPathComponent("Watch/WatchStadiums.app")
         XCTAssertEqual(try missingPhotos(in: watchApp), [])
     }
 
