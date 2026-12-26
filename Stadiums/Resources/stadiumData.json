@@ -3,6 +3,27 @@
 "stadiums": [
     
     {
+        "name": "Dean Court",
+        "category": "Premier League",
+        "city": "Bournemouth",
+        "county": "Dorset",
+        "id": 1074,
+        "isFeatured": false,
+        "club": "AFC Bournemouth",
+        "clubID": "afc-bournemouth",
+        "coordinates": {
+            "longitude": -1.838333,
+            "latitude": 50.735278
+        },
+        "imageName": "dean",
+        "photoVersion": 1,
+        "wikiLink": "https://en.wikipedia.org/wiki/Dean_Court",
+        "credit": "Photo: Mr Ignavy, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=165488308",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    
+    {
         "name": "Emirates Stadium",
         "category": "Premier League",
         "city": "London",
@@ -42,27 +63,6 @@
         "credit": "Photo: Ian Wilson from London, England, CC BY 2.0, cropped",
         "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=3992217",
         "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
-    },
-    
-    {
-        "name": "Dean Court",
-        "category": "Premier League",
-        "city": "Bournemouth",
-        "county": "Dorset",
-        "id": 1074,
-        "isFeatured": false,
-        "club": "AFC Bournemouth",
-        "clubID": "afc-bournemouth",
-        "coordinates": {
-            "longitude": -1.838333,
-            "latitude": 50.735278
-        },
-        "imageName": "dean",
-        "photoVersion": 1,
-        "wikiLink": "https://en.wikipedia.org/wiki/Dean_Court",
-        "credit": "Photo: Mr Ignavy, CC BY-SA 2.0, cropped",
-        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=165488308",
-        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {

@@ -101,7 +101,7 @@ final class StadiumRepository {
                 recordCheck()
                 return false
             }
-            let new = StadiumRelease(version: latest.version, stadiums: stadiums)
+            let new = StadiumRelease(version: latest.version, stadiums: Self.inOrder(stadiums))
             try save(new)
             release = new
             recordCheck()
@@ -125,6 +125,16 @@ final class StadiumRepository {
             && stadiums.count == summary.stadiumCount
             && Set(stadiums.map(\.id)).count == stadiums.count
             && Set(stadiums.map(\.clubID)).count == stadiums.count
+    }
+
+    /// By league, then club, like the supplied file. The home screen shows them in this order, but a download can
+    /// arrive in any order.
+    static func inOrder(_ stadiums: [Stadium]) -> [Stadium] {
+        let leagues: [Stadium.Category] = [.premierleague, .championship, .leagueone, .leaguetwo, .international]
+        return stadiums.sorted {
+            let (first, second) = (leagues.firstIndex(of: $0.category) ?? leagues.count, leagues.firstIndex(of: $1.category) ?? leagues.count)
+            return first == second ? $0.club < $1.club : first < second
+        }
     }
 
     // MARK: - When to check

@@ -952,6 +952,14 @@ class StadiumRepositoryTests: XCTestCase {
         XCTAssertEqual(userData.wantToVisit, [everton], "A returning ground comes back")
     }
 
+    func testDownloadsAreKeptInTheSameOrderAsTheSuppliedFile() async {
+        XCTAssertEqual(StadiumRepository.inOrder(stadiumData).map(\.id), stadiumData.map(\.id), "The supplied file is out of order")
+        let repository = makeRepository(FakeSource(summary(6, count: 93), stadiumData.reversed()))
+        let updated = await repository.update()
+        XCTAssertTrue(updated)
+        XCTAssertEqual(repository.stadiums.map(\.id), stadiumData.map(\.id))
+    }
+
     // MARK: - Photos
 
     func testPhotosAlreadyInTheAppAreNotDownloaded() async throws {
