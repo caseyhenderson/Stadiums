@@ -33,6 +33,45 @@ final class WatchStadiumsUITests: XCTestCase {
         XCTAssertTrue(markVisited.waitForNonExistence(timeout: 5))
     }
 
+    func testAddingToWantToVisitShowsOnThatList() {
+        app.launchArguments += ["-favouriteStadiumIDs", "<array></array>", "-wantToVisitStadiumIDs", "<array></array>"]
+        app.launch()
+        choose("Want to visit")
+        XCTAssertTrue(app.staticTexts["Nothing on your list yet"].waitForExistence(timeout: 5))
+        choose("Stadiums")
+
+        let wembley = app.buttons["Wembley (England National Football Team)"].firstMatch
+        XCTAssertTrue(wembley.waitForExistence(timeout: 10))
+        wembley.tap()
+        let add = app.buttons["Add to Want to visit"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !add.isHittable { app.swipeUp() }
+        add.tap()
+        let remove = app.buttons["Remove from Want to visit"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        choose("Want to visit")
+        XCTAssertTrue(wembley.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Anfield (Liverpool F.C.)"].exists)
+        // Leaves nothing on the list on the simulator.
+        wembley.tap()
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !remove.isHittable { app.swipeUp() }
+        remove.tap()
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+    }
+
+    private func choose(_ list: String) {
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show'")).firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !picker.isHittable { app.swipeDown() }
+        picker.tap()
+        let option = app.buttons[list].firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        option.tap()
+    }
+
     func testTappingTheMapOpensMaps() {
         app.launch()
         let wembley = app.buttons["Wembley (England National Football Team)"]
