@@ -703,7 +703,7 @@ class ProgressTests: XCTestCase {
 
     func testLeagueProgressText() {
         XCTAssertEqual(LeagueProgress(category: .premierleague, completed: 3, total: 20).description,
-                       "3/20 Premier League stadiums")
+                       "3 of 20")
     }
 
     /// The badge comes back wrapped in `AnyView`, so look inside it for the `StadBadge`.

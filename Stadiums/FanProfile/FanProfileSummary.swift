@@ -89,6 +89,7 @@ struct FanProfileSummary: View {
                                     color: getColorForLeague(progress.category)
                                 )
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                     .padding(.horizontal)
@@ -157,7 +158,7 @@ struct LeagueProgress {
     }
     
     var description: String {
-        return "\(completed)/\(total) \(category.rawValue) stadiums"
+        return "\(completed) of \(total)"
     }
 }
 

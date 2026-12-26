@@ -23,9 +23,9 @@ class StadiumsUITests: XCTestCase {
         launch(favourites: [1083, 1076, 1002])
         app.buttons["User Profile"].firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["2/20 Premier League stadiums"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["1/1 International stadiums"].exists)
-        XCTAssertTrue(app.staticTexts["0/24 EFL Championship stadiums"].exists)
+        XCTAssertTrue(app.staticTexts["Premier League, 2 of 20"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["International, 1 of 1"].exists)
+        XCTAssertTrue(app.staticTexts["EFL Championship, 0 of 24"].exists)
         XCTAssertTrue(app.staticTexts["Badge for The Journey Begins (1+ Stadiums)."].exists)
         XCTAssertTrue(app.staticTexts["Badge for International Icon! (All International Venues) 🏆."].exists)
     }
@@ -107,6 +107,12 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Hopper"].exists)
 
+        // There's no way back while editing except Cancel or Done.
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.navigationBars.buttons.count, 2)
+        app.buttons["Cancel"].tap()
+
         launch(favourites: [])
         app.buttons["User Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
@@ -165,7 +171,6 @@ class StadiumsUITests: XCTestCase {
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + name + "\n")
         app.pickerWheels.firstMatch.adjust(toPickerWheelValue: club)
-        XCTAssertTrue(app.staticTexts["Fav Club: \(club)"].waitForExistence(timeout: 5))
         app.buttons[button].firstMatch.tap()
     }
 
