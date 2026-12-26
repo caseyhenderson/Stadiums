@@ -7,7 +7,7 @@ struct WatchStadiumsApp: App {
     private let repository: StadiumRepository
 
     init() {
-        let repository = StadiumRepository()
+        let repository = StadiumRepository(source: CloudKitStadiums())
         self.repository = repository
         _userData = State(initialValue: UserData(stadiums: repository.stadiums))
     }

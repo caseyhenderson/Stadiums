@@ -17,8 +17,9 @@ struct Stadium: Hashable, Codable, Identifiable {
     var imageName: String
     /// Goes up when the photo changes.
     var photoVersion: Int
-    fileprivate var coordinates: Coordinates
+    var coordinates: Coordinates
     var county: String
+    var city: String
     var club: String
     /// Never changes, even if the club is renamed or moves ground.
     var clubID: String
@@ -27,6 +28,10 @@ struct Stadium: Hashable, Codable, Identifiable {
     // this is default
     var wikiLink: String
     var credit: String
+    /// The photo's original page.
+    var sourceURL: String
+    /// Nil if the photo doesn't need a licence, such as one in the public domain.
+    var licenceURL: String?
    // a more complicated var, containing lat and long of stadiums
     var locationCoordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(

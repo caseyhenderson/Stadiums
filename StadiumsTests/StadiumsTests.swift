@@ -11,6 +11,7 @@
 import XCTest
 import SwiftUI
 import CoreLocation
+import CloudKit
 import UserNotifications
 @testable import Stadiums
 
@@ -1080,5 +1081,71 @@ class StadiumRepositoryTests: XCTestCase {
             photosAskedFor.append(id)
             return photo
         }
+    }
+}
+
+/// Checks how CloudKit records are read. Nothing here connects to CloudKit.
+@MainActor
+class CloudKitStadiumsTests: XCTestCase {
+    func testEverySuppliedStadiumSurvivesARoundTrip() throws {
+        for stadium in stadiumData {
+            var expected = stadium
+            expected.imageName = ""
+            XCTAssertEqual(try Stadium(record: record(for: stadium)), expected, stadium.name)
+        }
+    }
+
+    func testMissingFieldsAreRefusedExceptTheLicence() throws {
+        let stadium = try XCTUnwrap(stadiumData.first { $0.licenceURL != nil })
+        for field in Stadium.recordFields {
+            let record = record(for: stadium)
+            record[field] = nil
+            if field == "licenceURL" {
+                XCTAssertNil(try Stadium(record: record).licenceURL)
+            } else {
+                XCTAssertThrowsError(try Stadium(record: record), field) { XCTAssertTrue($0 is UnreadableStadium) }
+            }
+        }
+    }
+
+    func testUnknownLeagueAndMismatchedIDAreRefused() throws {
+        let stadium = try XCTUnwrap(stadiumData.first)
+        let league = record(for: stadium)
+        league["category"] = "National League"
+        XCTAssertThrowsError(try Stadium(record: league))
+        let id = record(for: stadium)
+        id["stadiumID"] = stadium.id + 1
+        XCTAssertThrowsError(try Stadium(record: id))
+    }
+
+    func testReleaseIsReadAndAnIncompleteOneIsRefused() throws {
+        let record = CKRecord(recordType: "DataRelease", recordID: CKRecord.ID(recordName: "current"))
+        record["version"] = 4
+        record["stadiumCount"] = 93
+        XCTAssertThrowsError(try StadiumReleaseSummary(record: record))
+        record["formatVersion"] = 1
+        let summary = try StadiumReleaseSummary(record: record)
+        XCTAssertEqual([summary.version, summary.stadiumCount, summary.formatVersion], [4, 93, 1])
+    }
+
+    private func record(for stadium: Stadium) -> CKRecord {
+        let id = CKRecord.ID(recordName: "stadium-\(stadium.id)")
+        let record = CKRecord(recordType: "Stadium", recordID: id)
+        record["stadiumID"] = stadium.id
+        record["name"] = stadium.name
+        record["club"] = stadium.club
+        record["clubID"] = stadium.clubID
+        record["category"] = stadium.category.rawValue
+        record["city"] = stadium.city
+        record["county"] = stadium.county
+        record["location"] = CLLocation(latitude: stadium.locationCoordinate.latitude,
+                                        longitude: stadium.locationCoordinate.longitude)
+        record["isFeatured"] = stadium.isFeatured ? 1 : 0
+        record["wikiLink"] = stadium.wikiLink
+        record["credit"] = stadium.credit
+        record["sourceURL"] = stadium.sourceURL
+        record["licenceURL"] = stadium.licenceURL
+        record["photoVersion"] = stadium.photoVersion
+        return record
     }
 }

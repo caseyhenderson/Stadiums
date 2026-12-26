@@ -6,11 +6,14 @@ final class WatchStadiumsUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        // Launch arguments override `UserDefaults` for one run. Stadiums were checked today, so the tests never use
+        // the real database.
+        app.launchArguments = ["-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
     }
 
     func testOpeningAStadiumMarkingItVisitedAndGoingBack() {
-        // Launch arguments override `UserDefaults` for one run, so the test always starts with nothing visited.
-        app.launchArguments = ["-favouriteStadiumIDs", "<array></array>"]
+        // Always starts with nothing visited.
+        app.launchArguments += ["-favouriteStadiumIDs", "<array></array>"]
         app.launch()
         let wembley = app.buttons["Wembley (England National Football Team)"].firstMatch
         XCTAssertTrue(wembley.waitForExistence(timeout: 10))

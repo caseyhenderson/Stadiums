@@ -188,7 +188,9 @@ class StadiumsUITests: XCTestCase {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO"]
+                               "-notificationsEnabled", "NO",
+                               // Already checked today, so the tests never use the real database.
+                               "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()
     }
 
