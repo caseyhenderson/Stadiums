@@ -34,3 +34,5 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - Raise a stadium's `photoVersion` when its photo changes, as well as the file's `version`. `StadiumPhotos` uses a downloaded photo only if it's newer than the one in the app.
 - A downloaded set is refused unless it's complete. In the supplied file, one bad stadium is skipped instead.
 - iOS can only watch about 20 places at once. `StadiumAlerts` picks the nearest 20 on the "Want to visit" list, but cancelling must cover every stadium. When a ground leaves the data, add its ID to `departedIDs` there.
+- `CloudKit/schema.ckdb` is the database layout and `CloudKit/upload.swift` uploads the data. Run `swift CloudKit/upload.swift check` after changing `stadiumData.json`. Only Casey runs uploads, and the key stays in the keychain.
+- When a ground leaves the data, add its ID to `retiredIDs` in `CloudKit/upload.swift` too, as well as `departedIDs`.

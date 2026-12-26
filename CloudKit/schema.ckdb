@@ -1,0 +1,46 @@
+// The layout of the public database. Everyone can read it, and only people given the Admin role can change it.
+// A record type has no permissions except those granted here, so signed-in users can't add anything.
+// Fields can be added later, but never removed once they're in production.
+
+DEFINE SCHEMA
+
+    CREATE ROLE Admin;
+
+    RECORD TYPE Users (
+        roles LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );
+
+    // One for each ground, named "stadium-" and its ID.
+    RECORD TYPE Stadium (
+        "___recordID" REFERENCE QUERYABLE,
+        stadiumID INT64,
+        name STRING,
+        club STRING,
+        clubID STRING,
+        category STRING,
+        city STRING,
+        county STRING,
+        location LOCATION,
+        isFeatured INT64,
+        isCurrent INT64 QUERYABLE,
+        wikiLink STRING,
+        credit STRING,
+        sourceURL STRING,
+        licenceURL STRING,
+        photo ASSET,
+        photoVersion INT64,
+        GRANT READ TO "_world",
+        GRANT READ, CREATE, WRITE TO Admin
+    );
+
+    // A single record, named "current". It's uploaded last, so apps never start a download part-way through an upload.
+    RECORD TYPE DataRelease (
+        "___recordID" REFERENCE QUERYABLE,
+        version INT64,
+        stadiumCount INT64,
+        formatVersion INT64,
+        GRANT READ TO "_world",
+        GRANT READ, CREATE, WRITE TO Admin
+    );
