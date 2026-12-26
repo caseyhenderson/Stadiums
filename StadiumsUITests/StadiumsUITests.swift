@@ -57,6 +57,22 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Dorset"].waitForExistence(timeout: 5))
     }
 
+    func testSearchNarrowsTheListAndOpensAStadium() {
+        launch(favourites: [])
+        openFullList()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("zzz")
+        XCTAssertTrue(app.staticTexts["No Results for “zzz”"].waitForExistence(timeout: 5))
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "liverpool")
+        let anfield = app.staticTexts["Anfield (Liverpool F.C.)"]
+        XCTAssertTrue(anfield.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
+        anfield.tap()
+        XCTAssertTrue(app.images["Photo of Anfield"].waitForExistence(timeout: 5))
+    }
+
     func testFeaturedPhotoOpensItsStadium() {
         launch(favourites: [])
         app.buttons["Featured stadium: Racecourse Ground"].tap()

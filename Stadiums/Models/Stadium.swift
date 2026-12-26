@@ -49,6 +49,21 @@ struct Stadium: Hashable, Codable, Identifiable {
 
     }
 }
+
+extension Stadium {
+    /// Whether every word is somewhere in the name, club, city or county. Ignores capitals, accents and punctuation,
+    /// so "st andrews" finds St Andrew's.
+    func matches(_ search: String) -> Bool {
+        func simplified(_ text: String) -> String {
+            text.filter { !$0.isPunctuation }
+        }
+        let text = simplified([name, club, city, county].joined(separator: " "))
+        return search.split(whereSeparator: \.isWhitespace)
+            .map { simplified(String($0)) }
+            .allSatisfy { $0.isEmpty || text.localizedStandardContains($0) }
+    }
+}
+
 struct Coordinates: Hashable, Codable {
     var latitude: Double
     var longitude: Double
