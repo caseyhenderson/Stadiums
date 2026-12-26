@@ -2,8 +2,16 @@ import SwiftUI
 
 @main
 struct StadiumsApp: App {
-    @State private var userData = UserData()
-    @State private var stadiumAlerts = StadiumAlerts()
+    @State private var userData: UserData
+    @State private var stadiumAlerts: StadiumAlerts
+    private let repository: StadiumRepository
+
+    init() {
+        let repository = StadiumRepository()
+        self.repository = repository
+        _userData = State(initialValue: UserData(stadiums: repository.stadiums))
+        _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums))
+    }
 
     var body: some Scene {
         WindowGroup {
