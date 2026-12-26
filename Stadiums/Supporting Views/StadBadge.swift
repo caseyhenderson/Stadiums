@@ -10,6 +10,9 @@ import SwiftUI
 
 struct StadBadge: View {
     var name: String
+    /// Wider for larger text, but never wider than a phone, so long names wrap instead of pushing the badge off screen.
+    @ScaledMetric(relativeTo: .caption) private var width = 180
+
     var body: some View {
         VStack(alignment: .center) {
             VisitedBadge()
@@ -18,6 +21,9 @@ struct StadBadge: View {
                 .frame(width: 100, height: 100)
             Text(name)
                 .font(.caption)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: min(width, 300))
                 .accessibility(label: Text("Badge for \(name)."))
         }
     }
