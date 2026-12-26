@@ -40,6 +40,46 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
     }
 
+    func testEmptyListsExplainHowToFillThem() {
+        launch(favourites: [])
+        openFullList()
+        app.buttons["Visited"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No visits yet"].waitForExistence(timeout: 5))
+        app.buttons["Want to visit"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Nothing on your list yet"].waitForExistence(timeout: 5))
+    }
+
+    func testSortingByCountyShowsTheCounty() {
+        launch(favourites: [])
+        openFullList()
+        XCTAssertFalse(app.staticTexts["Dorset"].exists)
+        app.buttons["County"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Dorset"].waitForExistence(timeout: 5))
+    }
+
+    func testFeaturedPhotoOpensItsStadium() {
+        launch(favourites: [])
+        app.buttons["Featured stadium: Racecourse Ground"].tap()
+        XCTAssertTrue(app.images["Photo of Racecourse Ground"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Map"].waitForExistence(timeout: 5))
+    }
+
+    func testMapPinOpensItsStadium() {
+        launch(favourites: [])
+        app.buttons["Map"].firstMatch.tap()
+        // Plymouth, as no other pin is close enough to hide it.
+        let pin = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Home Park'")).firstMatch
+        XCTAssertTrue(pin.waitForExistence(timeout: 10))
+        pin.tap()
+        let open = app.buttons["Open Home Park"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
+        XCTAssertTrue(app.images["Photo of Home Park"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(pin.waitForExistence(timeout: 5), "Going back returns to the map")
+    }
+
     func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {
         launch(favourites: [])
         openFullList()

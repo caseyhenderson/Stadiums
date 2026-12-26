@@ -10,10 +10,11 @@ import SwiftUI
 
 struct Country: View {
     @Environment(UserData.self) private var userData
+    var open: (Stadium) -> Void
 
     // view that brings in CountryMap
     var body: some View {
-        CountryMap(stadiums: userData.stadiums)
+        CountryMap(stadiums: userData.stadiums, open: open)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .edgesIgnoringSafeArea(.all)
             // change if needed to .top
@@ -23,6 +24,6 @@ struct Country: View {
 
 struct Country_Previews: PreviewProvider {
     static var previews: some View {
-        Country().environment(UserData())
+        Country { _ in }.environment(UserData())
     }
 }

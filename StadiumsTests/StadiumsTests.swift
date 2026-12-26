@@ -92,6 +92,17 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(CountryMap.pins(for: stadiumData).map(\.title), stadiumData.map(\.name))
     }
 
+    func testMapShowsEveryStadiumButNotTheRestOfEurope() throws {
+        let region = try XCTUnwrap(CountryMap.region(for: stadiumData))
+        func isShown(_ place: CLLocationCoordinate2D) -> Bool {
+            abs(place.latitude - region.center.latitude) < region.span.latitudeDelta / 2
+                && abs(place.longitude - region.center.longitude) < region.span.longitudeDelta / 2
+        }
+        for stadium in stadiumData { XCTAssertTrue(isShown(stadium.locationCoordinate), stadium.name) }
+        XCTAssertFalse(isShown(CLLocationCoordinate2D(latitude: 48.86, longitude: 2.35)), "Paris")
+        XCTAssertNil(CountryMap.region(for: []))
+    }
+
     func testEveryWikipediaLinkIsAValidURL() {
         for stadium in stadiumData {
             XCTAssertEqual(URL(string: stadium.wikiLink)?.host, "en.wikipedia.org", stadium.name)
