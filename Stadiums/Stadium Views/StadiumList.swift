@@ -97,6 +97,10 @@ struct StadiumList: View {
             }
         }
         .navigationTitle("Stadiums")
+        #if os(watchOS)
+        // A large title overlaps the first picker, as the pickers don't scroll with the list.
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }
 
