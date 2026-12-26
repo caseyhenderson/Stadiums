@@ -16,6 +16,7 @@ import UserNotifications
 
 // MARK: - Stadium data
 
+@MainActor
 class StadiumDataTests: XCTestCase {
 
     func testAllStadiumsLoadWithUniqueIDs() {
@@ -96,19 +97,19 @@ class StadiumDataTests: XCTestCase {
 
 // MARK: - Favourites
 
+@MainActor
 class FavouritesTests: XCTestCase {
     private let suite = "FavouritesTests"
     private var defaults: UserDefaults!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         // A separate set of defaults, so the tests never touch real favourites.
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
     }
 
     func testStartsEmpty() {
@@ -200,6 +201,15 @@ class FavouritesTests: XCTestCase {
         XCTAssertEqual(Set(makeUserData().favourites.map(\.name)), ["Boundary Park", "Spotland"])
     }
 
+    func testUsesTheStadiumsItIsGiven() throws {
+        let wembley = try stadium(1002)
+        let userData = UserData(stadiums: [wembley], storage: FavouritesStorage(defaults: defaults))
+        userData.toggleFavourite(wembley)
+        userData.toggleFavourite(try stadium(1083))
+        XCTAssertEqual(userData.stadiums, [wembley])
+        XCTAssertEqual(userData.favourites, [wembley])
+    }
+
     private func makeUserData() -> UserData {
         UserData(storage: FavouritesStorage(defaults: defaults))
     }
@@ -211,18 +221,18 @@ class FavouritesTests: XCTestCase {
 
 // MARK: - Want to visit
 
+@MainActor
 class WantToVisitTests: XCTestCase {
     private let suite = "WantToVisitTests"
     private var defaults: UserDefaults!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
     }
 
     func testAddReadBackAndRemove() throws {
@@ -292,6 +302,7 @@ class WantToVisitTests: XCTestCase {
 
 // MARK: - Profile
 
+@MainActor
 class ProfileTests: XCTestCase {
     func testNameIsSaved() throws {
         let suite = "ProfileTests"
@@ -308,6 +319,7 @@ class ProfileTests: XCTestCase {
 
 // MARK: - Stadium alerts
 
+@MainActor
 class StadiumAlertsTests: XCTestCase {
     func testAppHasLocationPermissionText() {
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String,
@@ -459,7 +471,7 @@ class StadiumAlertsTests: XCTestCase {
         var granted = true
         var askedPermission = false
         var pending: Set<String> = []
-        func requestPermission(_ completion: @escaping (Bool) -> Void) { askedPermission = true; completion(granted) }
+        func requestPermission(_ completion: @escaping @MainActor (Bool) -> Void) { askedPermission = true; completion(granted) }
         func add(_ request: UNNotificationRequest) { pending.insert(request.identifier) }
         func remove(identifiers: [String]) { pending.subtract(identifiers) }
     }
@@ -493,19 +505,19 @@ class StadiumAlertsTests: XCTestCase {
 
 // MARK: - Favourite club
 
+@MainActor
 class FavouriteClubTests: XCTestCase {
     private let suite = "FavouriteClubTests"
     private var defaults: UserDefaults!
     private var storage: FavouriteClubStorage { FavouriteClubStorage(defaults: defaults) }
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suite)
-        super.tearDown()
     }
 
     func testPickerOffersEveryClubInTheData() {
@@ -519,10 +531,10 @@ class FavouriteClubTests: XCTestCase {
     }
 
     func testDefaultsToArsenalAndSavesTheID() throws {
-        XCTAssertEqual(storage.load().name, "Arsenal")
+        XCTAssertEqual(storage.load(from: stadiumData).name, "Arsenal")
         storage.save(try XCTUnwrap(Club.all(in: stadiumData).first { $0.name == "Everton" }))
         XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "everton")
-        XCTAssertEqual(storage.load().name, "Everton")
+        XCTAssertEqual(storage.load(from: stadiumData).name, "Everton")
     }
 
     /// Any of these may be saved on someone's phone.
@@ -532,7 +544,7 @@ class FavouriteClubTests: XCTestCase {
         for name in savedNames {
             defaults.removePersistentDomain(forName: suite)
             defaults.set(name, forKey: "clubFav")
-            let club = storage.load()
+            let club = storage.load(from: stadiumData)
             if name != "Arsenal" { XCTAssertNotEqual(club, .default, name) }
             converted.insert(club.id)
         }
@@ -546,7 +558,7 @@ class FavouriteClubTests: XCTestCase {
         for (old, new) in cases {
             defaults.removePersistentDomain(forName: suite)
             defaults.set(old, forKey: "clubFav")
-            XCTAssertEqual(storage.load().name, new)
+            XCTAssertEqual(storage.load(from: stadiumData).name, new)
         }
     }
 
@@ -556,15 +568,26 @@ class FavouriteClubTests: XCTestCase {
         for (id, name) in cases {
             XCTAssertFalse(stadiumData.contains { $0.clubID == id }, id)
             defaults.set(id, forKey: "favouriteClubID")
-            XCTAssertEqual(storage.load().name, name)
+            XCTAssertEqual(storage.load(from: stadiumData).name, name)
         }
     }
 
     func testUnknownClubFallsBackWithoutLosingTheSavedValue() {
         defaults.set("Macclesfield Town", forKey: "clubFav")
-        XCTAssertEqual(storage.load(), .default)
+        XCTAssertEqual(storage.load(from: stadiumData), .default)
         XCTAssertEqual(defaults.string(forKey: "clubFav"), "Macclesfield Town")
         XCTAssertNil(defaults.object(forKey: "favouriteClubID"))
+    }
+
+    func testSharedDataSavesOnlyAChangedClub() throws {
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+        defaults.set("a-club-from-a-later-version", forKey: "favouriteClubID")
+        relaunch().setFavouriteClub(.default)
+        XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "a-club-from-a-later-version")
+
+        let everton = try XCTUnwrap(Club.all(in: stadiumData).first { $0.id == "everton" })
+        relaunch().setFavouriteClub(everton)
+        XCTAssertEqual(relaunch().favouriteClub, everton)
     }
 
     private let savedNames = [
@@ -588,6 +611,7 @@ class FavouriteClubTests: XCTestCase {
 
 // MARK: - Badges and league progress
 
+@MainActor
 class ProgressTests: XCTestCase {
 
     func testBadgeThresholds() {

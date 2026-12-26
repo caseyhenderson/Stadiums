@@ -2,14 +2,14 @@ import SwiftUI
 
 @main
 struct StadiumsApp: App {
-    @StateObject private var userData = UserData()
-    @StateObject private var stadiumAlerts = StadiumAlerts()
+    @State private var userData = UserData()
+    @State private var stadiumAlerts = StadiumAlerts()
 
     var body: some Scene {
         WindowGroup {
             CategoryHome()
-                .environmentObject(userData)
-                .environmentObject(stadiumAlerts)
+                .environment(userData)
+                .environment(stadiumAlerts)
                 .onAppear(perform: startAlerts)
                 .onChange(of: userData.wantToVisitIDs) {
                     stadiumAlerts.setWantToVisit(userData.wantToVisit)

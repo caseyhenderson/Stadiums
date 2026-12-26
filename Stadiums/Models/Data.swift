@@ -11,7 +11,7 @@ import SwiftUI
 import CoreLocation
 import ImageIO
 
-/// The stadiums supplied with the app.
+/// The stadiums supplied with the app. Screens should read `UserData.stadiums` instead, so they can be given others.
 let stadiumData: [Stadium] = {
     guard let file = Bundle.main.url(forResource: "stadiumData", withExtension: "json"),
           let data = try? Data(contentsOf: file) else { return [] }
@@ -31,6 +31,7 @@ struct Skippable<Value: Decodable>: Decodable {
 }
 
 /// Loads the stadium photos and keeps them for reuse. All photos are .jpg.
+@MainActor
 final class ImageStore {
     static let shared = ImageStore()
     private static let scale: CGFloat = 2

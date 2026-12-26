@@ -7,7 +7,7 @@
 //
 
 import CoreLocation
-import Combine
+import Observation
 import UserNotifications
 
 /// Alerts the user when they get near a stadium they want to visit, if they've turned notifications on in their profile.
@@ -15,7 +15,8 @@ import UserNotifications
 /// iOS watches for the stadiums itself, so the app doesn't need to be running and never sees the user's
 /// location in the background. It can only watch about 20 places at once, so the nearest 20 are used.
 /// They're refreshed each time the app is opened or the user's list changes.
-final class StadiumAlerts: ObservableObject {
+@MainActor @Observable
+final class StadiumAlerts {
     enum Status: String {
         case off = "Off"
         case on = "On"
@@ -28,7 +29,7 @@ final class StadiumAlerts: ObservableObject {
     /// may still be waiting, so these are always cancelled too.
     static let departedIDs = [1007, 1016, 1018, 1054, 1081, 1094]
 
-    @Published private(set) var status = Status.off
+    private(set) var status = Status.off
 
     /// Called when permission is refused, so the switch can be turned back off.
     var onRefused: () -> Void = {}
@@ -150,9 +151,9 @@ final class StadiumAlerts: ObservableObject {
 
 // MARK: - The parts of iOS this uses, kept behind protocols so tests can replace them
 
+@MainActor
 protocol AlertScheduler: AnyObject {
-    /// Calls back on the main queue.
-    func requestPermission(_ completion: @escaping (Bool) -> Void)
+    func requestPermission(_ completion: @escaping @MainActor (Bool) -> Void)
     func add(_ request: UNNotificationRequest)
     func remove(identifiers: [String])
 }
@@ -161,6 +162,7 @@ enum LocationAccess {
     case notAsked, allowed, refused
 }
 
+@MainActor
 protocol LocationSource: AnyObject {
     var access: LocationAccess { get }
     var onAccessChange: () -> Void { get set }
@@ -177,7 +179,7 @@ final class SystemAlertScheduler: NSObject, AlertScheduler, UNUserNotificationCe
         center.delegate = self
     }
 
-    func requestPermission(_ completion: @escaping (Bool) -> Void) {
+    func requestPermission(_ completion: @escaping @MainActor (Bool) -> Void) {
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             DispatchQueue.main.async { completion(granted) }
         }
@@ -192,9 +194,9 @@ final class SystemAlertScheduler: NSObject, AlertScheduler, UNUserNotificationCe
     }
 
     /// Without this, iOS hides alerts while the app is open.
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        if #available(iOS 14.0, *) { completionHandler([.banner, .list, .sound]) } else { completionHandler([.alert, .sound]) }
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 
@@ -210,15 +212,12 @@ final class SystemLocationSource: NSObject, LocationSource, CLLocationManagerDel
     }
 
     var access: LocationAccess {
-        let status: CLAuthorizationStatus
-        if #available(iOS 14.0, *) { status = manager.authorizationStatus } else { status = CLLocationManager.authorizationStatus() }
-        switch status {
+        switch manager.authorizationStatus {
         case .notDetermined:
             return .notAsked
         case .authorizedWhenInUse, .authorizedAlways:
             // iOS can't watch for a place if it's only allowed the approximate location.
-            if #available(iOS 14.0, *), manager.accuracyAuthorization == .reducedAccuracy { return .refused }
-            return .allowed
+            return manager.accuracyAuthorization == .reducedAccuracy ? .refused : .allowed
         default:
             return .refused
         }
@@ -232,14 +231,17 @@ final class SystemLocationSource: NSObject, LocationSource, CLLocationManagerDel
         manager.requestLocation()
     }
 
-    func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
-        onAccessChange()
+    // The location manager was made on the main thread, so it calls these there. `assumeIsolated` tells Swift so.
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        MainActor.assumeIsolated { onAccessChange() }
     }
 
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        if let location = locations.last { onLocation(location) }
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else { return }
+        MainActor.assumeIsolated { onLocation(location) }
     }
 
     /// Nothing to do: stadiums already being watched stay watched, and the next time the app opens it tries again.
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }

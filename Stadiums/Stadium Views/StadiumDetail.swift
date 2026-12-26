@@ -8,17 +8,26 @@
 
 import SwiftUI
 import MapKit
-import UIKit
 
 
 struct StadiumDetail: View {
-        @EnvironmentObject var userData: UserData
-        @State var alertVisible = false
-        @State var stadium: Stadium
-        @State private var isShareViewPresented: Bool = false
+        @Environment(UserData.self) var userData
+        var stadium: Stadium
+
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
-  
+            // Very large text doesn't fit on one screen, so scroll rather than cut off names or the photo's credit.
+            if textSize.isAccessibilitySize {
+                ScrollView { details(mapHeight: 300) }
+                    .ignoresSafeArea(edges: .top)
+            } else {
+                details(mapHeight: nil)
+            }
+        }
+
+        /// Without a height, the map fills whatever space is left.
+        private func details(mapHeight: CGFloat?) -> some View {
         //contained in a vstack for layout purposes
             VStack {
 
@@ -28,7 +37,7 @@ struct StadiumDetail: View {
                     .edgesIgnoringSafeArea(.all)
                  // again change to .top if necessary still deciding
                  // also could set fixed height???????
-                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: mapHeight ?? 0, maxHeight: mapHeight ?? .infinity)
             // image of stadium, cropped to be a nice circle.
                 CircleImage(image: stadium.image)
                     .offset(y: -130)
@@ -77,22 +86,10 @@ struct StadiumDetail: View {
             
             // separate HStack containing the wikipedia button.
                 HStack (alignment: .center) {
-            // Handles button and URL link.
-
-                    Button("View on Wikipedia", action: { guard let link = URL(string: self.stadium.wikiLink), UIApplication.shared.canOpenURL(link) else {
-                    return
-                        }
-                // opens relevant wiki entry for stadium.
-                        UIApplication.shared.open(link, options: [:],
-                                          completionHandler: nil)
-                
-                    })
-                    Button("Share") {
-                        self.isShareViewPresented = true
+                    if let link = URL(string: stadium.wikiLink) {
+                        Link("View on Wikipedia", destination: link)
+                        ShareLink(item: link) { Text("Share") }
                     }
-                    .sheet(isPresented: $isShareViewPresented, content: {
-                        ActivityViewController(shareItems: [URL(string: self.stadium.wikiLink)].compactMap { $0 }, appActivities: nil) })
-
             }
 
 
@@ -109,7 +106,7 @@ struct StadiumDetail: View {
 //struct StadiumDetail_Previews: PreviewProvider {
 //    static var previews: some View {
 //        let userData = UserData()
-//        return StadiumDetail(stadium: userData.stadiums[0], favs: favs[]).environmentObject(userData)
+//        return StadiumDetail(stadium: userData.stadiums[0], favs: favs[]).environment(userData)
 //    }
 //}
 

@@ -9,9 +9,13 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(UserData.self) private var userData
+
     var body: some View {
         NavigationStack {
-            StadiumList { WatchStadiumDetail(stadium: $0) }
+            StadiumList()
+                // Older versions of watchOS don't pass shared data on to a new screen, so do it here.
+                .navigationDestination(for: Stadium.self) { WatchStadiumDetail(stadium: $0).environment(userData) }
         }
     }
 }
@@ -19,7 +23,7 @@ struct ContentView: View {
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
         ContentView()
-            .environmentObject(UserData())
+            .environment(UserData())
     }
 }
 

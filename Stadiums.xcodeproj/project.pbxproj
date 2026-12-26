@@ -179,7 +179,6 @@
 		9A5F839924C74078009597D3 /* VisitedBadgeSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839824C74078009597D3 /* VisitedBadgeSymbol.swift */; };
 		9A5F839B24C7443C009597D3 /* RotatedBadgeSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839A24C7443C009597D3 /* RotatedBadgeSymbol.swift */; };
 		9A5F839D24C83AAB009597D3 /* StadBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F839C24C83AAB009597D3 /* StadBadge.swift */; };
-		9A8476E524C6F2A300EB824F /* ActivityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476E424C6F2A300EB824F /* ActivityViewController.swift */; };
 		9A8476E724C704DE00EB824F /* FanProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476E624C704DE00EB824F /* FanProfile.swift */; };
 		9A8476EF24C7079500EB824F /* FanProfileHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476EE24C7079500EB824F /* FanProfileHost.swift */; };
 		9A8476F124C707C900EB824F /* FanProfileSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8476F024C707C900EB824F /* FanProfileSummary.swift */; };
@@ -388,7 +387,6 @@
 		9A5F839824C74078009597D3 /* VisitedBadgeSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedBadgeSymbol.swift; sourceTree = "<group>"; };
 		9A5F839A24C7443C009597D3 /* RotatedBadgeSymbol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RotatedBadgeSymbol.swift; sourceTree = "<group>"; };
 		9A5F839C24C83AAB009597D3 /* StadBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadBadge.swift; sourceTree = "<group>"; };
-		9A8476E424C6F2A300EB824F /* ActivityViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityViewController.swift; sourceTree = "<group>"; };
 		9A8476E624C704DE00EB824F /* FanProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanProfile.swift; sourceTree = "<group>"; };
 		9A8476EE24C7079500EB824F /* FanProfileHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanProfileHost.swift; sourceTree = "<group>"; };
 		9A8476F024C707C900EB824F /* FanProfileSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanProfileSummary.swift; sourceTree = "<group>"; };
@@ -499,7 +497,6 @@
 			isa = PBXGroup;
 			children = (
 				9A35C51A2435EE3000580C20 /* CircleImage.swift */,
-				9A8476E424C6F2A300EB824F /* ActivityViewController.swift */,
 				9A35C51C2435EF4900580C20 /* MapView.swift */,
 				9AA4845F24C1BB7F00C9245F /* StadiumAlerts.swift */,
 				9A5F839224C73F0B009597D3 /* VisitedBadge.swift */,
@@ -1190,7 +1187,6 @@
 				9A2A75F224A0FE6000EA286E /* Country.swift in Sources */,
 				9AA82D0724B341E400F9C6BE /* Helper.swift in Sources */,
 				9AA82D0924B38EE000F9C6BE /* SlimStadium.swift in Sources */,
-				9A8476E524C6F2A300EB824F /* ActivityViewController.swift in Sources */,
 				9A35C5422435F7EE00580C20 /* StadiumList.swift in Sources */,
 				9A8476E724C704DE00EB824F /* FanProfile.swift in Sources */,
 				9A2A75F0249D1EAC00EA286E /* CountryMap.swift in Sources */,
@@ -1425,7 +1421,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums;
 				PRODUCT_NAME = Stadiums;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -1446,7 +1442,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums;
 				PRODUCT_NAME = Stadiums;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -1466,7 +1462,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stadiums.app/Stadiums";
 			};
@@ -1487,7 +1483,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stadiums.app/Stadiums";
 			};
@@ -1506,7 +1502,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Stadiums;
 			};
@@ -1525,7 +1521,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.StadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Stadiums;
 			};
@@ -1549,7 +1545,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
@@ -1573,7 +1569,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
@@ -1588,7 +1584,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.WatchStadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				TEST_TARGET_NAME = WatchStadiums;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
@@ -1604,7 +1600,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.WatchStadiumsUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				TEST_TARGET_NAME = WatchStadiums;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;

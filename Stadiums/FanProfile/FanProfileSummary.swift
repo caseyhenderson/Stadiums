@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct FanProfileSummary: View {
-    @EnvironmentObject var userData: UserData
-    @EnvironmentObject var stadiumAlerts: StadiumAlerts
+    @Environment(UserData.self) var userData
+    @Environment(StadiumAlerts.self) var stadiumAlerts
     var profile: Profile
     
     private var leagueProgress: [LeagueProgress] {
@@ -34,7 +34,7 @@ struct FanProfileSummary: View {
                         Text("Add stadiums you want to visit")
                             .foregroundColor(.secondary)
                     }
-                    Text("Favourite club: \(FavouriteClubStorage().load(from: userData.stadiums).name)")
+                    Text("Favourite club: \(userData.favouriteClub.name)")
                 }
                 .padding(.horizontal)
                 
@@ -181,7 +181,7 @@ struct CustomProgressBar: View {
                 Rectangle()
                     .frame(width: CGFloat(percentage) * geometry.size.width, height: 8)
                     .foregroundColor(color)
-                    .animation(.linear)
+                    .animation(.linear, value: percentage)
             }
             .cornerRadius(4)
         }
@@ -192,7 +192,7 @@ struct CustomProgressBar: View {
 struct FanProfileSummary_Previews: PreviewProvider {
     static var previews: some View {
         FanProfileSummary(profile: Profile.default)
-            .environmentObject(UserData())
-            .environmentObject(StadiumAlerts())
+            .environment(UserData())
+            .environment(StadiumAlerts())
     }
 }

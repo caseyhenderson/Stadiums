@@ -10,7 +10,10 @@ import SwiftUI
 import MapKit
 
 
+/// This wraps UIKit's map because SwiftUI's draws every pin at once, piled on top of each other. This one hides
+/// overlapping pins until there's room.
 struct CountryMap: UIViewRepresentable {
+    var stadiums: [Stadium]
     var coordinate = CLLocationCoordinate2D(latitude: 51.554861, longitude: -0.108831)
     // setting the visible portion of the map to cover the UK (initial view, no zooming)
     public var latDelta = 15.0
@@ -18,7 +21,7 @@ struct CountryMap: UIViewRepresentable {
     
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(frame: .zero)
-        map.addAnnotations(Self.pins(for: stadiumData))
+        map.addAnnotations(Self.pins(for: stadiums))
         let span = MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: longDelta)
         map.setRegion(MKCoordinateRegion(center: coordinate, span: span), animated: false)
         return map
@@ -42,7 +45,7 @@ struct CountryMap: UIViewRepresentable {
 
 struct CountryMap_Previews: PreviewProvider {
     static var previews: some View {
-        CountryMap()
+        CountryMap(stadiums: UserData().stadiums)
     }
 }
 

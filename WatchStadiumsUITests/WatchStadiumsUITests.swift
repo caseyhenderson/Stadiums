@@ -1,9 +1,10 @@
 import XCTest
 
+@MainActor
 final class WatchStadiumsUITests: XCTestCase {
     private let app = XCUIApplication()
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         continueAfterFailure = false
     }
 
@@ -17,7 +18,6 @@ final class WatchStadiumsUITests: XCTestCase {
 
         let markVisited = app.buttons["Mark as visited"]
         XCTAssertTrue(markVisited.waitForExistence(timeout: 5))
-        scroll(to: markVisited)
         markVisited.tap()
         let markNotVisited = app.buttons["Mark as not visited"]
         XCTAssertTrue(markNotVisited.waitForExistence(timeout: 5))
@@ -30,7 +30,19 @@ final class WatchStadiumsUITests: XCTestCase {
         XCTAssertTrue(markVisited.waitForNonExistence(timeout: 5))
     }
 
-    private func scroll(to element: XCUIElement) {
-        for _ in 0..<5 where !element.isHittable { app.swipeUp() }
+    func testTappingTheMapOpensMaps() {
+        app.launch()
+        let wembley = app.buttons["Wembley (England National Football Team)"]
+        XCTAssertTrue(wembley.waitForExistence(timeout: 10))
+        wembley.tap()
+
+        let map = app.buttons["Open Wembley in Maps"]
+        for _ in 0..<5 where !map.isHittable { app.swipeUp() }
+        XCTAssertTrue(map.isHittable)
+        map.tap()
+        let mapsOpened = expectation(for: NSPredicate { app, _ in
+            (app as? XCUIApplication)?.state != .runningForeground
+        }, evaluatedWith: app)
+        wait(for: [mapsOpened], timeout: 10)
     }
 }

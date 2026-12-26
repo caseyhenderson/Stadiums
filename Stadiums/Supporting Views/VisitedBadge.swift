@@ -13,7 +13,7 @@ struct VisitedBadge: View {
         static let rotationCount = 3
         
         var badgeSymbols: some View {
-            ForEach(0..<VisitedBadge.rotationCount) { i in
+            ForEach(0..<VisitedBadge.rotationCount, id: \.self) { i in
                 RotatedBadgeSymbol(
                     angle: .degrees(Double(i) / Double(VisitedBadge.rotationCount)) * 360.0
                 )

@@ -11,9 +11,9 @@ import SwiftUI
 
 struct ProfileHost: View {
     @Environment(\.editMode) var mode
-    @EnvironmentObject var userData: UserData
+    @Environment(UserData.self) var userData
     @State var draftProfile = Profile.default
-    @State private var draftClub = FavouriteClubStorage().load()
+    @State private var draftClub = Club.default
     
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -21,7 +21,7 @@ struct ProfileHost: View {
                 if self.mode?.wrappedValue == .active {
                     Button("Cancel") {
                         self.draftProfile = self.userData.profile
-                        self.draftClub = FavouriteClubStorage().load()
+                        self.draftClub = self.userData.favouriteClub
                         self.mode?.animation().wrappedValue = .inactive
                     }
                 }
@@ -37,12 +37,10 @@ struct ProfileHost: View {
                 ProfileEditor(profile: $draftProfile, club: $draftClub)
                     .onAppear {
                         self.draftProfile = self.userData.profile
-                        self.draftClub = FavouriteClubStorage().load()
+                        self.draftClub = self.userData.favouriteClub
                     }
                     .onDisappear {
-                        // Only save a change, so a club this version doesn't know isn't replaced by the default.
-                        if self.draftClub != FavouriteClubStorage().load() { FavouriteClubStorage().save(self.draftClub) }
-                        // Last, because this is what refreshes the summary.
+                        self.userData.setFavouriteClub(self.draftClub)
                         self.userData.profile = self.draftProfile
                     }
             }
@@ -53,6 +51,6 @@ struct ProfileHost: View {
 
 struct ProfileHost_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileHost().environmentObject(UserData()).environmentObject(StadiumAlerts())
+        ProfileHost().environment(UserData()).environment(StadiumAlerts())
     }
 }

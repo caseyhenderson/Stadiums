@@ -21,17 +21,14 @@ struct CategoryRow: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(self.items) { stadium in
-                        NavigationLink(
-                            destination: StadiumDetail(
-                                stadium: stadium
-                            )
-                        ) {
+                        NavigationLink(value: stadium) {
                             CategoryItem(stadium: stadium)
                         }
                     }
                 }
             }
-            .frame(height: 185)
+            // Grows with the text, so large names aren't cut off.
+            .frame(minHeight: 185)
         }
     }
 }
@@ -63,10 +60,11 @@ struct CategoryItem: View {
 
 struct CategoryRow_Previews: PreviewProvider {
     static var previews: some View {
+        let userData = UserData()
         CategoryRow(
-            categoryName: stadiumData[0].category.rawValue,
-            items: Array(stadiumData.prefix(4))
+            categoryName: userData.stadiums[0].category.rawValue,
+            items: Array(userData.stadiums.prefix(4))
         )
-        .environmentObject(UserData())
+        .environment(userData)
     }
 }
