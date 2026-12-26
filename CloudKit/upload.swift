@@ -2,6 +2,7 @@
 //
 //   swift CloudKit/upload.swift check                  Checks the data. Needs no key or connection.
 //   swift CloudKit/upload.swift setup development      Makes an upload key. Do this once for each environment.
+//   swift CloudKit/upload.swift check-lock development Tries to add records, which must fail without the Admin role.
 //   swift CloudKit/upload.swift upload development     Shows what would change, asks, then uploads.
 //
 // Use "production" in place of "development" for the live database.
@@ -217,16 +218,27 @@ struct Database {
     func upload(photoFor ground: Ground) async throws -> JSON {
         let token: JSON = ["recordType": "Stadium", "recordName": ground.recordName, "fieldName": "photo"]
         let answer = try await send("assets/upload", ["tokens": [token]])
-        guard let link = (answer["tokens"] as? [JSON])?.first?["url"] as? String, let url = URL(string: link) else {
+        guard let link = (answer["tokens"] as? [JSON])?.first?["url"] as? String,
+              let url = URL(string: link, encodingInvalidCharacters: false) else {
             throw Problem("CloudKit gave no upload address for \(ground.name).")
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.httpBody = try Data(contentsOf: ground.photo)
-        guard let file = try await Self.fetch(request)["singleFile"] as? JSON else {
-            throw Problem("CloudKit didn't accept the photo of \(ground.name).")
+        // Without a type, this is sent as a web form and refused.
+        request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+        request.setValue(Date.now.formatted(.iso8601), forHTTPHeaderField: "X-Apple-CloudKit-Request-ISO8601Date")
+        do {
+            guard let file = try await Self.fetch(request)["singleFile"] as? JSON else { throw Problem("There was no receipt.") }
+            return file
+        } catch {
+            throw Problem("The photo of \(ground.name) wasn't accepted. \(error)")
         }
-        return file
+    }
+
+    func delete(_ name: String, type: String) async throws {
+        let record: JSON = ["recordType": type, "recordName": name]
+        _ = try Self.checked(try await send("records/modify", ["operations": [["operationType": "forceDelete", "record": record]]]))
     }
 
     /// CloudKit reports a problem with one record inside an answer that otherwise succeeded.
@@ -365,6 +377,24 @@ func changesLeft(_ records: [JSON], _ stadiums: [Ground]) throws -> Int {
     try changes(from: records, to: stadiums).lines.count
 }
 
+// MARK: - The lock
+
+/// Run this without the Admin role. Anyone signed in to iCloud has the same access.
+func checkLock(of environment: String) async throws {
+    let database = try Database(environment)
+    for (type, field) in [("Stadium", "isCurrent"), ("DataRelease", "version")] {
+        do {
+            try await database.save([record("lock-test", type: type, fields: [field: 0])])
+        } catch let problem as Problem where problem.description.contains("ACCESS_DENIED") {
+            print("\(type): locked. \(problem)")
+            continue
+        }
+        try await database.delete("lock-test", type: type)
+        throw Problem("\(type) is NOT locked: a test record was added, then deleted. If you have the Admin role, that's expected.")
+    }
+    print("\nThe lock works: this key can't add stadiums or releases without the Admin role.")
+}
+
 // MARK: - Start
 
 setvbuf(stdout, nil, _IONBF, 0)
@@ -376,10 +406,12 @@ do {
         print("Version \(file.version) is ready: \(file.stadiums.count) stadiums, no problems found.")
     case ("setup", let environment?) where ["development", "production"].contains(environment):
         try setUp(environment)
+    case ("check-lock", let environment?) where ["development", "production"].contains(environment):
+        try await checkLock(of: environment)
     case ("upload", let environment?) where ["development", "production"].contains(environment):
         try await upload(to: environment)
     default:
-        print("Use: swift CloudKit/upload.swift check | setup development | upload development")
+        print("Use: swift CloudKit/upload.swift check | setup development | check-lock development | upload development")
         exit(2)
     }
 } catch {
