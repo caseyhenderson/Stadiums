@@ -26,6 +26,26 @@ struct StadiumDetail: View {
             }
         }
 
+        @ViewBuilder private var visitButtons: some View {
+            let isVisited = userData.isFavourite(stadium)
+            Button { userData.toggleFavourite(stadium) } label: {
+                Label(isVisited ? "Visited" : "Mark as visited", systemImage: isVisited ? "checkmark.circle.fill" : "checkmark.circle")
+            }
+            .buttonStyle(.bordered)
+            .tint(.green)
+            .accessibilityLabel(isVisited ? "Mark as not visited" : "Mark as visited")
+
+            // A visited stadium can't be on the list, so there's nothing to offer.
+            if !isVisited {
+                let isWanted = userData.wantsToVisit(stadium)
+                Button { userData.toggleWantToVisit(stadium) } label: {
+                    Label("Want to visit", systemImage: isWanted ? "bookmark.fill" : "bookmark")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
+            }
+        }
+
         /// Without a height, the map fills whatever space is left.
         private func details(mapHeight: CGFloat?) -> some View {
         //contained in a vstack for layout purposes
@@ -47,31 +67,9 @@ struct StadiumDetail: View {
                     .font(.caption)
             // another VStack, containing stadium name, club name, county, and visited and want to visit buttons.
                 VStack(alignment: .leading) {
-                    HStack {
                     // stadium name as title
-                        Text(stadium.name)
-                            .font(.title)
-                    // button to mark as visited
-        
-                        Button(action: {
-                            self.userData.toggleFavourite(self.stadium)
-                            }) {
-                                Image(systemName: userData.isFavourite(stadium) ? "checkmark.circle.fill" : "checkmark.circle")
-                                .imageScale(.large)
-                                .foregroundColor(.green)
-                        }
-                        .accessibility(label: Text(userData.isFavourite(stadium) ? "Mark as not visited" : "Mark as visited"))
-
-                    // A visited stadium can't be on the list, so there's nothing to offer.
-                        if !userData.isFavourite(stadium) {
-                            Button(action: { userData.toggleWantToVisit(stadium) }) {
-                                Image(systemName: userData.wantsToVisit(stadium) ? "bookmark.fill" : "bookmark")
-                                    .imageScale(.large)
-                            }
-                            .accessibility(label: Text(userData.wantsToVisit(stadium) ? "Remove from Want to visit" : "Add to Want to visit"))
-                        }
- 
-                }
+                    Text(stadium.name)
+                        .font(.title)
                 // Smaller HStack containing club name and county name, which are aligned and subheadlines.
                 HStack (alignment: .top) {
                     Text(stadium.club)
@@ -80,6 +78,12 @@ struct StadiumDetail: View {
                     Text(stadium.county)
                             .font(.subheadline)
                 }
+                // Side by side if there's room, otherwise one above the other.
+                ViewThatFits(in: .horizontal) {
+                    HStack { visitButtons }
+                    VStack(alignment: .leading) { visitButtons }
+                }
+                .padding(.top, 4)
             }
             .padding()
 
