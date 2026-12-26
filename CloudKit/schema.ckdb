@@ -6,7 +6,9 @@ DEFINE SCHEMA
 
     CREATE ROLE Admin;
 
+    // Built in to CloudKit. The index lets the console list users, which is needed to give someone the Admin role.
     RECORD TYPE Users (
+        "___recordID" REFERENCE QUERYABLE,
         roles LIST<INT64>,
         GRANT WRITE TO "_creator",
         GRANT READ TO "_world"
