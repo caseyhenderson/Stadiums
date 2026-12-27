@@ -306,6 +306,26 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(row.label.contains("Add details"))
     }
 
+    /// This never reaches a real iCloud account.
+    func testTurningOnICloudFromTheJournalAndOffInTheProfile() {
+        launch(favourites: [1083], asksAboutICloud: true)
+        app.buttons["Journal"].firstMatch.tap()
+        let question = app.staticTexts["Keep your visits on all your devices?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        app.buttons["Turn on"].tap()
+        XCTAssertTrue(question.waitForNonExistence(timeout: 5), "It's only asked once")
+
+        app.buttons["Profile"].firstMatch.tap()
+        let toggle = app.switches["Sync visits with iCloud"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1")
+        let signIn = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sign in to iCloud'")).firstMatch
+        XCTAssertTrue(signIn.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Delete from iCloud"].exists, "There's nothing there to delete")
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Your visits are only on this device."].waitForExistence(timeout: 5))
+    }
+
     func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
         launch(favourites: [])
         app.buttons["Profile"].firstMatch.tap()
@@ -438,7 +458,7 @@ class StadiumsUITests: XCTestCase {
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites: [Int], wantToVisit: [Int] = []) {
+    private func launch(favourites: [Int], wantToVisit: [Int] = [], asksAboutICloud: Bool = false) {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
@@ -446,6 +466,8 @@ class StadiumsUITests: XCTestCase {
                                "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
+        // Not now, so the question only appears in its own test.
+        if !asksAboutICloud { app.launchArguments += ["-syncsVisitsWithICloud", "NO"] }
         app.launch()
     }
 

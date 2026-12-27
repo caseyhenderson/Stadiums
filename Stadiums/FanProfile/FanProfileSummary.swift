@@ -37,7 +37,9 @@ struct FanProfileSummary: View {
                     Text("Favourite club: \(userData.favouriteClub.name)")
                 }
                 .padding(.horizontal)
-                
+
+                CloudSyncSection()
+
                 // Overall Progress Section
                 VStack(alignment: .leading) {
                     Text("Overall Progress")

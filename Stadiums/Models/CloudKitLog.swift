@@ -20,7 +20,7 @@ final class CloudKitLog {
 
     private(set) var status: Status = .off
     /// Nil until the user has chosen.
-    private(set) var isOn: Bool? { didSet { defaults.set(isOn, forKey: Self.key) } }
+    private(set) var isOn: Bool?
 
     nonisolated static let key = "syncsVisitsWithICloud"
     nonisolated static let zoneID = CKRecordZone.ID(zoneName: "Visits")
@@ -49,14 +49,20 @@ final class CloudKitLog {
 
     // MARK: - The user's choices
 
+    // Not in a `didSet`, which `@Observable` also runs when `init` sets the value.
+    private func remember(isOn: Bool) {
+        self.isOn = isOn
+        defaults.set(isOn, forKey: Self.key)
+    }
+
     func turnOn() {
-        isOn = true
+        remember(isOn: true)
         status = .waiting
         Task { await start() }
     }
 
     func turnOff() {
-        isOn = false
+        remember(isOn: false)
         stop(.off)
     }
 
@@ -78,7 +84,7 @@ final class CloudKitLog {
             if wasOn == true { await start() } else { status = .off }
             throw error
         }
-        isOn = false
+        remember(isOn: false)
         startAgain(as: nil)
         status = .off
     }
@@ -258,7 +264,7 @@ final class CloudKitLog {
 
     /// The user deleted it on purpose, so don't put it back. The visits on this device stay.
     private func cloudCopyRemoved() {
-        isOn = false
+        remember(isOn: false)
         stop(.removed)
         startAgain(as: nil)
     }

@@ -13,8 +13,14 @@ struct Journal: View {
             Group {
                 if let visitLog {
                     if visitLog.visits.isEmpty {
-                        ContentUnavailableView("No visits yet", systemImage: "book",
-                                               description: Text("Open a stadium and log a visit to start your journal."))
+                        ContentUnavailableView {
+                            Label("No visits yet", systemImage: "book")
+                        } description: {
+                            Text("Open a stadium and log a visit to start your journal.")
+                        } actions: {
+                            // Here too, as someone with a new device has nothing in their journal until they turn it on.
+                            CloudSyncQuestion()
+                        }
                     } else {
                         list(of: visitLog.visits)
                     }
@@ -38,6 +44,7 @@ struct Journal: View {
                 && $0.matches(searchText, stadiumName: names[$0.stadiumID] ?? "")
         }
         return List {
+            if searchText.isEmpty { CloudSyncQuestion() }
             ForEach(Visit.seasons(in: shown), id: \.name) { season in
                 Section(season.name) {
                     ForEach(season.visits) { visit in
