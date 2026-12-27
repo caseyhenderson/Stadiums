@@ -92,8 +92,39 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         open.tap()
         XCTAssertTrue(app.images["Photo of Home Park"].waitForExistence(timeout: 5))
+        app.buttons["Mark as visited"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(pin.waitForExistence(timeout: 5), "Going back returns to the map")
+        XCTAssertEqual(pin.label, "Home Park, visited")
+    }
+
+    func testMapFilterAndKey() {
+        launch(favourites: [])
+        app.buttons["Map"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Visited 0"].waitForExistence(timeout: 10))
+        XCTAssertLessThanOrEqual(app.maps.firstMatch.frame.maxY, app.staticTexts["Visited 0"].frame.minY,
+                                 "The key would cover some grounds and Apple's Legal link")
+        let filter = app.buttons["Filter the map"]
+        filter.tap()
+        app.buttons["EFL League Two"].tap()
+        XCTAssertTrue(app.staticTexts["Not visited 24"].waitForExistence(timeout: 5), "The key follows the league")
+        filter.tap()
+        app.buttons["Visited"].tap()
+        XCTAssertTrue(app.staticTexts["No stadiums to show"].waitForExistence(timeout: 5))
+        XCTAssertEqual(filter.value as? String, "EFL League Two, visited")
+        app.buttons["Clear filter"].tap()
+        XCTAssertTrue(app.staticTexts["No stadiums to show"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(filter.value as? String, "All leagues")
+    }
+
+    func testMapGroupZoomsIn() {
+        launch(favourites: [])
+        app.buttons["Map"].firstMatch.tap()
+        let groups = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'stadiums, 0 visited'"))
+        XCTAssertTrue(groups.firstMatch.waitForExistence(timeout: 10))
+        let label = groups.firstMatch.label
+        groups.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)[label].waitForNonExistence(timeout: 5))
     }
 
     func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {

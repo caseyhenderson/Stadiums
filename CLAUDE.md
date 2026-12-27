@@ -35,7 +35,7 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - The favourite club is saved as its `clubID`, so never change one. A club keeps its `clubID` when it moves ground. `FavouriteClubStorage` converts the short names saved by version 2.0 and earlier.
 - A stadium with a missing field or unknown league is skipped, not shown. The tests catch this for the supplied data.
 - Links inside a `NavigationStack` must pass a value (`NavigationLink(value:)`), not hold their own screen. Mixing the two stopped stadiums opening from the full list.
-- `CountryMap` wraps UIKit's map on purpose. SwiftUI's draws every pin on top of the others.
+- `CountryMap` wraps UIKit's map on purpose. SwiftUI's draws every pin on top of the others and can't group them. The map ends where its key starts, so the key never covers a ground or Apple's "Legal" link. It moves by itself only when the league filter changes.
 - `StadiumRepository` decides which stadiums the app uses: the last good download, or `stadiumData.json` if its `version` is higher. Raise `version` by one whenever that file changes, or people with a download won't see the change.
 - Raise a stadium's `photoVersion` when its photo changes, as well as the file's `version`. `StadiumPhotos` uses a downloaded photo only if it's newer than the one in the app.
 - A downloaded set is refused unless it's complete. In the supplied file, one bad stadium is skipped instead.
