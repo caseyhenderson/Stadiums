@@ -14,7 +14,7 @@ struct Country: View {
 
     // view that brings in CountryMap
     var body: some View {
-        CountryMap(stadiums: userData.stadiums, open: open)
+        CountryMap(grounds: userData.mapGrounds, open: open)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .edgesIgnoringSafeArea(.all)
             // change if needed to .top

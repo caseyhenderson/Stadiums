@@ -92,8 +92,10 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 5))
         open.tap()
         XCTAssertTrue(app.images["Photo of Home Park"].waitForExistence(timeout: 5))
+        app.buttons["Mark as visited"].tap()
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(pin.waitForExistence(timeout: 5), "Going back returns to the map")
+        XCTAssertEqual(pin.label, "Home Park, visited")
     }
 
     func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {

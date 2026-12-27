@@ -90,7 +90,18 @@ class StadiumDataTests: XCTestCase {
     }
 
     func testEveryStadiumHasAMapPin() {
-        XCTAssertEqual(CountryMap.pins(for: stadiumData).map(\.title), stadiumData.map(\.name))
+        let grounds = stadiumData.map { MapGround(stadium: $0, status: .notVisited) }
+        XCTAssertEqual(CountryMap.pins(for: grounds).map(\.title), stadiumData.map(\.name))
+    }
+
+    func testWhiteSymbolsStandOutOnEveryPin() {
+        for status in VisitStatus.allCases {
+            var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
+            status.color.getRed(&red, green: &green, blue: &blue, alpha: nil)
+            let light = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            let contrast = 1.05 / (0.2126 * light[0] + 0.7152 * light[1] + 0.0722 * light[2] + 0.05)
+            XCTAssertGreaterThan(contrast, 4.5, status.name)
+        }
     }
 
     func testSearchFindsStadiumsByNameClubOrPlace() {
@@ -237,6 +248,20 @@ class FavouritesTests: XCTestCase {
     func testOldVisitsToReturningGroundsCountAgain() {
         defaults.set([1021, 1044], forKey: FavouritesStorage.key)
         XCTAssertEqual(Set(makeUserData().favourites.map(\.name)), ["Boundary Park", "Spotland"])
+    }
+
+    func testMapPinsShowWhatHasBeenVisited() {
+        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        let stadium = stadiumData[0]
+        func ground() -> MapGround? { userData.mapGrounds.first { $0.stadium == stadium } }
+        XCTAssertEqual(ground()?.statusText, "Not visited")
+        userData.toggleWantToVisit(stadium)
+        XCTAssertEqual(ground()?.status, .wantToVisit)
+        userData.setVisited(true, stadiumID: stadium.id)
+        XCTAssertEqual(ground()?.statusText, "Visited")
+        userData.toggleWantToVisit(stadium)
+        XCTAssertEqual(ground()?.status, .visited)
+        XCTAssertEqual(ground()?.statusText, "Visited, want to return")
     }
 
     func testUsesTheStadiumsItIsGiven() throws {

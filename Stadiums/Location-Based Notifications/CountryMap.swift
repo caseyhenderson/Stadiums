@@ -10,35 +10,96 @@ import SwiftUI
 import MapKit
 
 
+/// How far someone has got with a stadium. The colours and symbols match the buttons on its screen.
+enum VisitStatus: CaseIterable {
+    case visited, wantToVisit, notVisited
+
+    var name: String {
+        switch self {
+        case .visited: "Visited"
+        case .wantToVisit: "Want to visit"
+        case .notVisited: "Not visited"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .visited: "checkmark"
+        case .wantToVisit: "bookmark.fill"
+        case .notVisited: "mappin"
+        }
+    }
+
+    /// Dark enough for a white symbol to stand out, which the system's green and grey aren't.
+    var color: UIColor {
+        switch self {
+        case .visited: UIColor(red: 0.08, green: 0.50, blue: 0.22, alpha: 1)
+        case .wantToVisit: UIColor(red: 0.00, green: 0.40, blue: 0.85, alpha: 1)
+        case .notVisited: UIColor(red: 0.42, green: 0.42, blue: 0.45, alpha: 1)
+        }
+    }
+}
+
+/// A stadium and what its pin should show.
+struct MapGround: Hashable {
+    let stadium: Stadium
+    let status: VisitStatus
+    /// Visited, and on Want to visit for another trip.
+    var wantsToReturn = false
+
+    var statusText: String { wantsToReturn ? "Visited, want to return" : status.name }
+}
+
+extension UserData {
+    var mapGrounds: [MapGround] {
+        stadiums.map { stadium in
+            let isWanted = wantsToVisit(stadium)
+            guard isFavourite(stadium) else {
+                return MapGround(stadium: stadium, status: isWanted ? .wantToVisit : .notVisited)
+            }
+            return MapGround(stadium: stadium, status: .visited, wantsToReturn: isWanted)
+        }
+    }
+}
+
 /// This wraps UIKit's map because SwiftUI's draws every pin at once, piled on top of each other. This one hides
 /// overlapping pins until there's room.
 struct CountryMap: UIViewRepresentable {
-    var stadiums: [Stadium]
+    var grounds: [MapGround]
     /// Called when someone taps the button on a pin's label.
     var open: (Stadium) -> Void = { _ in }
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(frame: .zero)
         map.delegate = context.coordinator
-        map.addAnnotations(Self.pins(for: stadiums))
-        if let region = Self.region(for: stadiums) { map.setRegion(region, animated: false) }
+        map.addAnnotations(Self.pins(for: grounds))
+        if let region = Self.region(for: grounds.map(\.stadium)) { map.setRegion(region, animated: false) }
         return map
     }
 
-    /// The map stays open in its tab, so it has to follow a newly downloaded set of stadiums.
+    /// The map stays open in its tab, so it has to follow new visits and a newly downloaded set of stadiums.
     /// Setting the region here would move the map back while someone is using it.
     func updateUIView(_ map: MKMapView, context: Context) {
-        let pins = map.annotations.compactMap { $0 as? StadiumPin }
-        guard Set(pins.map(\.stadium)) != Set(stadiums) else { return }
-        map.removeAnnotations(pins)
-        map.addAnnotations(Self.pins(for: stadiums))
+        var new = Dictionary(uniqueKeysWithValues: grounds.map { ($0.stadium, $0) })
+        var old: [StadiumPin] = []
+        for pin in map.annotations.compactMap({ $0 as? StadiumPin }) {
+            guard let ground = new.removeValue(forKey: pin.ground.stadium) else {
+                old.append(pin)
+                continue
+            }
+            guard ground != pin.ground else { continue }
+            // Changed in place, so an open label stays open.
+            pin.ground = ground
+            if let view = map.view(for: pin) { Coordinator.style(view, for: pin) }
+        }
+        map.removeAnnotations(old)
+        map.addAnnotations(Self.pins(for: Array(new.values)))
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(open: open) }
 
-    /// One pin for each stadium. They're replaced only when the stadiums change.
-    static func pins(for stadiums: [Stadium]) -> [StadiumPin] {
-        stadiums.map(StadiumPin.init)
+    static func pins(for grounds: [MapGround]) -> [StadiumPin] {
+        grounds.map(StadiumPin.init)
     }
 
     /// An area that shows every stadium, with a little space around them.
@@ -64,33 +125,45 @@ struct CountryMap: UIViewRepresentable {
                 withIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier, for: annotation)
             view.canShowCallout = true
             let button = UIButton(type: .detailDisclosure)
-            button.accessibilityLabel = "Open \(pin.stadium.name)"
+            button.accessibilityLabel = "Open \(pin.ground.stadium.name)"
             view.rightCalloutAccessoryView = button
+            Self.style(view, for: pin)
             return view
+        }
+
+        static func style(_ view: MKAnnotationView, for pin: StadiumPin) {
+            guard let marker = view as? MKMarkerAnnotationView else { return }
+            marker.markerTintColor = pin.ground.status.color
+            marker.glyphImage = UIImage(systemName: pin.ground.status.symbol)
+            marker.accessibilityLabel = "\(pin.ground.stadium.name), \(pin.ground.statusText.lowercased())"
         }
 
         func mapView(_ mapView: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
             guard let pin = view.annotation as? StadiumPin else { return }
-            open(pin.stadium)
+            open(pin.ground.stadium)
         }
     }
 }
 
 final class StadiumPin: MKPointAnnotation {
-    let stadium: Stadium
+    var ground: MapGround { didSet { describe() } }
 
-    init(_ stadium: Stadium) {
-        self.stadium = stadium
+    init(_ ground: MapGround) {
+        self.ground = ground
         super.init()
-        coordinate = stadium.locationCoordinate
-        title = stadium.name
-        subtitle = stadium.club
+        coordinate = ground.stadium.locationCoordinate
+        title = ground.stadium.name
+        describe()
+    }
+
+    private func describe() {
+        subtitle = "\(ground.stadium.club) · \(ground.statusText)"
     }
 }
 
 struct CountryMap_Previews: PreviewProvider {
     static var previews: some View {
-        CountryMap(stadiums: UserData().stadiums)
+        CountryMap(grounds: UserData().mapGrounds)
     }
 }
 
