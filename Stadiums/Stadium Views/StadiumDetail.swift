@@ -16,16 +16,15 @@ struct StadiumDetail: View {
         @Environment(VisitLog.self) private var visitLog: VisitLog?
         var stadium: Stadium
 
-        /// Compact when an iPhone is on its side.
-        @Environment(\.verticalSizeClass) private var height
         /// Regular on an iPad, unless it's sharing the screen.
         @Environment(\.horizontalSizeClass) private var width
         @State private var form: VisitForm.Subject?
         @State private var isConfirmingDelete = false
 
-        /// Shorter on an iPhone's side, so the stadium's name shows without scrolling.
-        private var mapHeight: CGFloat {
-            height == .compact ? 160 : width == .regular ? 480 : 300
+        /// Swiping on the map moves the map, not the page. So it always leaves most of the screen free for scrolling,
+        /// even with an iPhone or iPad on its side, or in a small window.
+        private func mapHeight(in available: CGFloat) -> CGFloat {
+            min(max(available * 0.4, 160), width == .regular ? 480 : 300)
         }
 
         var body: some View {
@@ -123,7 +122,7 @@ struct StadiumDetail: View {
                  // again change to .top if necessary still deciding
                  // also could set fixed height???????
                     .frame(maxWidth: .infinity)
-                    .frame(height: mapHeight)
+                    .containerRelativeFrame(.vertical) { available, _ in mapHeight(in: available) }
             // image of stadium, cropped to be a nice circle.
                 CircleImage(image: stadium.image(.large))
                     .offset(y: -130)

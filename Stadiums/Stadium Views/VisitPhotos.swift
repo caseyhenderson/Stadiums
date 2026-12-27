@@ -151,6 +151,8 @@ struct VisitPhotosSection: View {
     private func add(_ items: [PhotosPickerItem]) async {
         isLoading = true
         failures = 0
+        // The keyboard comes back when the picker closes, and would cover the new photos.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         // One at a time, as full-size photos use a lot of memory.
         for item in items {
             if let original = try? await item.loadTransferable(type: Data.self),

@@ -337,19 +337,43 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
     }
 
+    /// The map takes swipes itself, so it must leave room to scroll the page.
+    func testStadiumPageScrollsInLandscape() {
+        launch(favourites: [])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let featured = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Featured stadium'")).firstMatch
+        XCTAssertTrue(featured.waitForExistence(timeout: 5))
+        featured.tap()
+        tap(app.buttons["Log a visit"])
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+    }
+
     // MARK: - Helpers
 
     /// Scrolls to it first if it's off the screen.
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 5))
-        for _ in 0..<5 where !element.isHittable { app.swipeUp() }
+        reveal(element)
         element.tap()
+    }
+
+    /// Forms only create the rows near the screen, so this looks further down, then back up.
+    private func reveal(_ element: XCUIElement) {
+        _ = element.waitForExistence(timeout: 3)
+        for _ in 0..<8 where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
+        for _ in 0..<12 where !(element.exists && element.isHittable) { scroll(from: 0.45, to: 0.75) }
+        XCTAssertTrue(element.exists && element.isHittable, "Couldn't find \(element)")
+    }
+
+    /// Starts near the middle, clear of the tab bar, the keyboard and a stadium's map, which all take swipes themselves.
+    private func scroll(from start: CGFloat, to end: CGFloat) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
     }
 
     private func type(_ text: String, into field: String) {
         let field = app.textFields[field]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        for _ in 0..<5 where !field.isHittable { app.swipeUp() }
+        reveal(field)
         field.tap()
         field.typeText(text)
     }

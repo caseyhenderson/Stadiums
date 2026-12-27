@@ -51,7 +51,7 @@ struct Journal: View {
         .overlay {
             if shown.isEmpty { ContentUnavailableView.search(text: searchText) }
         }
-        .searchable(text: $searchText, prompt: "Stadium, team, person or note")
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Stadium, team, person or note")
         .toolbar {
             if !teams.isEmpty {
                 Menu {

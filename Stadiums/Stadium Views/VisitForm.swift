@@ -135,6 +135,8 @@ private struct TeamField: View {
                         // The smallest size that's easy to tap.
                         .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                         .contentShape(Rectangle())
+                        // Reaches into the space around the row instead of making it taller.
+                        .padding(.vertical, -11)
                 }
                 .accessibilityLabel("Choose \(title.lowercased())")
             }
