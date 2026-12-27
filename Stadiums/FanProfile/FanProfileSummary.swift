@@ -42,6 +42,7 @@ struct FanProfileSummary: View {
                 VStack(alignment: .leading) {
                     Text("Overall Progress")
                         .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal)
                     
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -56,6 +57,7 @@ struct FanProfileSummary: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("League Progress")
                         .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal)
                     
                     // League Completion Badges
@@ -89,6 +91,7 @@ struct FanProfileSummary: View {
                                     color: getColorForLeague(progress.category)
                                 )
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                     .padding(.horizontal)
@@ -157,7 +160,7 @@ struct LeagueProgress {
     }
     
     var description: String {
-        return "\(completed)/\(total) \(category.rawValue) stadiums"
+        return "\(completed) of \(total)"
     }
 }
 

@@ -12,6 +12,7 @@ struct StadiumList: View {
     @Environment(UserData.self) var userData
     @State private var viewIndex = 0
     @State private var sortOption = SortOption.name
+    @State private var searchText = ""
     
     private var chosenStadiums: [Stadium] {
         switch viewIndex {
@@ -24,7 +25,7 @@ struct StadiumList: View {
     // Computed property to get sorted and sectioned stadiums
     private var sectionedStadiums: [(Stadium.Category, [Stadium])] {
         // Sort stadiums based on selected option
-        let sortedStadiums = chosenStadiums.sorted { stadium1, stadium2 in
+        let sortedStadiums = chosenStadiums.filter { $0.matches(searchText) }.sorted { stadium1, stadium2 in
             switch sortOption {
             case .name:
                 return stadium1.name < stadium2.name
@@ -46,57 +47,87 @@ struct StadiumList: View {
     }
     
     var body: some View {
-        VStack {
-            // Platform-specific picker style
+        Group {
             #if os(watchOS)
-            Picker(selection: $viewIndex, label: Text("")) {
-                Text("Stadiums").tag(0)
-                Text("Visited").tag(1)
-            }
-            .pickerStyle(DefaultPickerStyle())
-            #else
-            Picker(selection: $viewIndex, label: Text("")) {
-                Text("Stadiums").tag(0)
-                Text("Visited").tag(1)
-                Text("Want to visit").tag(2)
-            }
-            .pickerStyle(SegmentedPickerStyle())
-            .padding(.horizontal)
-            #endif
-            
-            // Sort option picker
-            #if os(watchOS)
-            Picker(selection: $sortOption, label: Text("Sort by")) {
-                ForEach(SortOption.allCases, id: \.self) { option in
-                    Text(option.rawValue).tag(option)
-                }
-            }
-            .pickerStyle(DefaultPickerStyle())
-            .padding(.horizontal)
-            #else
-            Picker(selection: $sortOption, label: Text("Sort by")) {
-                ForEach(SortOption.allCases, id: \.self) { option in
-                    Text(option.rawValue).tag(option)
-                }
-            }
-            .pickerStyle(SegmentedPickerStyle())
-            .padding(.horizontal)
-            #endif
-
-            // Sectioned list
+            // The pickers scroll with the list, as they'd fill half the screen.
             List {
-                ForEach(sectionedStadiums, id: \.0) { section in
-                    Section(header: Text(section.0.rawValue)) {
-                        ForEach(section.1, id: \.id) { stadium in
-                            NavigationLink(value: stadium) {
-                                SlimStadium(stadium: stadium)
-                            }
-                        }
+                Section {
+                    showPicker
+                    sortPicker
+                }
+                .pickerStyle(.navigationLink)
+
+                if chosenStadiums.isEmpty {
+                    emptyMessage
+                        .listRowBackground(Color.clear)
+                } else {
+                    sections
+                }
+            }
+            #else
+            VStack {
+                Group {
+                    showPicker
+                    sortPicker
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
+                if chosenStadiums.isEmpty {
+                    emptyMessage
+                } else if sectionedStadiums.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                } else {
+                    List { sections }
+                }
+            }
+            #endif
+        }
+        .navigationTitle("Stadiums")
+        #if os(iOS)
+        .searchable(text: $searchText, prompt: "Name, club or place")
+        #endif
+        // On iPad and watch, a large title slides over the first picker, which then misses taps.
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var showPicker: some View {
+        Picker("Show", selection: $viewIndex) {
+            Text("Stadiums").tag(0)
+            Text("Visited").tag(1)
+            Text("Want to visit").tag(2)
+        }
+    }
+
+    private var sortPicker: some View {
+        Picker("Sort by", selection: $sortOption) {
+            ForEach(SortOption.allCases, id: \.self) { option in
+                Text(option.rawValue).tag(option)
+            }
+        }
+    }
+
+    private var sections: some View {
+        ForEach(sectionedStadiums, id: \.0) { section in
+            Section(header: Text(section.0.rawValue)) {
+                ForEach(section.1, id: \.id) { stadium in
+                    NavigationLink(value: stadium) {
+                        // Without the county, sorting by it looks random.
+                        SlimStadium(stadium: stadium, showsCounty: sortOption == .county)
                     }
                 }
             }
         }
-        .navigationTitle("Stadiums")
+    }
+
+    @ViewBuilder private var emptyMessage: some View {
+        if viewIndex == 1 {
+            ContentUnavailableView("No visits yet", systemImage: "checkmark.circle",
+                                   description: Text("Open a stadium and mark it as visited to see it here."))
+        } else {
+            ContentUnavailableView("Nothing on your list yet", systemImage: "bookmark",
+                                   description: Text("Open a stadium and add it to Want to visit to see it here."))
+        }
     }
 }
 

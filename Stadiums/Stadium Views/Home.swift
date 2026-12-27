@@ -12,13 +12,12 @@ struct CategoryHome: View {
     }
 
     @Environment(UserData.self) private var userData
+    /// The screens open now. Adding a stadium opens it.
+    @State private var path = NavigationPath()
 
     // sorts the stadiums into their categories
-    var categories: [String: [Stadium]] {
-        Dictionary(
-            grouping: userData.stadiums,
-            by: { $0.category.rawValue }
-        )
+    var categories: [Stadium.Category: [Stadium]] {
+        Dictionary(grouping: userData.stadiums, by: \.category)
     }
     // featured
     var featured: [Stadium] {
@@ -26,17 +25,19 @@ struct CategoryHome: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 // Featured Stadiums.
-                FeaturedStadiums(stadiums: featured)
-                    .scaledToFill()
-                    .frame(height: 200)
-                    .clipped()
-                    .listRowInsets(EdgeInsets())
+                if let stadium = featured.first {
+                    FeaturedStadium(stadium: stadium) { path.append(stadium) }
+                        .listRowInsets(EdgeInsets())
+                }
                 // sorts categories
-                ForEach(categories.keys.sorted(), id: \.self) { key in
-                    CategoryRow(categoryName: key, items: self.categories[key] ?? [])
+                // In the same order as the full list and the profile.
+                ForEach(Stadium.Category.allCases, id: \.self) { category in
+                    if let stadiums = categories[category] {
+                        CategoryRow(categoryName: category.rawValue, items: stadiums)
+                    }
                 }
                 .listRowInsets(EdgeInsets())
                 // gateway to the full list
@@ -55,7 +56,7 @@ struct CategoryHome: View {
             }
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {
-                case .map: Country()
+                case .map: Country { path.append($0) }
                 case .profile: ProfileHost()
                 case .allStadiums: StadiumList()
                 }
@@ -66,10 +67,35 @@ struct CategoryHome: View {
     }
 }
 
-struct FeaturedStadiums: View {
-    var stadiums: [Stadium]
+/// A button rather than a link, as a list would add an arrow beside the photo.
+struct FeaturedStadium: View {
+    var stadium: Stadium
+    var open: () -> Void
+
     var body: some View {
-        stadiums.first?.image(.large).resizable()
+        Button(action: open) {
+            stadium.image(.large)
+                .resizable()
+                .scaledToFill()
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .frame(height: 200)
+                .clipped()
+                .overlay(alignment: .bottomLeading) {
+                    Text(stadium.name)
+                        .font(.title2.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 15)
+                        .padding(.top, 30)
+                        .padding(.bottom, 10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // Keeps the name readable over any photo.
+                        .background(LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+                }
+                // The parts of the photo that are cut off still take taps otherwise.
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Featured stadium: \(stadium.name)")
     }
 }
 

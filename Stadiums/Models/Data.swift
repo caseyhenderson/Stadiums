@@ -12,17 +12,7 @@ import CoreLocation
 import ImageIO
 
 /// The stadiums supplied with the app. Screens should read `UserData.stadiums` instead, so they can be given others.
-let stadiumData: [Stadium] = {
-    guard let file = Bundle.main.url(forResource: "stadiumData", withExtension: "json"),
-          let data = try? Data(contentsOf: file) else { return [] }
-    return decodeStadiums(from: data)
-}()
-
-/// Skips any stadium that can't be read, such as one in an unknown league, and keeps the rest.
-func decodeStadiums(from data: Data) -> [Stadium] {
-    let records = try? JSONDecoder().decode([Skippable<Stadium>].self, from: data)
-    return records?.compactMap(\.value) ?? []
-}
+let stadiumData = StadiumRelease.bundled.stadiums
 
 /// Lets one damaged record in a list be skipped without losing the others.
 struct Skippable<Value: Decodable>: Decodable {
@@ -53,26 +43,23 @@ final class ImageStore {
         return cache
     }()
 
-    func image(name: String, size: PhotoSize, label: String) -> Image {
-        let image = cachedImage(name: name, size: size) ?? Self.placeholder
+    func image(at file: URL?, size: PhotoSize, label: String) -> Image {
+        let image = file.flatMap { cachedImage(at: $0, size: size) } ?? Self.placeholder
         return Image(image, scale: CGFloat(image.width) / Self.naturalWidth, label: Text(label))
     }
 
-    private func cachedImage(name: String, size: PhotoSize) -> CGImage? {
-        let key = "\(name)-\(size.rawValue)" as NSString
+    private func cachedImage(at file: URL, size: PhotoSize) -> CGImage? {
+        let key = "\(file.path)-\(size.rawValue)" as NSString
         if let image = images.object(forKey: key) { return image }
-        guard let image = Self.loadImage(name: name, size: size) else { return nil }
+        guard let image = Self.loadImage(at: file, size: size) else { return nil }
         images.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
         return image
     }
 
     /// Returns nil if the photo is missing or damaged, so the caller can show the placeholder.
     /// A photo smaller than `size` is loaded as it is, never enlarged.
-    static func loadImage(name: String, size: PhotoSize) -> CGImage? {
-        guard
-            let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
-            let source = CGImageSourceCreateWithURL(url as NSURL, nil)
-        else { return nil }
+    static func loadImage(at file: URL, size: PhotoSize) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(file as NSURL, nil) else { return nil }
         return CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceThumbnailMaxPixelSize: size.rawValue

@@ -1,4 +1,27 @@
-[
+{
+"version": 1,
+"stadiums": [
+    
+    {
+        "name": "Dean Court",
+        "category": "Premier League",
+        "city": "Bournemouth",
+        "county": "Dorset",
+        "id": 1074,
+        "isFeatured": false,
+        "club": "AFC Bournemouth",
+        "clubID": "afc-bournemouth",
+        "coordinates": {
+            "longitude": -1.838333,
+            "latitude": 50.735278
+        },
+        "imageName": "dean",
+        "photoVersion": 1,
+        "wikiLink": "https://en.wikipedia.org/wiki/Dean_Court",
+        "credit": "Photo: Mr Ignavy, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=165488308",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
     
     {
         "name": "Emirates Stadium",
@@ -14,8 +37,11 @@
             "latitude": 51.554861
         },
         "imageName": "emirates",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Emirates_Stadium",
-        "credit": "Emirates Stadium by Julian Osley, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=14439838"
+        "credit": "Photo: Julian Osley, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=14439838",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -32,26 +58,11 @@
             "latitude": 52.509167
         },
         "imageName": "villa",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Villa_Park",
-        "credit": "Villa Park by Ian Wilson from London, England - Villa Park, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=3992217"
-    },
-    
-    {
-        "name": "Dean Court",
-        "category": "Premier League",
-        "city": "Bournemouth",
-        "county": "Dorset",
-        "id": 1074,
-        "isFeatured": false,
-        "club": "AFC Bournemouth",
-        "clubID": "afc-bournemouth",
-        "coordinates": {
-            "longitude": -1.838333,
-            "latitude": 50.735278
-        },
-        "imageName": "dean",
-        "wikiLink": "https://en.wikipedia.org/wiki/Dean_Court",
-        "credit": "Dean Court by Mr Ignavy, CC BY-SA 2.0, cropped, https://commons.wikimedia.org/w/index.php?curid=165488308"
+        "credit": "Photo: Ian Wilson from London, England, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=3992217",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -68,8 +79,11 @@
             "latitude": 51.4908
         },
         "imageName": "brentfordcommunity",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Brentford_Community_Stadium",
-        "credit": "Brentford Community Stadium by AndyScott, CC BY-SA 4.0, cropped, https://commons.wikimedia.org/w/index.php?curid=139705735"
+        "credit": "Photo: AndyScott, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=139705735",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -86,8 +100,11 @@
             "latitude": 50.861822
         },
         "imageName": "amex",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Falmer_Stadium",
-        "credit": "The Amex Stadium by Dominic Alves from Brighton, England. Uploaded by Kafuffle, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=16030098"
+        "credit": "Photo: Dominic Alves from Brighton, England, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=16030098",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -104,8 +121,11 @@
             "latitude": 51.481667
         },
         "imageName": "stamford",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Stamford_Bridge_(stadium)",
-        "credit": "Stamford Bridge by Vespa125125CFC at English Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=19208906"
+        "credit": "Photo: Vespa125125CFC, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=19208906",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -122,8 +142,11 @@
             "latitude": 52.448056
         },
         "imageName": "coventry",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Coventry_Building_Society_Arena",
-        "credit": "By Officially Mr X at English Wikipedia, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=61642745"
+        "credit": "Photo: Officially Mr X, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=61642745",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -140,8 +163,11 @@
             "latitude": 51.398333
         },
         "imageName": "selhurst",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Selhurst_Park",
-        "credit": "Selhurst Park by Rockybiggs - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=38703623"
+        "credit": "Photo: Rockybiggs, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=38703623",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -158,8 +184,11 @@
             "latitude": 53.4251
         },
         "imageName": "bramleymoore",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Hill_Dickinson_Stadium",
-        "credit": "Hill Dickinson Stadium by Tomsk Toffee, CC BY-SA 4.0, cropped, https://commons.wikimedia.org/w/index.php?curid=192670972"
+        "credit": "Photo: Tomsk Toffee, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=192670972",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -176,8 +205,11 @@
             "latitude": 51.474911
         },
         "imageName": "craven",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Craven_Cottage",
-        "credit": "Craven Cottage by Kenneth Yarham, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=13432029"
+        "credit": "Photo: Kenneth Yarham, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13432029",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -194,8 +226,11 @@
             "latitude": 53.745943
         },
         "imageName": "kcom",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/KCOM_Stadium",
-        "credit": "KCOM Stadium by Kai Connell - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=67244489"
+        "credit": "Photo: Kai Connell, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=67244489",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -212,8 +247,11 @@
             "latitude": 52.054967
         },
         "imageName": "portman",
+        "photoVersion": 1,
          "wikiLink": "https://en.wikipedia.org/wiki/Portman_Road",
-         "credit": "Portman Road by John Fielding from Norwich, UK - ipswich football ground, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=43893138"
+         "credit": "Photo: John Fielding from Norwich, UK, CC BY 2.0, cropped",
+         "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=43893138",
+         "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
         
     },
     
@@ -231,8 +269,11 @@
             "latitude": 53.777846
         },
         "imageName": "leeds",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Elland_Road",
-        "credit": "Elland Road by Auz - originally posted to Flickr as Elland road pre-kick off, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=5861792"
+        "credit": "Photo: Auz, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=5861792",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -249,8 +290,11 @@
             "latitude": 53.430833
         },
         "imageName": "anfield",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Anfield",
-        "credit": "Anfield by Ruaraidh Gillies - The revamped Main Stand Anfield, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=56997857"
+        "credit": "Photo: Ruaraidh Gillies, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=56997857",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -267,8 +311,11 @@
             "latitude": 53.483056
         },
         "imageName": "etihad",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/City_of_Manchester_Stadium",
-        "credit": "Etihad Stadium by Profile - Etihad Stadium, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=49267698"
+        "credit": "Photo: Cléria De Souza, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=49267698",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -285,8 +332,11 @@
             "latitude": 53.463056
         },
         "imageName": "OT",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Old_Trafford",
-        "credit": "Old Trafford by MulaMiszcu on Pixabay https://pixabay.com/photos/old-trafford-manchester-united-1959155/"
+        "credit": "Photo: MulaMiszczu (Pixabay), CC0",
+        "sourceURL": "https://pixabay.com/photos/old-trafford-manchester-united-1959155/",
+        "licenceURL": "https://creativecommons.org/publicdomain/zero/1.0/"
         
     },
     
@@ -304,8 +354,10 @@
             "latitude": 54.975556
         },
         "imageName": "SJP",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/St_James%27_Park",
-        "credit": "St James' Park by Joe89316 - Own work, Public Domain, https://commons.wikimedia.org/w/index.php?curid=11403252"
+        "credit": "Photo: Joe89316, Public domain",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=11403252"
     },
     
     {
@@ -322,8 +374,11 @@
             "latitude": 52.939234
         },
         "imageName": "nottsF",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/City_Ground",
-        "credit": "City Ground by By mattbuck (category) - Own work by mattbuck. CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=20800762"
+        "credit": "Photo: mattbuck, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=20800762",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -340,8 +395,11 @@
             "latitude": 54.914931
         },
         "imageName": "sunderland",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Stadium_of_Light",
-        "credit": "Stadium of Light by Mrs Logic - Stadium of Light, Sunderland, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=18444034"
+        "credit": "Photo: Mrs Logic, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=18444034",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -358,8 +416,11 @@
             "latitude": 51.604444
         },
         "imageName": "ths",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Tottenham_Hotspur_Stadium",
-        "credit": "Tottenham Hotspur Stadium by Bluejam - Self-photographed, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=78153606"
+        "credit": "Photo: Bluejam, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=78153606",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -376,8 +437,11 @@
             "latitude": 52.475652
         },
         "imageName": "standrews",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/St_Andrew%27s_(stadium)",
-        "credit": "St Andrew's Stadium by Struway - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=7129371"
+        "credit": "Photo: Struway, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=7129371",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -394,8 +458,11 @@
             "latitude": 53.728613
         },
         "imageName": "ewood",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Ewood_Park",
-        "credit": "Ewood Park By Ronnie Macdonald from Chelmsford, United Kingdom - Ewood Park 1Uploaded by Kafuffle, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=16845652"
+        "credit": "Photo: Ronnie Macdonald from Chelmsford, United Kingdom, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=16845652",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
         
     },
     
@@ -413,8 +480,11 @@
             "latitude": 53.579818
         },
         "imageName": "bolton",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/University_of_Bolton_Stadium",
-        "credit": "University of Bolton Stadium by Mark Hammond from London, England - Reebok Stadium, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=2430922"
+        "credit": "Photo: Mark Hammond from London, England, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=2430922",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -431,8 +501,11 @@
             "latitude": 51.440122
         },
         "imageName": "ashton",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Ashton_Gate_(stadium)",
-        "credit": "Ashton Gate by Bailey8891 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=80969472"
+        "credit": "Photo: Bailey8891, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=80969472",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -449,8 +522,11 @@
             "latitude": 53.789167
         },
         "imageName": "turf",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Turf_Moor",
-        "credit": "By Adam Haworth - Turf Moor, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=13508444"
+        "credit": "Photo: Adam Haworth, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13508444",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -467,8 +543,11 @@
             "latitude": 51.472830
         },
         "imageName": "cardiff",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Cardiff_City_Stadium",
-        "credit": "Cardiff City Stadium by Jon Candy from Cardiff, Wales - Cardiff City Stadium Pitch, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=12750791"
+        "credit": "Photo: Jon Candy from Cardiff, Wales, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12750791",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -485,8 +564,11 @@
             "latitude": 51.486702
         },
         "imageName": "valley",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/The_Valley_(London)",
-        "credit": "The Valley by Mark Fosh - originally posted to Flickr as Charlton Athletic football ground, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=4584903"
+        "credit": "Photo: Mark Fosh, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=4584903",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -503,8 +585,11 @@
             "latitude": 52.914893
         },
         "imageName": "pridepark",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Pride_Park_Stadium",
-        "credit": "Pride Park By Ed6767 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=90180096"
+        "credit": "Photo: Ed6767, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=90180096",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -521,8 +606,11 @@
             "latitude": 53.218167
         },
         "imageName": "lincoln",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Sincil_Bank",
-        "credit": "LNER Stadium by Differentgravy at the English language Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=5960387"
+        "credit": "Photo: Differentgravy, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=5960387",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -539,8 +627,11 @@
             "latitude": 54.577995
         },
         "imageName": "riverside",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Riverside_Stadium",
-        "credit": "Riverside Stadium by User:Anthony Winward, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=50559911"
+        "credit": "Photo: Anthony Winward, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=50559911",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -557,8 +648,11 @@
             "latitude": 51.486053
         },
         "imageName": "den",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/The_Den",
-        "credit": "The Den By Richard Croft, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=13514006"
+        "credit": "Photo: Richard Croft, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13514006",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -575,8 +669,11 @@
             "latitude": 52.622128
         },
         "imageName": "carrow",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Carrow_Road",
-        "credit": "Carrow Road by Pierre Terre, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=6007624"
+        "credit": "Photo: Pierre Terre, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=6007624",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -593,8 +690,11 @@
             "latitude": 50.796352
         },
         "imageName": "fratton",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Fratton_Park",
-        "credit": "Fratton Park by Ben Hardinge - Flickr: DSCF0938, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=12524414"
+        "credit": "Photo: Ben Hardinge, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12524414",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -611,8 +711,11 @@
             "latitude": 53.772264
         },
         "imageName": "deepdale",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Deepdale",
-        "credit": "Deepdale by ​English Wikipedia user Hudson6dogs, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=5564115"
+        "credit": "Photo: Hudson6dogs, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=5564115",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -629,8 +732,11 @@
             "latitude": 51.509274
         },
         "imageName": "qpr",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Loftus_Road",
-        "credit": "The Kiyan Prince Foundation Stadium by Matt Churchill - Loftus Road 3, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=12232450"
+        "credit": "Photo: Matt Churchill, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12232450",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -647,8 +753,11 @@
             "latitude": 53.370278
         },
         "imageName": "bramall",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Bramall_Lane",
-        "credit": "Bramall Lane by Lewisskinner at English Wikipedia. - Transferred from en.wikipedia to Commons., CC BY-SA 2.5, https://commons.wikimedia.org/w/index.php?curid=2242895"
+        "credit": "Photo: Lewisskinner, CC BY-SA 2.5, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=2242895",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.5/"
     },
     
     {
@@ -665,8 +774,11 @@
             "latitude": 50.905833
         },
         "imageName": "SMP",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/St_Mary%27s_Stadium",
-        "credit": "St Mary's Stadium by User890899 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=68912912"
+        "credit": "Photo: User890899, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=68912912",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -683,8 +795,11 @@
             "latitude": 52.988456
         },
         "imageName": "stoke",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/bet365_Stadium",
-        "credit": "bet365 stadium by Ronnie Macdonald from Chelmsford, United Kingdom - Stoke City FC V Arsenal 09, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=12753260"
+        "credit": "Photo: Ronnie Macdonald from Chelmsford, United Kingdom, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12753260",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -701,8 +816,11 @@
             "latitude": 51.642749
         },
         "imageName": "swan",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Liberty_Stadium",
-        "credit": "Liberty Stadium by Nigel Davies, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=9162924"
+        "credit": "Photo: Nigel Davies, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=9162924",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -719,8 +837,10 @@
             "latitude": 51.649836
         },
         "imageName": "VRW",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Vicarage_Road",
-        "credit": "Vicarage Road by Jbb503 - [1] => tothe92.co.uk, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=39095198"
+        "credit": "Photo: Brakspear, Public domain",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=15978600"
     },
     
     {
@@ -737,8 +857,11 @@
             "latitude": 52.509053
         },
         "imageName": "wba",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/The_Hawthorns",
-        "credit": "The Hawthorns by Mattd1991 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=4418204"
+        "credit": "Photo: Mattd1991, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=4418204",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -755,8 +878,10 @@
             "latitude": 51.538611
         },
         "imageName": "whu",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/London_Stadium",
-        "credit": "London Stadium by EtienneSoumoy - Own work, Copyrighted free use, https://commons.wikimedia.org/w/index.php?curid=49681888"
+        "credit": "Photo: EtienneSoumoy, Copyrighted free use",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=49681888"
     },
     
     {
@@ -773,8 +898,11 @@
             "latitude": 52.590278
         },
         "imageName": "WOL",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Molineux_Stadium",
-        "credit": "By Reidmail - Taken before Wolves v Birmingham City. Previously published: https://www.geograph.org.uk/photo/5920598, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=73740696"
+        "credit": "Photo: Reidmail, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=73740696",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -791,8 +919,11 @@
             "latitude": 53.051944
         },
         "imageName": "racecourse",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Racecourse_Ground",
-        "credit": "By John Lord from Edinburgh, Scotland - Racecourse Ground, Wrexham, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=117568474"
+        "credit": "Photo: John Lord from Edinburgh, Scotland, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=117568474",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -809,8 +940,11 @@
             "latitude": 51.431364
         },
         "imageName": "ploughlane",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Plough_Lane",
-        "credit": "By Gary Heffernan - Facebook, CC BY 4.0, https://commons.wikimedia.org/w/index.php?curid=105489119"
+        "credit": "Photo: Gary Heffernan, CC BY 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=105489119",
+        "licenceURL": "https://creativecommons.org/licenses/by/4.0/"
     },
     
     {
@@ -827,8 +961,11 @@
             "latitude": 53.551732
         },
         "imageName": "oakwell",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Oakwell",
-        "credit": "Oakwell by Martin Thirkettle, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=14237213"
+        "credit": "Photo: Martin Thirkettle, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=14237213",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -845,8 +982,11 @@
             "latitude": 53.804796
         },
         "imageName": "bloomfield",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Bloomfield_Road",
-        "credit": "Bloomfield Road by Terry Robinson, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=12002379"
+        "credit": "Photo: Toby Sedgwick, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12002379",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -863,8 +1003,11 @@
             "latitude": 53.803849
         },
         "imageName": "valleyparade",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Valley_Parade",
-        "credit": "Valley Parade By David Ingham - originally posted to Flickr as P2094590, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=3824585"
+        "credit": "Photo: David Ingham, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=3824585",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -881,8 +1024,11 @@
             "latitude": 51.39
         },
         "imageName": "bromley",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Hayes_Lane",
-        "credit": "By Martin Addison, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=43942994"
+        "credit": "Photo: Martin Addison, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=43942994",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -899,8 +1045,11 @@
             "latitude": 52.821465
         },
         "imageName": "pirelli",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Pirelli_Stadium",
-        "credit": "Pirelli Stadium by Alan Slater, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=9293851"
+        "credit": "Photo: Alan Slater, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=9293851",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -917,8 +1066,11 @@
             "latitude": 52.212118
         },
         "imageName": "abbey",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Abbey_Stadium",
-        "credit": "Abbey Stadium By CU4ever - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=8685194"
+        "credit": "Photo: CU4ever, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=8685194",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
         
     },
     
@@ -936,8 +1088,10 @@
             "latitude": 53.510358
         },
         "imageName": "keepmoat",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Keepmoat_Stadium",
-        "credit": "Keepmoat Stadium by Thomas13 - Own work, Public Domain, https://commons.wikimedia.org/w/index.php?curid=9422871"
+        "credit": "Photo: Thomas13, Public domain",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=9422871"
     },
     
     {
@@ -954,8 +1108,11 @@
             "latitude": 53.654775
         },
         "imageName": "hudds",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Kirklees_Stadium",
-        "credit": "John Smith's Stadium by Peanut4 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=4549646"
+        "credit": "Photo: Peanut4, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=4549646",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -972,8 +1129,11 @@
             "latitude": 52.620278
         },
         "imageName": "kp",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/King_Power_Stadium",
-        "credit": "DougPR, Wikimedia Commons Public Domain https://commons.wikimedia.org/wiki/File:King-Power-Stadium-Leicr.jpg"
+        "credit": "Photo: DougPR, CC0",
+        "sourceURL": "https://commons.wikimedia.org/wiki/File:King-Power-Stadium-Leicr.jpg",
+        "licenceURL": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
     
     {
@@ -990,8 +1150,11 @@
             "latitude": 51.560199
         },
         "imageName": "brisbane",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Brisbane_Road",
-        "credit": "The Breyer Group Stadium by Chris Eason from London - Brisbane Road, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=13325820"
+        "credit": "Photo: Chris Eason from London, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13325820",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -1008,8 +1171,10 @@
             "latitude": 51.884172
         },
         "imageName": "luton",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Kenilworth_Road",
-        "credit": "Public Domain, https://commons.wikimedia.org/w/index.php?curid=2777519"
+        "credit": "Photo: author unknown, Public domain",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=2777519"
     },
     
     {
@@ -1026,8 +1191,11 @@
             "latitude": 53.138099
         },
         "imageName": "fieldmill",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Field_Mill",
-        "credit": "Field Mill by Number 57 - Own work, CC BY 4.0, https://commons.wikimedia.org/w/index.php?curid=61683060"
+        "credit": "Photo: Number 57, CC BY 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=61683060",
+        "licenceURL": "https://creativecommons.org/licenses/by/4.0/"
     },
     
     {
@@ -1044,8 +1212,11 @@
             "latitude": 52.009703
         },
         "imageName": "mk",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Stadium_MK",
-        "credit": "Stadium MK by Beechey604 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=47680326"
+        "credit": "Photo: Beechey604, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=47680326",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -1062,8 +1233,11 @@
             "latitude": 52.9425
         },
         "imageName": "meadow",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Meadow_Lane",
-        "credit": "By Jazza5 at en.wikipedia, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=3673596"
+        "credit": "Photo: Jazza5, CC BY 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=3673596",
+        "licenceURL": "https://creativecommons.org/licenses/by/3.0/"
     },
     
     {
@@ -1080,8 +1254,11 @@
             "latitude": 51.716471
         },
         "imageName": "kassam",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Kassam_Stadium",
-        "credit": "Kassam Stadium by Nigel Cox, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=7296231"
+        "credit": "Photo: Nigel Cox, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=7296231",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1098,8 +1275,11 @@
             "latitude": 52.564713
         },
         "imageName": "pufc",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Weston_Homes_Stadium",
-        "credit": "Weston Homes Stadium by Rodney Burton, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=9266023"
+        "credit": "Photo: Rodney Burton, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=9266023",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1116,8 +1296,11 @@
             "latitude": 50.388262
         },
         "imageName": "hpp",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Home_Park",
-        "credit": "Home Park by Roger Cornfoot, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=15194508"
+        "credit": "Photo: Roger Cornfoot, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=15194508",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1134,8 +1317,11 @@
             "latitude": 51.422394
         },
         "imageName": "mad",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Madejski_Stadium",
-        "credit": "Madejski Stadium by Forces77 - Own work, CC0, https://commons.wikimedia.org/w/index.php?curid=33202323"
+        "credit": "Photo: Forces77, CC0",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=33202323",
+        "licenceURL": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
     
     {
@@ -1152,8 +1338,11 @@
             "latitude": 53.411397
         },
         "imageName": "hills",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Hillsborough_Stadium",
-        "credit": "Hillsborough Stadium by Niallzi - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=19350837"
+        "credit": "Photo: Niallzi, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=19350837",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1170,8 +1359,11 @@
             "latitude": 51.889845
         },
         "imageName": "lamex",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Broadhall_Way",
-        "credit": "Lamex Stadium by Whittlepedia - Taken By Bernard Randall, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=7454121"
+        "credit": "Photo: Whittlepedia, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=7454121",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1188,8 +1380,11 @@
             "latitude": 53.399722
         },
         "imageName": "stockport",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Edgeley_Park",
-        "credit": "By Ceaton89 - Own work, CC BY 4.0, https://commons.wikimedia.org/w/index.php?curid=112647018"
+        "credit": "Photo: Ceaton89, CC BY 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=112647018",
+        "licenceURL": "https://creativecommons.org/licenses/by/4.0/"
     },
     
     {
@@ -1206,8 +1401,11 @@
             "latitude": 53.547686
         },
         "imageName": "dw",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/DW_Stadium",
-        "credit": "DW Stadium by Terry Robinson, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=13372736"
+        "credit": "Photo: Terry Robinson, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13372736",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1224,8 +1422,11 @@
             "latitude": 51.630337
         },
         "imageName": "wycombe",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Adams_Park",
-        "credit": "Adams Park by DipsyDave - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=16870863"
+        "credit": "Photo: DipsyDave, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=16870863",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1242,8 +1443,11 @@
             "latitude": 53.765189
         },
         "imageName": "wham",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Wham_Stadium",
-        "credit": "Wham Stadium By COYB01 - Accrington Stanley 2-3 Shrewsbury Town, football match, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=82673386"
+        "credit": "Photo: COYB01, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=82673386",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -1260,8 +1464,11 @@
             "latitude": 51.6026
         },
         "imageName": "thehive",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/The_Hive_Stadium",
-        "credit": "The Hive by Kafuffle, CC BY 4.0, cropped, https://commons.wikimedia.org/w/index.php?curid=39229188"
+        "credit": "Photo: Kafuffle, CC BY 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=39229188",
+        "licenceURL": "https://creativecommons.org/licenses/by/4.0/"
     },
     
     {
@@ -1278,8 +1485,11 @@
             "latitude": 51.486214
         },
         "imageName": "memorial",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Memorial_Stadium_(Bristol)",
-        "credit": "Memorial Stadium by Chris clements at English Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=12217226"
+        "credit": "Photo: Chris clements, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12217226",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1296,8 +1506,11 @@
             "latitude": 51.906068
         },
         "imageName": "chelt",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Whaddon_Road",
-        "credit": "Jonny-Rocks Stadium by Liamtaylor007 - Own Work, CC BY-SA 3.0, https://en.wikipedia.org/w/index.php?curid=34271067"
+        "credit": "Photo: Liamtaylor007, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://en.wikipedia.org/w/index.php?curid=34271067",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1314,8 +1527,11 @@
             "latitude": 53.253611
         },
         "imageName": "chesterfield",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/SMH_Group_Stadium",
-        "credit": "By yellow book - Chesterfield v Aldershot, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=16023019"
+        "credit": "Photo: yellow book, CC BY 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=16023019",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.0/"
     },
     
     {
@@ -1332,8 +1548,11 @@
             "latitude": 51.923152
         },
         "imageName": "ccs",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Colchester_Community_Stadium",
-        "credit": "Colchester Community Stadium by PAUL FARMER, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=13376491"
+        "credit": "Photo: PAUL FARMER, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13376491",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
         
     },
     
@@ -1351,8 +1570,11 @@
             "latitude": 51.099436
         },
         "imageName": "broadfield",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Broadfield_Stadium",
-        "credit": "Broadfield Stadium by Andrew Skudder from UK - West stand, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=13432169"
+        "credit": "Photo: Andrew Skudder from UK, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=13432169",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1369,8 +1591,11 @@
             "latitude": 53.087496
         },
         "imageName": "alexandra",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Gresty_Road",
-        "credit": "Gresty Road by Andrew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=4500142"
+        "credit": "Photo: Andrew Smith, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=4500142",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1387,8 +1612,11 @@
             "latitude": 50.730693
         },
         "imageName": "stjamese",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/St_James_Park_(Exeter)",
-        "credit": "St James Park by en:User:Rowan_Massey - Here, CC BY 2.5, https://commons.wikimedia.org/w/index.php?curid=2670726"
+        "credit": "Photo: Rowan_Massey, CC BY 2.5, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=2670726",
+        "licenceURL": "https://creativecommons.org/licenses/by/2.5/"
     },
     
     {
@@ -1405,8 +1633,11 @@
             "latitude": 53.916619
         },
         "imageName": "highbury",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Highbury_Stadium_(Fleetwood)",
-        "credit": "Highbury Stadium by David Dixon, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=20486685"
+        "credit": "Photo: David Dixon, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=20486685",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
         
     },
     
@@ -1424,8 +1655,11 @@
             "latitude": 51.384189
         },
         "imageName": "priestfield",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Priestfield_Stadium",
-        "credit": "Priestfield Stadium: The original uploader was ChrisTheDude at English Wikipedia. - Transferred from en.wikipedia to Commons by IngerAlHaosului using CommonsHelper., CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=9493498"
+        "credit": "Photo: ChrisTheDude, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=9493498",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1442,8 +1676,11 @@
             "latitude": 53.570107
         },
         "imageName": "blp",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Blundell_Park",
-        "credit": "Blundell Park By MapsMan at the English language Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=12233638"
+        "credit": "Photo: MapsMan, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12233638",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1460,8 +1697,11 @@
             "latitude": 51.588324
         },
         "imageName": "rodney",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Rodney_Parade",
-        "credit": "Rodney Parade by COYB01 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=86414875"
+        "credit": "Photo: COYB01, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=86414875",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -1478,8 +1718,10 @@
             "latitude": 52.235278
         },
         "imageName": "sixfields",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Sixfields_Stadium",
-        "credit": "By Dwadfish at English Wikipedia - Transferred from en.wikipedia to Commons by Kafuffle using CommonsHelper., Public Domain, https://commons.wikimedia.org/w/index.php?curid=12562386"
+        "credit": "Photo: Dwadfish, Public domain",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=12562386"
     },
     
     {
@@ -1496,8 +1738,11 @@
             "latitude": 53.5553
         },
         "imageName": "boundary",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Boundary_Park",
-        "credit": "By Mjm1ect Wikistadiums.org - http://www.wikistadiums.org/boundary-park/71, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=10594737"
+        "credit": "Photo: Mjm1ect Wikistadiums.org, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=10594737",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1514,8 +1759,11 @@
             "latitude": 53.049499
         },
         "imageName": "vale",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Vale_Park",
-        "credit": "Vale Park by User:Oldelpaso - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=990591"
+        "credit": "Photo: Oldelpaso, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=990591",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1532,8 +1780,11 @@
             "latitude": 53.6208
         },
         "imageName": "dale",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Spotland_Stadium",
-        "credit": "Spotland by Bill Boaden, CC BY-SA 2.0, cropped, https://commons.wikimedia.org/w/index.php?curid=14601662"
+        "credit": "Photo: Bill Boaden, CC BY-SA 2.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=14601662",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/2.0/"
     },
     
     {
@@ -1550,8 +1801,11 @@
             "latitude": 53.427038
         },
         "imageName": "rot",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/New_York_Stadium",
-        "credit": "ASSEAL New York Stadium by Rotherhamlad1983 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=20446535"
+        "credit": "Photo: Rotherhamlad1983, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=20446535",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1568,8 +1822,11 @@
             "latitude": 53.513611
         },
         "imageName": "peninsula",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Moor_Lane",
-        "credit": "Peninsula Stadium by Jonny Keen - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=77489373"
+        "credit": "Photo: Jonny Keen, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=77489373",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -1586,8 +1843,11 @@
             "latitude": 52.688444
         },
         "imageName": "shrew",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/New_Meadow",
-        "credit": "Montgomery Waters Meadow by James Humphreys - SalopianJames - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=4296129"
+        "credit": "Photo: Alice Humphreys - transatracurium, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=4296129",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1604,8 +1864,11 @@
             "latitude": 51.564459
         },
         "imageName": "countyg",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/County_Ground_(Swindon)",
-        "credit": "County Ground by User:Fl72 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=32538644"
+        "credit": "Photo: Fl72, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=32538644",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     },
     
     {
@@ -1622,8 +1885,11 @@
             "latitude": 53.373426
         },
         "imageName": "prenton",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Prenton_Park",
-        "credit": "Prenton Park by SalopianTank01 - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=38517656"
+        "credit": "Photo: SalopianTank01, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=38517656",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
         
     },
     
@@ -1641,8 +1907,10 @@
             "latitude": 52.565651
         },
         "imageName": "bescot",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Bescot_Stadium",
-        "credit": "Bescot Stadium By MikeMetaled at English Wikipedia - Transferred from en.wikipedia to Commons by Michiel1972 using CommonsHelper. Public Domain, https://commons.wikimedia.org/w/index.php?curid=11243186"
+        "credit": "Photo: MikeMetaled, Public domain",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=11243186"
     },
     
     {
@@ -1659,8 +1927,11 @@
             "latitude": 53.9847
         },
         "imageName": "yorkcommunity",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/York_Community_Stadium",
-        "credit": "York Community Stadium by DSimmonite, CC BY-SA 4.0, cropped, https://commons.wikimedia.org/w/index.php?curid=113094151"
+        "credit": "Photo: DSimmonite, CC BY-SA 4.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=113094151",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     
     {
@@ -1677,7 +1948,11 @@
             "latitude": 51.556300
         },
         "imageName": "wembley",
+        "photoVersion": 1,
         "wikiLink": "https://en.wikipedia.org/wiki/Wembley_Stadium",
-        "credit": "Wembley by Jbmg40 - Own work, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=4268970"
+        "credit": "Photo: Jbmg40, CC BY-SA 3.0, cropped",
+        "sourceURL": "https://commons.wikimedia.org/w/index.php?curid=4268970",
+        "licenceURL": "https://creativecommons.org/licenses/by-sa/3.0/"
     }
 ]
+}

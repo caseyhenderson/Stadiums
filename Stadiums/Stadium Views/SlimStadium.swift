@@ -13,6 +13,7 @@ import SwiftUI
 
 struct SlimStadium: View {
     var stadium: Stadium
+    var showsCounty = false
 
     var body: some View {
         #if os(watchOS)
@@ -37,7 +38,14 @@ struct SlimStadium: View {
     }
 
     private var name: some View {
-        Text(stadium.name + " (" + stadium.club + ")")
-            .font(.subheadline)
+        VStack(alignment: .leading) {
+            Text(stadium.name + " (" + stadium.club + ")")
+                .font(.subheadline)
+            if showsCounty {
+                Text(stadium.county)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 }

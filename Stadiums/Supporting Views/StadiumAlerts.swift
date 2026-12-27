@@ -34,8 +34,9 @@ final class StadiumAlerts {
     /// Called when permission is refused, so the switch can be turned back off.
     var onRefused: () -> Void = {}
 
-    /// Every stadium, so cancelling also covers those no longer on the user's list.
-    private let stadiums: [Stadium]
+    /// Every stadium an alert could have been set for, so cancelling also covers those no longer on the user's list
+    /// or no longer in the data.
+    private var knownIDs: Set<Int>
     private var wantToVisit: [Stadium] = []
     private let scheduler: AlertScheduler
     private let location: LocationSource
@@ -45,7 +46,8 @@ final class StadiumAlerts {
     init(stadiums: [Stadium] = stadiumData,
          scheduler: AlertScheduler = SystemAlertScheduler(),
          location: LocationSource = SystemLocationSource()) {
-        self.stadiums = stadiums
+        // The supplied set may include grounds that have left since, and an alert may still be waiting for one.
+        knownIDs = Set(stadiums.map(\.id)).union(stadiumData.map(\.id)).union(Self.departedIDs)
         self.scheduler = scheduler
         self.location = location
         location.onAccessChange = { [weak self] in self?.checkLocationAccess() }
@@ -69,6 +71,17 @@ final class StadiumAlerts {
         wantToVisit = stadiums
         guard isEnabled else { return }
         cancelAll(except: stadiums)
+        refresh()
+    }
+
+    /// Call this when newly downloaded stadiums replace the old ones.
+    func setStadiums(_ new: [Stadium], wantToVisit list: [Stadium]) {
+        knownIDs.formUnion(new.map(\.id))
+        // A stadium's place or name may have been corrected, so any that changed are cancelled and set up again.
+        let unchanged = Set(wantToVisit).intersection(list)
+        wantToVisit = list
+        guard isEnabled else { return }
+        cancelAll(except: Array(unchanged))
         refresh()
     }
 
@@ -107,8 +120,7 @@ final class StadiumAlerts {
 
     private func cancelAll(except kept: [Stadium] = []) {
         let keptIDs = Set(kept.map(\.id))
-        let everyID = stadiums.map(\.id) + Self.departedIDs
-        scheduler.remove(identifiers: everyID.filter { !keptIDs.contains($0) }.map(Self.identifier))
+        scheduler.remove(identifiers: knownIDs.subtracting(keptIDs).map(Self.identifier))
     }
 
     private func watchStadiums(near place: CLLocation) {

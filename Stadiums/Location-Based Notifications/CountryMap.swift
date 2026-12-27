@@ -14,33 +14,72 @@ import MapKit
 /// overlapping pins until there's room.
 struct CountryMap: UIViewRepresentable {
     var stadiums: [Stadium]
-    var coordinate = CLLocationCoordinate2D(latitude: 51.554861, longitude: -0.108831)
-    // setting the visible portion of the map to cover the UK (initial view, no zooming)
-    public var latDelta = 15.0
-    public var longDelta = 15.0
-    
+    /// Called when someone taps the button on a pin's label.
+    var open: (Stadium) -> Void = { _ in }
+
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(frame: .zero)
+        map.delegate = context.coordinator
         map.addAnnotations(Self.pins(for: stadiums))
-        let span = MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: longDelta)
-        map.setRegion(MKCoordinateRegion(center: coordinate, span: span), animated: false)
+        if let region = Self.region(for: stadiums) { map.setRegion(region, animated: false) }
         return map
     }
 
     // Nothing to update. Setting the region here would move the map back while someone is using it.
     func updateUIView(_ uiView: MKMapView, context: Context) {}
 
+    func makeCoordinator() -> Coordinator { Coordinator(open: open) }
+
     /// One pin for each stadium. They're added once, when the map is made, so updates don't duplicate them.
-    static func pins(for stadiums: [Stadium]) -> [MKPointAnnotation] {
-        stadiums.map { stadium in
-            let pin = MKPointAnnotation()
-            pin.coordinate = stadium.locationCoordinate
-            pin.title = stadium.name
-            pin.subtitle = stadium.club
-            return pin
+    static func pins(for stadiums: [Stadium]) -> [StadiumPin] {
+        stadiums.map(StadiumPin.init)
+    }
+
+    /// An area that shows every stadium, with a little space around them.
+    static func region(for stadiums: [Stadium]) -> MKCoordinateRegion? {
+        let latitudes = stadiums.map(\.locationCoordinate.latitude)
+        let longitudes = stadiums.map(\.locationCoordinate.longitude)
+        guard let south = latitudes.min(), let north = latitudes.max(),
+              let west = longitudes.min(), let east = longitudes.max() else { return nil }
+        return MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: (south + north) / 2, longitude: (west + east) / 2),
+            span: MKCoordinateSpan(latitudeDelta: max((north - south) * 1.2, 0.05), longitudeDelta: max((east - west) * 1.2, 0.05)))
+    }
+
+    /// Adds a button to each pin's label, and opens the stadium when it's tapped.
+    final class Coordinator: NSObject, MKMapViewDelegate {
+        private let open: (Stadium) -> Void
+
+        init(open: @escaping (Stadium) -> Void) { self.open = open }
+
+        func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            guard let pin = annotation as? StadiumPin else { return nil }
+            let view = mapView.dequeueReusableAnnotationView(
+                withIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier, for: annotation)
+            view.canShowCallout = true
+            let button = UIButton(type: .detailDisclosure)
+            button.accessibilityLabel = "Open \(pin.stadium.name)"
+            view.rightCalloutAccessoryView = button
+            return view
+        }
+
+        func mapView(_ mapView: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
+            guard let pin = view.annotation as? StadiumPin else { return }
+            open(pin.stadium)
         }
     }
-    
+}
+
+final class StadiumPin: MKPointAnnotation {
+    let stadium: Stadium
+
+    init(_ stadium: Stadium) {
+        self.stadium = stadium
+        super.init()
+        coordinate = stadium.locationCoordinate
+        title = stadium.name
+        subtitle = stadium.club
+    }
 }
 
 struct CountryMap_Previews: PreviewProvider {

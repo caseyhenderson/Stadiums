@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+
 struct ProfileEditor: View {
     @Binding var profile: Profile
     @Binding var club: Club
@@ -19,52 +20,36 @@ struct ProfileEditor: View {
         return clubs.contains(saved) ? clubs : clubs + [saved]
     }
 
-//    var dateRange: ClosedRange<Date> {
-//        let min = Calendar.current.date(byAdding: .year, value: -1, to: profile.goalDate)!
-//        let max = Calendar.current.date(byAdding: .year, value: 1, to: profile.goalDate)!
-//        return min...max
-//    }
-    
     var body: some View {
         List {
-            Text("Fav Club: \(club.name)")
-            // now: somehow pass this to the other view
             HStack {
                 Text("Username").bold()
                 Divider()
                 TextField("Username", text: $profile.fanname)
             }
-            
+
             Toggle(isOn: $profile.notificationPreference) {
                 Text("Enable Notifications")
             }
+
             VStack(alignment: .leading, spacing: 20) {
                 Text("Favourite Club").bold()
 
-                Picker("", selection: $club) {
+                Picker("Favourite Club", selection: $club) {
                     ForEach(clubs) { club in
                         Text(club.name).tag(club)
                     }
                 }
-                .pickerStyle(WheelPickerStyle())
+                .pickerStyle(.wheel)
+                .labelsHidden()
             }
-            .padding(.top)
-            
-//            VStack(alignment: .leading, spacing: 20) {
-//                Text("Goal Date").bold()
-//                DatePicker(
-//                    "Goal Date",
-//                    selection: $profile.goalDate,
-//                    in: dateRange,
-//                    displayedComponents: .date)
-//            }
             .padding(.top)
         }
     }
 }
+
 struct ProfileEditor_Previews: PreviewProvider {
     static var previews: some View {
         ProfileEditor(profile: .constant(.default), club: .constant(.default)).environment(UserData())
     }
 }
-

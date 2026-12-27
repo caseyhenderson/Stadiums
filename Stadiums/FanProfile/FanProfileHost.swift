@@ -10,47 +10,54 @@
 import SwiftUI
 
 struct ProfileHost: View {
-    @Environment(\.editMode) var mode
-    @Environment(UserData.self) var userData
-    @State var draftProfile = Profile.default
+    @Environment(UserData.self) private var userData
+    @State private var isEditing = false
+    @State private var draftProfile = Profile.default
     @State private var draftClub = Club.default
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack {
-                if self.mode?.wrappedValue == .active {
-                    Button("Cancel") {
-                        self.draftProfile = self.userData.profile
-                        self.draftClub = self.userData.favouriteClub
-                        self.mode?.animation().wrappedValue = .inactive
-                    }
-                }
-                
-                Spacer()
-                
-                EditButton()
-            }
-            
-            if self.mode?.wrappedValue == .inactive {
-                FanProfileSummary(profile: userData.profile)
-            } else {
+        Group {
+            if isEditing {
                 ProfileEditor(profile: $draftProfile, club: $draftClub)
-                    .onAppear {
-                        self.draftProfile = self.userData.profile
-                        self.draftClub = self.userData.favouriteClub
-                    }
-                    .onDisappear {
-                        self.userData.setFavouriteClub(self.draftClub)
-                        self.userData.profile = self.draftProfile
-                    }
+            } else {
+                FanProfileSummary(profile: userData.profile)
             }
         }
-        .padding()
+        .navigationTitle("Profile")
+        .navigationBarTitleDisplayMode(.inline)
+        // Cancel takes the place of the back button, so leaving always means choosing whether to save.
+        .navigationBarBackButtonHidden(isEditing)
+        .toolbar {
+            if isEditing {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isEditing = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", action: save)
+                }
+            } else {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit", action: edit)
+                }
+            }
+        }
+    }
+
+    private func edit() {
+        draftProfile = userData.profile
+        draftClub = userData.favouriteClub
+        isEditing = true
+    }
+
+    private func save() {
+        userData.setFavouriteClub(draftClub)
+        userData.profile = draftProfile
+        isEditing = false
     }
 }
 
 struct ProfileHost_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileHost().environment(UserData()).environment(StadiumAlerts())
+        NavigationStack { ProfileHost() }.environment(UserData()).environment(StadiumAlerts())
     }
 }

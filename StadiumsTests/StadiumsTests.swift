@@ -11,6 +11,7 @@
 import XCTest
 import SwiftUI
 import CoreLocation
+import CloudKit
 import UserNotifications
 @testable import Stadiums
 
@@ -28,12 +29,15 @@ class StadiumDataTests: XCTestCase {
 
     func testUnreadableStadiumsAreSkippedAndTheRestAreKept() throws {
         let file = try XCTUnwrap(Bundle.main.url(forResource: "stadiumData", withExtension: "json"))
-        var records = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [[String: Any]])
+        var contents = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        var records = try XCTUnwrap(contents["stadiums"] as? [[String: Any]])
         records[0]["category"] = "National League"
         records[1]["name"] = nil
-        let stadiums = decodeStadiums(from: try JSONSerialization.data(withJSONObject: records))
-        XCTAssertEqual(stadiums, Array(stadiumData.dropFirst(2)))
-        XCTAssertEqual(decodeStadiums(from: Data("not JSON".utf8)), [])
+        contents["stadiums"] = records
+        let release = StadiumRelease(bundledData: try JSONSerialization.data(withJSONObject: contents))
+        XCTAssertEqual(release.stadiums, Array(stadiumData.dropFirst(2)))
+        XCTAssertEqual(release.version, StadiumRelease.bundled.version)
+        XCTAssertEqual(StadiumRelease(bundledData: Data("not JSON".utf8)).stadiums, [])
     }
 
     func testStadiumsPerLeague() {
@@ -52,13 +56,16 @@ class StadiumDataTests: XCTestCase {
     }
 
     func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
-        XCTAssertNil(ImageStore.loadImage(name: "no such photo", size: .large))
-        _ = ImageStore.shared.image(name: "no such photo", size: .large, label: "No photo")
+        let missing = URL(filePath: "/no such photo.jpg")
+        XCTAssertNil(ImageStore.loadImage(at: missing, size: .large))
+        _ = ImageStore.shared.image(at: missing, size: .large, label: "No photo")
+        _ = ImageStore.shared.image(at: nil, size: .large, label: "No photo")
     }
 
     func testPhotosAreLoadedNoBiggerThanNeeded() throws {
+        let wembley = try XCTUnwrap(Bundle.main.url(forResource: "wembley", withExtension: "jpg"))
         for size in [PhotoSize.small, .medium] {
-            let photo = try XCTUnwrap(ImageStore.loadImage(name: "wembley", size: size))
+            let photo = try XCTUnwrap(ImageStore.loadImage(at: wembley, size: size))
             XCTAssertEqual(photo.width, size.rawValue)
             XCTAssertEqual(photo.height, size.rawValue)
         }
@@ -85,6 +92,27 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(CountryMap.pins(for: stadiumData).map(\.title), stadiumData.map(\.name))
     }
 
+    func testSearchFindsStadiumsByNameClubOrPlace() {
+        func names(_ search: String) -> [String] { stadiumData.filter { $0.matches(search) }.map(\.name) }
+        XCTAssertEqual(names("").count, stadiumData.count)
+        XCTAssertEqual(names("  ANFIELD "), ["Anfield"])
+        XCTAssertEqual(names("st andrews"), ["St Andrew's"])
+        XCTAssertEqual(names("everton fc"), ["Bramley-Moore Dock"])
+        XCTAssertEqual(Set(names("merseyside")).isSuperset(of: ["Anfield", "Bramley-Moore Dock"]), true)
+        XCTAssertEqual(names("anfield everton"), [], "Every word must match")
+    }
+
+    func testMapShowsEveryStadiumButNotTheRestOfEurope() throws {
+        let region = try XCTUnwrap(CountryMap.region(for: stadiumData))
+        func isShown(_ place: CLLocationCoordinate2D) -> Bool {
+            abs(place.latitude - region.center.latitude) < region.span.latitudeDelta / 2
+                && abs(place.longitude - region.center.longitude) < region.span.longitudeDelta / 2
+        }
+        for stadium in stadiumData { XCTAssertTrue(isShown(stadium.locationCoordinate), stadium.name) }
+        XCTAssertFalse(isShown(CLLocationCoordinate2D(latitude: 48.86, longitude: 2.35)), "Paris")
+        XCTAssertNil(CountryMap.region(for: []))
+    }
+
     func testEveryWikipediaLinkIsAValidURL() {
         for stadium in stadiumData {
             XCTAssertEqual(URL(string: stadium.wikiLink)?.host, "en.wikipedia.org", stadium.name)
@@ -93,9 +121,10 @@ class StadiumDataTests: XCTestCase {
 
     /// Reads the data file inside a built app and returns the photos that app doesn't contain.
     private func missingPhotos(in app: URL) throws -> [String] {
+        struct Contents: Decodable { let stadiums: [Record] }
         struct Record: Decodable { let imageName: String }
         let data = try Data(contentsOf: app.appendingPathComponent("stadiumData.json"))
-        let records = try JSONDecoder().decode([Record].self, from: data)
+        let records = try JSONDecoder().decode(Contents.self, from: data).stadiums
         XCTAssertEqual(records.count, 93)
         return records.map(\.imageName).filter {
             !FileManager.default.fileExists(atPath: app.appendingPathComponent("\($0).jpg").path)
@@ -308,6 +337,73 @@ class WantToVisitTests: XCTestCase {
     }
 }
 
+// MARK: - Syncing visits between iPhone and Apple Watch
+
+@MainActor
+class SavedVisitsTests: XCTestCase {
+    private let early = Date(timeIntervalSince1970: 1000), late = Date(timeIntervalSince1970: 2000)
+
+    func testFirstSyncKeepsEverythingFromBothDevices() {
+        let phone = SavedVisits(visited: [1, 2], wantToVisit: [3, 4])
+        let watch = SavedVisits(visited: [3, 5], wantToVisit: [6])
+        check(phone, watch, SavedVisits(visited: [1, 2, 3, 5], wantToVisit: [4, 6]))
+    }
+
+    func testLatestChangeWins() {
+        let visited = SavedVisits(visited: [1], changed: [1: early])
+        let removed = SavedVisits(changed: [1: late])
+        check(visited, removed, removed)
+        check(SavedVisits(visited: [1], changed: [1: late]), SavedVisits(wantToVisit: [1], changed: [1: early]),
+              SavedVisits(visited: [1], changed: [1: late]))
+        // A visit saved before syncing existed doesn't come back once it's been removed.
+        check(SavedVisits(visited: [1]), removed, removed)
+    }
+
+    func testChangesToDifferentStadiumsAreBothKept() {
+        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [2], changed: [2: late]),
+              SavedVisits(visited: [1], wantToVisit: [2], changed: [1: early, 2: late]))
+    }
+
+    func testSurvivesBeingSent() throws {
+        let visits = SavedVisits(visited: [1], wantToVisit: [2], changed: [1: .now, 3: early])
+        XCTAssertEqual(try JSONDecoder().decode(SavedVisits.self, from: JSONEncoder().encode(visits)), visits)
+    }
+
+    func testMergingIsSavedAndOnlyTheUsersOwnChangesAreSent() throws {
+        let suite = "SavedVisitsTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+        let anfield = try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+
+        let userData = relaunch()
+        var sent = 0
+        userData.onVisitsChanged = { sent += 1 }
+        userData.toggleWantToVisit(anfield)
+        userData.toggleFavourite(anfield)
+        XCTAssertEqual(sent, 2)
+
+        userData.merge(SavedVisits(visited: [1002, 1013], wantToVisit: [1083, 1084]))
+        XCTAssertEqual(sent, 2)
+        XCTAssertEqual(userData.favouriteIDs, [1002, 1013, 1083], "The dated visit beats the undated Want to visit")
+        XCTAssertEqual(userData.wantToVisitIDs, [1084])
+        XCTAssertEqual(relaunch().savedVisits, userData.savedVisits)
+
+        userData.toggleFavourite(anfield)
+        userData.merge(SavedVisits(visited: [1083], changed: [1083: early]))
+        XCTAssertFalse(relaunch().isFavourite(anfield), "An older visit doesn't undo a removal")
+    }
+
+    /// Both devices must reach the same answer, whichever one works it out, and then stop.
+    private func check(_ a: SavedVisits, _ b: SavedVisits, _ expected: SavedVisits, line: UInt = #line) {
+        XCTAssertEqual(a.merged(with: b), expected, line: line)
+        XCTAssertEqual(b.merged(with: a), expected, line: line)
+        XCTAssertEqual(expected.merged(with: a), expected, line: line)
+        XCTAssertEqual(expected.merged(with: b), expected, line: line)
+    }
+}
+
 // MARK: - Profile
 
 @MainActor
@@ -411,6 +507,46 @@ class StadiumAlertsTests: XCTestCase {
         XCTAssertTrue(Set(StadiumAlerts.departedIDs).isDisjoint(with: stadiumData.map(\.id)))
         scheduler.pending = ["stadium-1081", "stadium-1054", "stadium-1083"]
         alerts.setEnabled(false)
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
+    func testDownloadedStadiumsCancelAlertsThatLeftOrChangedAndSetThemUpAgain() throws {
+        let (alerts, scheduler, location) = makeAlerts(wantToVisit: [1083, 1002, 1102])
+        let anfieldPlace = CLLocation(latitude: 53.4308, longitude: -2.9608)
+        alerts.setEnabled(true)
+        location.answer(.allowed)
+        location.onLocation(anfieldPlace)
+        XCTAssertEqual(scheduler.pending, ["stadium-1083", "stadium-1002", "stadium-1102"])
+
+        // Everton's ground leaves, Wembley's name changes and Anfield stays the same.
+        var new = stadiumData.filter { $0.id != 1102 }
+        let wembley = try XCTUnwrap(new.firstIndex { $0.id == 1002 })
+        new[wembley].name = "New Wembley"
+        alerts.setStadiums(new, wantToVisit: new.filter { [1083, 1002].contains($0.id) })
+        XCTAssertEqual(scheduler.pending, ["stadium-1083"], "Cancelled at once, before a new location arrives")
+
+        location.onLocation(anfieldPlace)
+        XCTAssertEqual(scheduler.pending, ["stadium-1083", "stadium-1002"])
+    }
+
+    func testAlertForAGroundOnlyInADownloadIsCancelledWhenItLeaves() throws {
+        let (alerts, scheduler, location) = makeAlerts(wantToVisit: [])
+        location.access = .allowed
+        alerts.setEnabled(true)
+        var ground = try XCTUnwrap(stadiumData.first)
+        ground.id = 1999
+        alerts.setStadiums(stadiumData + [ground], wantToVisit: [ground])
+        location.onLocation(CLLocation(latitude: 51.5, longitude: -0.1))
+        XCTAssertEqual(scheduler.pending, ["stadium-1999"])
+        alerts.setStadiums(stadiumData, wantToVisit: [])
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
+    func testDownloadedStadiumsDoNothingWhileAlertsAreOff() {
+        let (alerts, scheduler, location) = makeAlerts()
+        alerts.setStadiums(stadiumData, wantToVisit: stadiumData)
+        XCTAssertFalse(scheduler.askedPermission)
+        XCTAssertFalse(location.askedAccess)
         XCTAssertEqual(scheduler.pending, [])
     }
 
@@ -655,7 +791,7 @@ class ProgressTests: XCTestCase {
 
     func testLeagueProgressText() {
         XCTAssertEqual(LeagueProgress(category: .premierleague, completed: 3, total: 20).description,
-                       "3/20 Premier League stadiums")
+                       "3 of 20")
     }
 
     /// The badge comes back wrapped in `AnyView`, so look inside it for the `StadBadge`.
@@ -751,4 +887,361 @@ enum SavedFavourites {
   }
 ]
 """#.utf8)
+}
+
+// MARK: - Downloading stadiums
+
+@MainActor
+class StadiumRepositoryTests: XCTestCase {
+    private let suite = "StadiumRepositoryTests"
+    private var defaults: UserDefaults!
+    private var folder: URL!
+    private var savedFile: URL { folder.appending(path: "stadiums.json") }
+    private var today = Date(timeIntervalSince1970: 1_800_000_000)
+    private let supplied = StadiumRelease(version: 5, stadiums: Array(stadiumData.prefix(3)))
+
+    override func setUp() async throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suite)
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    func testSuppliedDataHasAVersionAndPassesTheDownloadChecks() {
+        let bundled = StadiumRelease.bundled
+        XCTAssertGreaterThan(bundled.version, 0)
+        XCTAssertTrue(StadiumRepository.isComplete(bundled.stadiums, for: summary(1, count: 93)))
+    }
+
+    func testWithNoSourceTheSuppliedStadiumsAreUsed() async {
+        let repository = makeRepository(nil)
+        let updated = await repository.update()
+        XCTAssertFalse(updated)
+        XCTAssertEqual(repository.stadiums, supplied.stadiums)
+    }
+
+    func testNewerStadiumsAreUsedAndSurviveARelaunch() async {
+        let source = FakeSource(summary(6, count: 4), Array(stadiumData.prefix(4)))
+        let repository = makeRepository(source)
+        let updated = await repository.update()
+        XCTAssertTrue(updated)
+        XCTAssertEqual(repository.stadiums, Array(stadiumData.prefix(4)))
+        XCTAssertEqual(makeRepository(nil).stadiums, Array(stadiumData.prefix(4)), "Should work offline after a download")
+    }
+
+    func testSameOrOlderVersionIsNotDownloaded() async {
+        for version in [4, 5] {
+            defaults.removeObject(forKey: StadiumRepository.lastCheckedKey)
+            let source = FakeSource(summary(version, count: 4), Array(stadiumData.prefix(4)))
+            await checkRefused(source, downloads: 0)
+        }
+    }
+
+    func testNewerFormatIsNotDownloaded() async {
+        let format = StadiumReleaseSummary.supportedFormat + 1
+        let source = FakeSource(StadiumReleaseSummary(version: 6, stadiumCount: 4, formatVersion: format), Array(stadiumData.prefix(4)))
+        await checkRefused(source, downloads: 0)
+    }
+
+    func testIncompleteOrRepeatedStadiumsAreRefused() async throws {
+        let four = Array(stadiumData.prefix(4))
+        var sameClub = four
+        sameClub[3].clubID = four[0].clubID
+        var sameID = four
+        sameID[3].id = four[0].id
+        for (name, count, stadiums) in [("too few", 5, four), ("too many", 3, four), ("empty", 0, []),
+                                        ("same club", 4, sameClub), ("same ID", 4, sameID)] {
+            defaults.removeObject(forKey: StadiumRepository.lastCheckedKey)
+            await checkRefused(FakeSource(summary(6, count: count), stadiums), downloads: 1, name)
+        }
+    }
+
+    func testABadReleaseWaitsADayButALostConnectionIsTriedAgain() async {
+        let source = FakeSource(summary(6, count: 4), Array(stadiumData.prefix(4)))
+        let repository = makeRepository(source)
+
+        source.error = URLError(.notConnectedToInternet)
+        _ = await repository.update()
+        _ = await repository.update()
+        XCTAssertEqual(source.downloads, 2, "Tried again after a lost connection")
+        XCTAssertEqual(repository.stadiums, supplied.stadiums)
+
+        source.error = UnreadableStadium()
+        _ = await repository.update()
+        _ = await repository.update()
+        XCTAssertEqual(source.downloads, 3, "Waits after a bad release")
+
+        source.error = nil
+        today += StadiumRepository.timeBetweenChecks
+        let updated = await repository.update()
+        XCTAssertTrue(updated)
+    }
+
+    func testChecksAtMostOnceADay() async {
+        let source = FakeSource(summary(5, count: 3), supplied.stadiums)
+        let repository = makeRepository(source)
+        for _ in 1...3 { _ = await repository.update() }
+        XCTAssertEqual(source.checks, 1)
+        today += StadiumRepository.timeBetweenChecks
+        _ = await repository.update()
+        XCTAssertEqual(source.checks, 2)
+        today -= 10 * StadiumRepository.timeBetweenChecks
+        _ = await repository.update()
+        XCTAssertEqual(source.checks, 3, "A clock that was wrong mustn't stop updates")
+    }
+
+    func testAnAppUpdateWithNewerStadiumsReplacesTheDownload() async {
+        _ = await makeRepository(FakeSource(summary(6, count: 4), Array(stadiumData.prefix(4)))).update()
+        let newer = StadiumRelease(version: 7, stadiums: Array(stadiumData.prefix(2)))
+        XCTAssertEqual(makeRepository(nil, supplied: newer).stadiums, newer.stadiums)
+    }
+
+    func testDamagedSavedCopyIsIgnored() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("{\"version\": 9".utf8).write(to: savedFile)
+        XCTAssertEqual(makeRepository(nil).stadiums, supplied.stadiums)
+    }
+
+    func testDownloadIsNotUsedIfItCannotBeSaved() async throws {
+        // A file where the folder should be, so saving fails.
+        try Data().write(to: folder)
+        let source = FakeSource(summary(6, count: 4), Array(stadiumData.prefix(4)))
+        let repository = makeRepository(source)
+        let updated = await repository.update()
+        XCTAssertFalse(updated)
+        XCTAssertEqual(repository.stadiums, supplied.stadiums)
+    }
+
+    func testWhatTheUserSavedSurvivesANewSet() throws {
+        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        let anfield = try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+        let everton = try XCTUnwrap(stadiumData.first { $0.clubID == "everton" })
+        userData.toggleFavourite(anfield)
+        userData.toggleWantToVisit(everton)
+        userData.setFavouriteClub(try XCTUnwrap(Club.all(in: stadiumData).first { $0.id == "everton" }))
+
+        // Liverpool are relegated and Everton move to a new ground.
+        var new = stadiumData
+        new[try XCTUnwrap(new.firstIndex(of: anfield))].category = .championship
+        new[try XCTUnwrap(new.firstIndex(of: everton))].id = 1999
+        userData.setStadiums(new)
+
+        XCTAssertEqual(userData.favourites.map(\.id), [1083])
+        XCTAssertEqual(userData.favourites.first?.category, .championship)
+        XCTAssertEqual(userData.wantToVisit, [], "The new ground isn't on the list")
+        XCTAssertEqual(userData.wantToVisitIDs, [everton.id], "But the old one is still saved")
+        XCTAssertEqual(userData.favouriteClub.id, "everton")
+
+        userData.setStadiums(stadiumData)
+        XCTAssertEqual(userData.wantToVisit, [everton], "A returning ground comes back")
+    }
+
+    func testDownloadsAreKeptInTheSameOrderAsTheSuppliedFile() async {
+        XCTAssertEqual(StadiumRepository.inOrder(stadiumData).map(\.id), stadiumData.map(\.id), "The supplied file is out of order")
+        let repository = makeRepository(FakeSource(summary(6, count: 93), stadiumData.reversed()))
+        let updated = await repository.update()
+        XCTAssertTrue(updated)
+        XCTAssertEqual(repository.stadiums.map(\.id), stadiumData.map(\.id))
+    }
+
+    // MARK: - Photos
+
+    func testPhotosAlreadyInTheAppAreNotDownloaded() async throws {
+        let source = FakeSource(summary(6, count: 93), stadiumData)
+        let photos = StadiumPhotos(folder: folder)
+        await photos.download(for: stadiumData, from: source)
+        XCTAssertEqual(source.photosAskedFor, [])
+        XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "anfield.jpg")
+    }
+
+    func testChangedAndNewPhotosAreDownloadedOnceAndSurviveARelaunch() async throws {
+        let source = FakeSource(summary(6, count: 2), [])
+        source.photo = try realPhoto()
+        var changed = try anfield()
+        changed.photoVersion = 2
+        var new = changed
+        new.id = 1999
+        new.photoVersion = 1
+        let photos = StadiumPhotos(folder: folder)
+        XCTAssertEqual(photos.file(for: changed)?.lastPathComponent, "anfield.jpg", "The old photo until the new one arrives")
+        XCTAssertNil(photos.file(for: new))
+
+        await photos.download(for: [changed, new], from: source)
+        for photos in [photos, StadiumPhotos(folder: folder)] {
+            await photos.download(for: [changed, new], from: source)
+            XCTAssertEqual(source.photosAskedFor, [1083, 1999])
+            let file = try XCTUnwrap(photos.file(for: changed))
+            XCTAssertEqual(file.lastPathComponent, "1083-2.jpg")
+            XCTAssertNotNil(ImageStore.loadImage(at: file, size: .small))
+            XCTAssertEqual(photos.file(for: new)?.lastPathComponent, "1999-1.jpg")
+        }
+
+        changed.photoVersion = 3
+        await photos.download(for: [changed], from: source)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["1083-3.jpg", "1999-1.jpg"],
+                       "The photo it replaces is deleted")
+    }
+
+    func testAnAppUpdateWithTheSamePhotoReplacesTheDownload() async throws {
+        let source = FakeSource(summary(6, count: 1), [])
+        source.photo = try realPhoto()
+        var changed = try anfield()
+        changed.photoVersion = 2
+        await StadiumPhotos(folder: folder).download(for: [changed], from: source)
+
+        let photos = StadiumPhotos(folder: folder, supplied: [changed])
+        XCTAssertEqual(photos.file(for: changed)?.lastPathComponent, "anfield.jpg")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+    }
+
+    func testDamagedPhotoIsRefusedAndTheRestAreTriedLater() async throws {
+        let source = FakeSource(summary(6, count: 93), [])
+        source.photo = Data("not a photo".utf8)
+        let changed = stadiumData.map { stadium in
+            var stadium = stadium
+            stadium.photoVersion = 2
+            return stadium
+        }
+        let photos = StadiumPhotos(folder: folder)
+        await photos.download(for: changed, from: source)
+        XCTAssertEqual(source.photosAskedFor.count, 3, "Gives up rather than failing 93 times")
+        XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "anfield.jpg")
+
+        source.photo = try realPhoto()
+        await photos.download(for: changed, from: source)
+        XCTAssertEqual(source.photosAskedFor.count, 3 + 93)
+        XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "1083-2.jpg")
+    }
+
+    private func anfield() throws -> Stadium {
+        try XCTUnwrap(stadiumData.first { $0.id == 1083 })
+    }
+
+    private func realPhoto() throws -> Data {
+        try Data(contentsOf: try XCTUnwrap(Bundle.main.url(forResource: "wembley", withExtension: "jpg")))
+    }
+
+    // MARK: - Helpers
+
+    private func checkRefused(_ source: FakeSource, downloads: Int, _ message: String = "", line: UInt = #line) async {
+        let repository = makeRepository(source)
+        let updated = await repository.update()
+        XCTAssertFalse(updated, message, line: line)
+        XCTAssertEqual(repository.stadiums, supplied.stadiums, message, line: line)
+        XCTAssertEqual(source.downloads, downloads, message, line: line)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: savedFile.path), message, line: line)
+    }
+
+    private func makeRepository(_ source: StadiumSource?, supplied: StadiumRelease? = nil) -> StadiumRepository {
+        StadiumRepository(bundled: supplied ?? self.supplied, source: source,
+                          photos: StadiumPhotos(folder: folder), savedFile: savedFile,
+                          defaults: defaults, now: { [unowned self] in today })
+    }
+
+    private func summary(_ version: Int, count: Int) -> StadiumReleaseSummary {
+        StadiumReleaseSummary(version: version, stadiumCount: count, formatVersion: StadiumReleaseSummary.supportedFormat)
+    }
+
+    /// Stands in for CloudKit. `error` is thrown when the stadiums are downloaded.
+    @MainActor
+    private final class FakeSource: StadiumSource {
+        var error: Error?
+        private(set) var checks = 0
+        private(set) var downloads = 0
+        var photo = Data()
+        private(set) var photosAskedFor: [Int] = []
+        private let summary: StadiumReleaseSummary
+        private let stadiums: [Stadium]
+
+        init(_ summary: StadiumReleaseSummary, _ stadiums: [Stadium]) {
+            self.summary = summary
+            self.stadiums = stadiums
+        }
+
+        func latestRelease() async throws -> StadiumReleaseSummary {
+            checks += 1
+            return summary
+        }
+
+        func currentStadiums() async throws -> [Stadium] {
+            downloads += 1
+            if let error { throw error }
+            return stadiums
+        }
+
+        func photo(forStadium id: Int) async throws -> Data {
+            photosAskedFor.append(id)
+            return photo
+        }
+    }
+}
+
+/// Checks how CloudKit records are read. Nothing here connects to CloudKit.
+@MainActor
+class CloudKitStadiumsTests: XCTestCase {
+    func testEverySuppliedStadiumSurvivesARoundTrip() throws {
+        for stadium in stadiumData {
+            var expected = stadium
+            expected.imageName = ""
+            XCTAssertEqual(try Stadium(record: record(for: stadium)), expected, stadium.name)
+        }
+    }
+
+    func testMissingFieldsAreRefusedExceptTheLicence() throws {
+        let stadium = try XCTUnwrap(stadiumData.first { $0.licenceURL != nil })
+        for field in Stadium.recordFields {
+            let record = record(for: stadium)
+            record[field] = nil
+            if field == "licenceURL" {
+                XCTAssertNil(try Stadium(record: record).licenceURL)
+            } else {
+                XCTAssertThrowsError(try Stadium(record: record), field) { XCTAssertTrue($0 is UnreadableStadium) }
+            }
+        }
+    }
+
+    func testUnknownLeagueAndMismatchedIDAreRefused() throws {
+        let stadium = try XCTUnwrap(stadiumData.first)
+        let league = record(for: stadium)
+        league["category"] = "National League"
+        XCTAssertThrowsError(try Stadium(record: league))
+        let id = record(for: stadium)
+        id["stadiumID"] = stadium.id + 1
+        XCTAssertThrowsError(try Stadium(record: id))
+    }
+
+    func testReleaseIsReadAndAnIncompleteOneIsRefused() throws {
+        let record = CKRecord(recordType: "DataRelease", recordID: CKRecord.ID(recordName: "current"))
+        record["version"] = 4
+        record["stadiumCount"] = 93
+        XCTAssertThrowsError(try StadiumReleaseSummary(record: record))
+        record["formatVersion"] = 1
+        let summary = try StadiumReleaseSummary(record: record)
+        XCTAssertEqual([summary.version, summary.stadiumCount, summary.formatVersion], [4, 93, 1])
+    }
+
+    private func record(for stadium: Stadium) -> CKRecord {
+        let id = CKRecord.ID(recordName: "stadium-\(stadium.id)")
+        let record = CKRecord(recordType: "Stadium", recordID: id)
+        record["stadiumID"] = stadium.id
+        record["name"] = stadium.name
+        record["club"] = stadium.club
+        record["clubID"] = stadium.clubID
+        record["category"] = stadium.category.rawValue
+        record["city"] = stadium.city
+        record["county"] = stadium.county
+        record["location"] = CLLocation(latitude: stadium.locationCoordinate.latitude,
+                                        longitude: stadium.locationCoordinate.longitude)
+        record["isFeatured"] = stadium.isFeatured ? 1 : 0
+        record["wikiLink"] = stadium.wikiLink
+        record["credit"] = stadium.credit
+        record["sourceURL"] = stadium.sourceURL
+        record["licenceURL"] = stadium.licenceURL
+        record["photoVersion"] = stadium.photoVersion
+        return record
+    }
 }

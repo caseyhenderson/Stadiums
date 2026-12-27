@@ -23,9 +23,9 @@ class StadiumsUITests: XCTestCase {
         launch(favourites: [1083, 1076, 1002])
         app.buttons["User Profile"].firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["2/20 Premier League stadiums"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["1/1 International stadiums"].exists)
-        XCTAssertTrue(app.staticTexts["0/24 EFL Championship stadiums"].exists)
+        XCTAssertTrue(app.staticTexts["Premier League, 2 of 20"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["International, 1 of 1"].exists)
+        XCTAssertTrue(app.staticTexts["EFL Championship, 0 of 24"].exists)
         XCTAssertTrue(app.staticTexts["Badge for The Journey Begins (1+ Stadiums)."].exists)
         XCTAssertTrue(app.staticTexts["Badge for International Icon! (All International Venues) 🏆."].exists)
     }
@@ -38,6 +38,62 @@ class StadiumsUITests: XCTestCase {
         app.buttons["Visited"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
+    }
+
+    func testEmptyListsExplainHowToFillThem() {
+        launch(favourites: [])
+        openFullList()
+        app.buttons["Visited"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No visits yet"].waitForExistence(timeout: 5))
+        app.buttons["Want to visit"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Nothing on your list yet"].waitForExistence(timeout: 5))
+    }
+
+    func testSortingByCountyShowsTheCounty() {
+        launch(favourites: [])
+        openFullList()
+        XCTAssertFalse(app.staticTexts["Dorset"].exists)
+        app.buttons["County"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Dorset"].waitForExistence(timeout: 5))
+    }
+
+    func testSearchNarrowsTheListAndOpensAStadium() {
+        launch(favourites: [])
+        openFullList()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("zzz")
+        XCTAssertTrue(app.staticTexts["No Results for “zzz”"].waitForExistence(timeout: 5))
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "liverpool")
+        let anfield = app.staticTexts["Anfield (Liverpool F.C.)"]
+        XCTAssertTrue(anfield.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["City Ground (Nottingham Forest F.C.)"].exists)
+        anfield.tap()
+        XCTAssertTrue(app.images["Photo of Anfield"].waitForExistence(timeout: 5))
+    }
+
+    func testFeaturedPhotoOpensItsStadium() {
+        launch(favourites: [])
+        app.buttons["Featured stadium: Racecourse Ground"].tap()
+        XCTAssertTrue(app.images["Photo of Racecourse Ground"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Map"].waitForExistence(timeout: 5))
+    }
+
+    func testMapPinOpensItsStadium() {
+        launch(favourites: [])
+        app.buttons["Map"].firstMatch.tap()
+        // Plymouth, as no other pin is close enough to hide it.
+        let pin = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Home Park'")).firstMatch
+        XCTAssertTrue(pin.waitForExistence(timeout: 10))
+        pin.tap()
+        let open = app.buttons["Open Home Park"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
+        XCTAssertTrue(app.images["Photo of Home Park"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(pin.waitForExistence(timeout: 5), "Going back returns to the map")
     }
 
     func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {
@@ -107,6 +163,12 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Hopper"].exists)
 
+        // There's no way back while editing except Cancel or Done.
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.navigationBars.buttons.count, 2)
+        app.buttons["Cancel"].tap()
+
         launch(favourites: [])
         app.buttons["User Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
@@ -165,7 +227,6 @@ class StadiumsUITests: XCTestCase {
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + name + "\n")
         app.pickerWheels.firstMatch.adjust(toPickerWheelValue: club)
-        XCTAssertTrue(app.staticTexts["Fav Club: \(club)"].waitForExistence(timeout: 5))
         app.buttons[button].firstMatch.tap()
     }
 
@@ -188,7 +249,9 @@ class StadiumsUITests: XCTestCase {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO"]
+                               "-notificationsEnabled", "NO",
+                               // Already checked today, so the tests never use the real database.
+                               "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()
     }
 

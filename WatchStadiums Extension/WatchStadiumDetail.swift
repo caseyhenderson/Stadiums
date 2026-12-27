@@ -21,16 +21,8 @@ struct WatchStadiumDetail: View {
                     Text(self.stadium.name)
                         .font(.headline)
                     
-                     Button(action: {
-                                 self.userData.toggleFavourite(self.stadium)
-                                 }) {
-                                     Image(systemName: userData.isFavourite(stadium) ? "checkmark.circle.fill" : "checkmark.circle")
-                                     .foregroundColor(.green)
-                            }
-                            .accessibility(label: Text(userData.isFavourite(stadium) ? "Mark as not visited" : "Mark as visited"))
-                    
-  
-                    
+                    visitButtons
+
                     Divider()
                     
                     Text(self.stadium.county)
@@ -48,8 +40,26 @@ struct WatchStadiumDetail: View {
                 }
                 .padding(16)
             }
-            .navigationTitle("Stadiums")
+            .navigationTitle(stadium.name)
         }
+
+    @ViewBuilder private var visitButtons: some View {
+        let isVisited = userData.isFavourite(stadium)
+        Button { userData.toggleFavourite(stadium) } label: {
+            Label(isVisited ? "Visited" : "Mark as visited", systemImage: isVisited ? "checkmark.circle.fill" : "checkmark.circle")
+        }
+        .tint(.green)
+        .accessibilityLabel(isVisited ? "Mark as not visited" : "Mark as visited")
+
+        // A visited stadium can't be on the list, so there's nothing to offer.
+        if !isVisited {
+            let isWanted = userData.wantsToVisit(stadium)
+            Button { userData.toggleWantToVisit(stadium) } label: {
+                Label("Want to visit", systemImage: isWanted ? "bookmark.fill" : "bookmark")
+            }
+            .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
+        }
+    }
        
 }
 
