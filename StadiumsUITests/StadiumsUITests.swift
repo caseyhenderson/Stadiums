@@ -150,6 +150,66 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(anfield.waitForExistence(timeout: 5))
     }
 
+    func testLoggingEditingAndDeletingAVisit() {
+        launch(favourites: [], wantToVisit: [1083])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        // Filled in from the ground.
+        XCTAssertTrue(app.textFields["Home team"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Home team"].value as? String, "Liverpool")
+        type("York City", into: "Away team")
+        type("2", into: "Home score")
+        XCTAssertFalse(app.buttons["Save"].isEnabled, "One score isn't enough")
+        type("1", into: "Away score")
+        app.buttons["Save"].tap()
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 2–1 York City'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Mark as not visited"].exists)
+        XCTAssertTrue(app.buttons["Add to Want to visit"].exists, "Logging a visit takes it off the list")
+
+        tap(row)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        app.buttons["Edit"].tap()
+        type("Great pie", into: "Note")
+        app.buttons["Save"].tap()
+        // Read together with its label: "Note, Great pie".
+        let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Great pie'")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // Unmarking would lose the details, so it asks first.
+        tap(app.buttons["Mark as not visited"])
+        XCTAssertTrue(app.buttons["Delete visits"].waitForExistence(timeout: 5))
+        // Tapping elsewhere closes the question.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        XCTAssertTrue(app.buttons["Delete visits"].waitForNonExistence(timeout: 5))
+
+        tap(row)
+        XCTAssertTrue(app.buttons["Delete visit"].waitForExistence(timeout: 5))
+        app.buttons["Delete visit"].tap()
+        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 5))
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
+        XCTAssertFalse(row.exists)
+    }
+
+    func testAddingDetailsToAOneTapVisitAndCancelling() {
+        launch(favourites: [1083])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Date unknown'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        tap(row)
+        type("Dad", into: "Who you went with")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Discard changes"].waitForExistence(timeout: 5))
+        app.buttons["Discard changes"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("Add details"))
+    }
+
     func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
         launch(favourites: [])
         app.buttons["User Profile"].firstMatch.tap()
@@ -213,6 +273,21 @@ class StadiumsUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// Scrolls to it first if it's off the screen.
+    private func tap(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !element.isHittable { app.swipeUp() }
+        element.tap()
+    }
+
+    private func type(_ text: String, into field: String) {
+        let field = app.textFields[field]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !field.isHittable { app.swipeUp() }
+        field.tap()
+        field.typeText(text)
+    }
 
     private func travel(to place: CLLocationCoordinate2D) {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))

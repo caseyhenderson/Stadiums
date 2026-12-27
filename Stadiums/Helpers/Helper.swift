@@ -93,7 +93,7 @@ struct Club: Hashable, Identifiable {
     }
 
     /// "Everton F.C." becomes "Everton".
-    private static func shortName(_ name: String) -> String {
+    static func shortName(_ name: String) -> String {
         for ending in [" A.F.C.", " F.C.", " F.C"] where name.hasSuffix(ending) {
             return String(name.dropLast(ending.count))
         }

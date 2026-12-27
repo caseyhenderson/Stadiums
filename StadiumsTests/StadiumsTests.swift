@@ -431,6 +431,81 @@ class VisitLogTests: XCTestCase {
         XCTAssertGreaterThan(sent, 0, "The watch must be told to put it back")
     }
 
+    func testLoggingAVisitSavesEverythingAndTakesItOffWantToVisit() throws {
+        let (userData, log) = try launch()
+        let anfield = try stadium(1083)
+        userData.toggleWantToVisit(anfield)
+        var details = VisitDetails(newVisitTo: anfield)
+        details.awayTeam = " everton "
+        details.homeScore = 2
+        details.awayScore = 0
+        details.companions = "Dad"
+        details.note = "Freezing"
+        try log.add(details, to: anfield)
+        XCTAssertEqual(userData.wantToVisitIDs, [])
+
+        let (relaunched, saved) = try launch()
+        let visit = try XCTUnwrap(saved.visits.first)
+        XCTAssertEqual(relaunched.favouriteIDs, [1083])
+        XCTAssertEqual(visit.matchText, "Liverpool 2–0 everton")
+        XCTAssertEqual(visit.homeClubID, "liverpool")
+        XCTAssertEqual(visit.awayClubID, "everton", "Capitals and spaces don't matter")
+        XCTAssertEqual([visit.companions, visit.note], ["Dad", "Freezing"])
+        XCTAssertNotNil(visit.date)
+        XCTAssertFalse(visit.isQuick)
+    }
+
+    func testTheFilledInHomeTeamAloneIsNotAMatch() throws {
+        let log = try launch().log
+        try log.add(VisitDetails(newVisitTo: stadium(1083)), to: stadium(1083))
+        XCTAssertNil(log.visits[0].matchText)
+        XCTAssertEqual(VisitDetails(log.visits[0], at: try stadium(1083)).homeTeam, "Liverpool", "Offered again when editing")
+        XCTAssertEqual(try stadium(1002).homeTeam, "England")
+    }
+
+    func testNeutralGamesAndUnknownTeams() throws {
+        let log = try launch().log
+        var details = VisitDetails(newVisitTo: try stadium(1002))
+        details.homeTeam = "Rovers"
+        details.awayTeam = "Fulham"
+        try log.add(details, to: stadium(1002))
+        XCTAssertEqual(log.visits[0].matchText, "Rovers v Fulham")
+        XCTAssertNil(log.visits[0].homeClubID)
+        XCTAssertEqual(log.visits[0].awayClubID, "fulham")
+    }
+
+    func testSavingAnUntouchedFormLeavesAOneTapVisitAlone() throws {
+        let (userData, log) = try launch()
+        let anfield = try stadium(1083)
+        log.markVisited(stadiumID: 1083)
+        var details = VisitDetails(log.visits[0], at: anfield)
+        try log.update(log.visits[0], with: details, at: anfield)
+        XCTAssertFalse(log.hasDetails(stadiumID: 1083))
+
+        details.note = "Great pie"
+        try log.update(log.visits[0], with: details, at: anfield)
+        XCTAssertTrue(log.hasDetails(stadiumID: 1083))
+        XCTAssertEqual(userData.detailedIDs, [1083])
+    }
+
+    func testAStadiumStaysVisitedUntilItsLastVisitIsDeleted() throws {
+        let (userData, log) = try launch()
+        let anfield = try stadium(1083)
+        log.markVisited(stadiumID: 1083)
+        try log.add(VisitDetails(newVisitTo: anfield), to: anfield)
+        XCTAssertNotNil(log.visits[0].date, "Those with a date come first")
+        XCTAssertNil(log.visits[1].date)
+
+        try log.delete(log.visits[0])
+        XCTAssertEqual(userData.favouriteIDs, [1083])
+        try log.delete(log.visits[0])
+        XCTAssertEqual(userData.favouriteIDs, [])
+    }
+
+    private func stadium(_ id: Int) throws -> Stadium {
+        try XCTUnwrap(stadiumData.first { $0.id == id })
+    }
+
     func testVersion2FavouritesReachTheLogAndStaySaved() throws {
         defaults.set(Data(#"[{"id": 1020, "name": "PTS Academy Stadium"}, {"id": 1083, "name": "Anfield"}]"#.utf8),
                      forKey: FavouritesStorage.oldKey)

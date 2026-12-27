@@ -32,6 +32,58 @@ final class Visit {
     }
 }
 
+/// What someone can change about a visit, kept apart from the saved record until they tap Save.
+struct VisitDetails: Equatable {
+    var date: Date?
+    var homeTeam = ""
+    var awayTeam = ""
+    var homeScore: Int?
+    var awayScore: Int?
+    var companions = ""
+    var note = ""
+
+    init(newVisitTo stadium: Stadium) {
+        date = .now
+        homeTeam = stadium.homeTeam
+    }
+
+    init(_ visit: Visit, at stadium: Stadium?) {
+        date = visit.date
+        homeTeam = visit.homeTeam.isEmpty ? stadium?.homeTeam ?? "" : visit.homeTeam
+        awayTeam = visit.awayTeam
+        homeScore = visit.homeScore
+        awayScore = visit.awayScore
+        companions = visit.companions
+        note = visit.note
+    }
+}
+
+extension Stadium {
+    /// The team that usually plays here, as a short name: "Everton", or "England" for Wembley.
+    var homeTeam: String {
+        category == .international ? club.replacingOccurrences(of: " National Football Team", with: "") : Club.shortName(club)
+    }
+}
+
+extension Visit {
+    var dateText: String {
+        date?.formatted(date: .long, time: .omitted) ?? "Date unknown"
+    }
+
+    /// The most useful thing to show under the date.
+    var summary: String {
+        matchText ?? (note.isEmpty ? companions : note)
+    }
+
+    /// "Everton 2–1 Fulham", or "Everton v Fulham" without a score. Nil if no match was recorded.
+    var matchText: String? {
+        guard !homeTeam.isEmpty || !awayTeam.isEmpty else { return nil }
+        let (home, away) = (homeTeam.isEmpty ? "Unknown team" : homeTeam, awayTeam.isEmpty ? "Unknown team" : awayTeam)
+        guard let homeScore, let awayScore else { return "\(home) v \(away)" }
+        return "\(home) \(homeScore)–\(awayScore) \(away)"
+    }
+}
+
 /// The user's visits, saved on this device.
 ///
 /// `UserData` keeps the simple list of visited stadiums that the watch, syncing and progress use. Changes made here
@@ -60,6 +112,12 @@ final class VisitLog {
         visits.filter { $0.stadiumID == stadiumID }
     }
 
+    /// Whether unmarking a stadium would lose more than a single tap.
+    func hasDetails(stadiumID: Int) -> Bool {
+        let visits = visits(to: stadiumID)
+        return visits.count > 1 || visits.contains { !$0.isQuick }
+    }
+
     /// Marks a stadium as visited with one tap. There's no date, as it's often a visit from years ago.
     func markVisited(stadiumID: Int) {
         context.insert(Visit(stadiumID: stadiumID, isQuick: true))
@@ -73,6 +131,52 @@ final class VisitLog {
         for visit in visits(to: stadiumID) { context.delete(visit) }
         guard (try? save()) != nil else { return }
         userData.setVisited(false, stadiumID: stadiumID)
+    }
+
+    func add(_ details: VisitDetails, to stadium: Stadium) throws {
+        let visit = Visit(stadiumID: stadium.id)
+        context.insert(visit)
+        apply(details, to: visit, at: stadium)
+        try save()
+        userData.setVisited(true, stadiumID: stadium.id)
+    }
+
+    /// The stadium is nil if it has left the data.
+    func update(_ visit: Visit, with details: VisitDetails, at stadium: Stadium?) throws {
+        // Saving an untouched form doesn't turn a one-tap visit into a detailed one.
+        guard details != VisitDetails(visit, at: stadium) else { return }
+        apply(details, to: visit, at: stadium)
+        visit.isQuick = false
+        visit.changed = .now
+        try save()
+    }
+
+    func delete(_ visit: Visit) throws {
+        let stadiumID = visit.stadiumID
+        context.delete(visit)
+        try save()
+        if visits(to: stadiumID).isEmpty { userData.setVisited(false, stadiumID: stadiumID) }
+    }
+
+    private func apply(_ details: VisitDetails, to visit: Visit, at stadium: Stadium?) {
+        func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var home = trimmed(details.homeTeam)
+        let away = trimmed(details.awayTeam)
+        // The form fills in the home team, which alone doesn't mean there was a match.
+        if away.isEmpty, details.homeScore == nil, details.awayScore == nil, home == stadium?.homeTeam { home = "" }
+        visit.date = details.date
+        visit.homeTeam = home
+        visit.awayTeam = away
+        visit.homeClubID = clubID(named: home)
+        visit.awayClubID = clubID(named: away)
+        visit.homeScore = details.homeScore
+        visit.awayScore = details.awayScore
+        visit.companions = trimmed(details.companions)
+        visit.note = trimmed(details.note)
+    }
+
+    private func clubID(named name: String) -> String? {
+        Club.all(in: userData.stadiums).first { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }?.id
     }
 
     // MARK: - Matching the list of visited stadiums

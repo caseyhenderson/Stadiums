@@ -63,6 +63,7 @@ struct CategoryHome: View {
             }
             // Opens a stadium from any list, however deep.
             .navigationDestination(for: Stadium.self) { StadiumDetail(stadium: $0) }
+            .navigationDestination(for: VisitLink.self) { VisitDetail(id: $0.id) }
         }
     }
 }
