@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftData
 import XCTest
 @testable import Stadiums
@@ -502,4 +503,161 @@ private final class Device {
 
 private extension DraftPhoto {
     static func sample(_ text: String) -> DraftPhoto { DraftPhoto(data: Data("photo \(text)".utf8)) }
+}
+
+/// The CloudKit part, without a connection. Real syncing needs real devices.
+@MainActor
+class CloudKitLogTests: XCTestCase {
+    private var device: Device!
+    private var defaults: UserDefaults!
+    private var cloudLog: CloudKitLog!
+
+    override func setUp() async throws {
+        device = try Device("cloud", PretendCloud())
+        defaults = try XCTUnwrap(UserDefaults(suiteName: "CloudKitLogTests"))
+        defaults.removePersistentDomain(forName: "CloudKitLogTests")
+        defaults.set(true, forKey: CloudKitLog.key)
+        cloudLog = CloudKitLog(sync: device.sync, defaults: defaults)
+        try device.add(1083, note: "Great pie", photos: 1)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: "CloudKitLogTests")
+        device.remove()
+    }
+
+    private func record(_ item: LogItem) throws -> CKRecord {
+        let record = CKRecord(recordType: item.id.recordType, recordID: item.id.recordID)
+        try item.fill(record)
+        return record
+    }
+
+    private func sendEverything() throws {
+        for id in device.sync.unsent { cloudLog.confirmSaved(try record(try XCTUnwrap(device.sync.item(for: id)))) }
+        XCTAssertEqual(device.sync.unsent, [])
+    }
+
+    func testRecordsKeepEverythingExactly() throws {
+        var visit = VisitCopy(id: UUID(), stadiumID: 1083, date: Date(timeIntervalSinceReferenceDate: 700_000_000.123_456_7),
+                              homeTeam: "Liverpool", awayTeam: "Everton", homeClubID: "liverpool", awayClubID: "everton",
+                              homeScore: 2, awayScore: 0, companions: "Dad", note: "Freezing ❄️", created: .now, changed: .now + 0.000_123)
+        let photo = PhotoCopy(id: UUID(), visitID: visit.id, created: .now, data: Data("photo".utf8))
+        let list = WantToVisitList(stadiumIDs: [1, 2], changed: [1: .now, 3: .now + 0.000_123])
+        for item in [LogItem.visit(visit), .photo(photo), .wantToVisit(list), .visit(VisitCopy(id: UUID(), stadiumID: 1, created: .now, changed: .now))] {
+            let record = try record(item)
+            XCTAssertEqual(LogItem(record: record), item)
+            XCTAssertEqual(LogItemID(record.recordID), item.id)
+            XCTAssertEqual(record.recordID.zoneID.zoneName, "Visits")
+        }
+
+        // Deleting it clears the record that's already there.
+        let record = try record(.visit(visit))
+        visit = visit.deleted
+        try LogItem.visit(visit).fill(record)
+        XCTAssertEqual(LogItem(record: record), .visit(visit))
+        XCTAssertNil(record.encryptedValues["date"])
+    }
+
+    func testOnlyThePhotoFileIsLeftToCloudKitToEncrypt() throws {
+        for id in device.sync.unsent {
+            let item = try XCTUnwrap(device.sync.item(for: id))
+            let record = try record(item)
+            // Encrypted fields aren't listed here.
+            XCTAssertEqual(record.allKeys().filter { record[$0] != nil && !record.encryptedValues.allKeys().contains($0) },
+                           id.recordType == "VisitPhoto" ? ["photo"] : [])
+        }
+    }
+
+    func testRecordsThatCannotBeReadAreIgnored() throws {
+        let unknown = CKRecord(recordType: "Later", recordID: CKRecord.ID(recordName: "later", zoneID: CloudKitLog.zoneID))
+        let empty = CKRecord(recordType: "Visit", recordID: LogItemID.visit(UUID()).recordID)
+        cloudLog.receive([unknown, empty])
+        XCTAssertEqual(device.log.visits.count, 1)
+        XCTAssertNil(CKRecord(savedDetails: Data("nonsense".utf8)))
+        let saved = try XCTUnwrap(CKRecord(savedDetails: empty.savedDetails))
+        XCTAssertEqual(saved.recordID, empty.recordID)
+    }
+
+    func testAConflictTakesTheLaterEdit() throws {
+        try sendEverything()
+        var theirs = try XCTUnwrap(device.visit(1083)).copy
+        theirs.note = "From the iPad"
+        theirs.changed += 60
+        let error = CKError(.serverRecordChanged, userInfo: [CKRecordChangedErrorServerRecordKey: try record(.visit(theirs))])
+        cloudLog.saveFailed(LogItemID.visit(theirs.id).recordID, error)
+        XCTAssertEqual(device.visit(1083)?.note, "From the iPad")
+        XCTAssertEqual(device.sync.unsent, [])
+    }
+
+    func testADifferentAccountIsNeverMixedIn() throws {
+        XCTAssertTrue(cloudLog.accept(account: "me"))
+        try sendEverything()
+        XCTAssertFalse(cloudLog.accept(account: "someone else"))
+        XCTAssertEqual(cloudLog.status, .differentAccount)
+        XCTAssertEqual(device.sync.state.accountID, "me")
+        XCTAssertEqual(device.log.visits.count, 1)
+        XCTAssertTrue(cloudLog.accept(account: "me"), "Going back to the first account carries on")
+    }
+
+    func testTheFirstAccountBecomesTheirs() throws {
+        device.sync.updateState { $0 = LogSyncState() }
+        XCTAssertTrue(cloudLog.accept(account: "me"))
+        XCTAssertEqual(device.sync.state.accountID, "me")
+    }
+
+    func testDeletingTheICloudCopyKeepsVisitsAndTurnsSyncingOff() throws {
+        for reason in [CKDatabase.DatabaseChange.Deletion.Reason.purged, .deleted] {
+            defaults.set(true, forKey: CloudKitLog.key)
+            cloudLog = CloudKitLog(sync: device.sync, defaults: defaults)
+            try sendEverything()
+            cloudLog.zoneDeleted(reason)
+            XCTAssertEqual(cloudLog.isOn, false)
+            XCTAssertEqual(cloudLog.status, .removed)
+            XCTAssertEqual(device.visit(1083)?.note, "Great pie")
+            XCTAssertEqual(device.visit(1083)?.photos?.count, 1)
+            XCTAssertEqual(device.sync.state, LogSyncState())
+        }
+    }
+
+    func testResettingEncryptedDataSendsEverythingAgain() throws {
+        try sendEverything()
+        cloudLog.zoneDeleted(.encryptedDataReset)
+        XCTAssertEqual(cloudLog.isOn, true)
+        XCTAssertEqual(Set(device.sync.unsent.map(\.recordType)), ["Visit", "VisitPhoto", "WantToVisit"])
+        XCTAssertEqual(device.log.visits.count, 1)
+    }
+
+    func testAFullICloudKeepsVisitsWaiting() throws {
+        let id = try XCTUnwrap(device.sync.unsent.first)
+        cloudLog.saveFailed(id.recordID, CKError(.quotaExceeded))
+        XCTAssertEqual(cloudLog.status, .storageFull)
+        XCTAssertTrue(device.sync.unsent.contains(id))
+        try device.edit(1083) { $0.note = "Still saves" }
+        XCTAssertEqual(device.visit(1083)?.note, "Still saves")
+        XCTAssertEqual(cloudLog.status, .storageFull)
+    }
+
+    func testALostConnectionIsNotShownAsAProblem() {
+        cloudLog.saveFailed(LogItemID.wantToVisit.recordID, CKError(.networkUnavailable))
+        XCTAssertNotEqual(cloudLog.status, .failed)
+    }
+
+    func testTheUITestsNeverReachICloud() async throws {
+        cloudLog = CloudKitLog(sync: device.sync, defaults: defaults, isPretend: true)
+        await cloudLog.start()
+        XCTAssertEqual(cloudLog.status, .signedOut)
+        do {
+            try await cloudLog.deleteFromCloud()
+            XCTFail("There's no iCloud copy to delete")
+        } catch {}
+        XCTAssertEqual(device.log.visits.count, 1)
+    }
+
+    func testTheChoiceIsRemembered() throws {
+        defaults.removePersistentDomain(forName: "CloudKitLogTests")
+        XCTAssertNil(CloudKitLog(sync: device.sync, defaults: defaults).isOn, "Not asked yet")
+        cloudLog = CloudKitLog(sync: device.sync, defaults: defaults)
+        cloudLog.turnOff()
+        XCTAssertEqual(CloudKitLog(sync: device.sync, defaults: defaults).isOn, false)
+    }
 }
