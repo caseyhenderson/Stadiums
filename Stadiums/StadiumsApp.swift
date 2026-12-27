@@ -9,6 +9,7 @@ struct StadiumsApp: App {
     private let visitSync: VisitSync
     /// Empty if the log can't be opened. Visited stadiums are still shown, as they're saved separately.
     @State private var visitLog: VisitLog?
+    @State private var alertTaps: AlertTaps
 
     init() {
         let repository = StadiumRepository(source: CloudKitStadiums())
@@ -17,8 +18,19 @@ struct StadiumsApp: App {
         _userData = State(initialValue: userData)
         // Here rather than when a screen appears, as the system can open the app in the background to deliver changes.
         visitSync = VisitSync(userData: userData)
-        _visitLog = State(initialValue: Self.makeVisitLog(userData: userData))
-        _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums))
+        let visitLog = Self.makeVisitLog(userData: userData)
+        _visitLog = State(initialValue: visitLog)
+
+        // Also here because the system opens the app in the background when a button on an alert is pressed.
+        let checkIn = CheckIn(userData: userData, log: visitLog)
+        let alertTaps = AlertTaps()
+        _alertTaps = State(initialValue: alertTaps)
+        let scheduler = SystemAlertScheduler()
+        scheduler.onAction = { action in
+            if case .open(let stadiumID) = action { alertTaps.stadiumID = stadiumID }
+            return checkIn.answer(action)
+        }
+        _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums, scheduler: scheduler))
     }
 
     var body: some Scene {
@@ -27,6 +39,7 @@ struct StadiumsApp: App {
                 .environment(userData)
                 .environment(stadiumAlerts)
                 .environment(visitLog)
+                .environment(alertTaps)
                 .onAppear {
                     startAlerts()
                     updateStadiums()

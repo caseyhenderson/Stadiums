@@ -334,8 +334,9 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Favourite club: Fulham"].waitForExistence(timeout: 5))
     }
 
-    /// Turns notifications on, travels to Anfield with the app closed, then turns them off again.
-    func testArrivingAtAStadiumSendsAnAlert() {
+    /// Turns notifications on, travels to Anfield with the app closed and logs the visit from the alert. Then opens
+    /// Anfield from the reply, and turns notifications off again.
+    func testArrivingAtAStadiumSendsAnAlertThatLogsTheVisit() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.resetAuthorizationStatus(for: .location)
         travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
@@ -360,10 +361,21 @@ class StadiumsUITests: XCTestCase {
         let alert = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "near Anfield")).firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 90))
+        alert.press(forDuration: 1.5)
+        let logVisit = springboard.buttons["Log Visit"]
+        XCTAssertTrue(logVisit.waitForExistence(timeout: 5))
+        logVisit.tap()
+        let reply = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Visit to Anfield logged")).firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 10))
+        reply.tap()
+        XCTAssertTrue(app.staticTexts["Anfield"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Anfield'")).firstMatch.waitForExistence(timeout: 5))
         // The banner would cover the Edit button.
-        XCTAssertTrue(alert.waitForNonExistence(timeout: 20))
-
-        app.activate()
+        XCTAssertTrue(reply.waitForNonExistence(timeout: 20))
+        app.buttons["Profile"].firstMatch.tap()
         toggleNotifications()
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
     }
