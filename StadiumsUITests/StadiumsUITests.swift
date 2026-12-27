@@ -236,6 +236,30 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.images["Photo of Anfield"].waitForExistence(timeout: 5))
     }
 
+    /// Uses the sample photos that come with the simulator.
+    func testAddingAPhotoToAVisit() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        tap(app.buttons["Add photos"])
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 20))
+        photo.tap()
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Remove photo 1"].waitForExistence(timeout: 15))
+        app.buttons["Save"].tap()
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '202'")).firstMatch
+        tap(row)
+        let thumbnail = app.buttons["Photo 1 of 1"]
+        XCTAssertTrue(thumbnail.waitForExistence(timeout: 5))
+        thumbnail.tap()
+        XCTAssertTrue(app.images["Photo 1 of 1"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Delete visit"].waitForExistence(timeout: 5))
+    }
+
     func testAddingDetailsToAOneTapVisitAndCancelling() {
         launch(favourites: [1083])
         openFullList()

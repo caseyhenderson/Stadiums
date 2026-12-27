@@ -74,11 +74,17 @@ private struct JournalRow: View {
     let stadiumName: String?
 
     var body: some View {
-        VStack(alignment: .leading) {
-            Text(stadiumName ?? Visit.formerStadium).font(.headline)
-            if !visit.summary.isEmpty { Text(visit.summary).lineLimit(2) }
-            // The section already says when the date isn't known.
-            if visit.date != nil { Text(visit.dateText).font(.subheadline).foregroundStyle(.secondary) }
+        HStack {
+            VStack(alignment: .leading) {
+                Text(stadiumName ?? Visit.formerStadium).font(.headline)
+                if !visit.summary.isEmpty { Text(visit.summary).lineLimit(2) }
+                // The section already says when the date isn't known.
+                if visit.date != nil { Text(visit.dateText).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            if let photo = visit.sortedPhotos.first {
+                Spacer()
+                VisitThumbnail(id: photo.id, data: photo.data, side: 56).accessibilityHidden(true)
+            }
         }
         .accessibilityElement(children: .combine)
     }

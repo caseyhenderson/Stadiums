@@ -502,6 +502,63 @@ class VisitLogTests: XCTestCase {
         XCTAssertEqual(userData.favouriteIDs, [])
     }
 
+    func testPhotosAreSavedInOrderRemovedAndDeletedWithTheirVisit() throws {
+        let anfield = try stadium(1083)
+        let photos = (1...3).map { DraftPhoto(data: Data([UInt8($0)])) }
+        var log = try launch().log
+        var details = VisitDetails(newVisitTo: anfield)
+        details.photos = photos
+        try log.add(details, to: anfield)
+
+        log = try launch().log
+        XCTAssertEqual(log.visits[0].sortedPhotos.map(\.data), photos.map(\.data))
+
+        details = VisitDetails(log.visits[0], at: anfield)
+        XCTAssertEqual(details.photos, photos)
+        details.photos.remove(at: 1)
+        details.photos.append(DraftPhoto(data: Data([4])))
+        try log.update(log.visits[0], with: details, at: anfield)
+        log = try launch().log
+        XCTAssertEqual(log.visits[0].sortedPhotos.map(\.data), [Data([1]), Data([3]), Data([4])])
+        XCTAssertEqual(try photoCount(), 3)
+
+        try log.delete(log.visits[0])
+        XCTAssertEqual(try photoCount(), 0, "No photo is left behind")
+    }
+
+    func testPhotosAreShrunkTurnedUprightAndLoseTheirLocation() async throws {
+        // A sideways photo with a location, as a phone takes them.
+        let picture = UIGraphicsImageRenderer(size: CGSize(width: 1500, height: 1000), format: {
+            let format = UIGraphicsImageRendererFormat(); format.scale = 2; return format
+        }()).image { $0.fill(CGRect(x: 0, y: 0, width: 1500, height: 1000)) }
+        let original = NSMutableData()
+        let file = try XCTUnwrap(CGImageDestinationCreateWithData(original, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(file, try XCTUnwrap(picture.cgImage), [
+            kCGImagePropertyOrientation: 6,
+            kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 53.43, kCGImagePropertyGPSLatitudeRef: "N"]
+        ] as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(file))
+        XCTAssertNotNil(try properties(of: original as Data)[kCGImagePropertyGPSDictionary], "The test photo needs a location")
+
+        let result = await VisitPhotoStore.prepared(original as Data)
+        let saved = try properties(of: XCTUnwrap(result))
+        XCTAssertNil(saved[kCGImagePropertyGPSDictionary])
+        XCTAssertEqual(saved[kCGImagePropertyPixelHeight] as? Int, 2048)
+        XCTAssertLessThan(try XCTUnwrap(saved[kCGImagePropertyPixelWidth] as? Int), 2048)
+        let unreadable = await VisitPhotoStore.prepared(Data("not a photo".utf8))
+        XCTAssertNil(unreadable)
+    }
+
+    private func properties(of photo: Data) throws -> [CFString: Any] {
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(photo as CFData, nil))
+        return try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+    }
+
+    private func photoCount() throws -> Int {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(url: file, cloudKitDatabase: .none))
+        return try container.mainContext.fetchCount(FetchDescriptor<VisitPhoto>())
+    }
+
     func testJournalGroupsBySeasonWithUnknownDatesLast() throws {
         let log = try launch().log
         func add(_ year: Int, _ month: Int, _ day: Int) throws {
@@ -558,9 +615,12 @@ class VisitLogTests: XCTestCase {
 
     /// Syncing visits through iCloud later needs every property to be optional or have a default, and none to be unique.
     func testRecordIsReadyForICloudButDoesNotUseItYet() throws {
-        let visit = try XCTUnwrap(Schema([Visit.self]).entities.first)
+        let entities = Schema([Visit.self]).entities
+        let visit = try XCTUnwrap(entities.first { $0.name == "Visit" })
+        let photo = try XCTUnwrap(entities.first { $0.name == "VisitPhoto" })
+        for relationship in Array(visit.relationships) + Array(photo.relationships) { XCTAssertTrue(relationship.isOptional) }
         XCTAssertEqual(visit.attributes.count, 14)
-        for attribute in visit.attributes {
+        for attribute in Array(visit.attributes) + Array(photo.attributes) {
             XCTAssertTrue(attribute.isOptional || attribute.defaultValue != nil, "\(attribute.name) needs a default")
             XCTAssertFalse(attribute.isUnique, "\(attribute.name) can't be unique")
         }

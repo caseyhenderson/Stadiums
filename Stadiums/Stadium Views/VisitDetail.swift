@@ -13,6 +13,9 @@ struct VisitDetail: View {
     @State private var editing: VisitForm.Subject?
     @State private var isConfirmingDelete = false
     @State private var isShowingError = false
+    @State private var openPhoto: OpenPhoto?
+
+    private struct OpenPhoto: Identifiable { let id: UUID }
 
     private var visit: Visit? { visitLog?.visits.first { $0.id == id } }
 
@@ -33,6 +36,7 @@ struct VisitDetail: View {
 
     private func details(of visit: Visit) -> some View {
         let stadium = userData.stadiums.first { $0.id == visit.stadiumID }
+        let photos = visit.sortedPhotos
         return List {
             Section {
                 if let stadium {
@@ -45,6 +49,21 @@ struct VisitDetail: View {
                 if !visit.companions.isEmpty { LabeledContent("With", value: visit.companions) }
                 if !visit.note.isEmpty { LabeledContent("Note", value: visit.note) }
             }
+            if !photos.isEmpty {
+                Section("Photos") {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 12) {
+                            ForEach(Array(photos.enumerated()), id: \.element.id) { index, photo in
+                                Button { openPhoto = OpenPhoto(id: photo.id) } label: {
+                                    VisitThumbnail(id: photo.id, data: photo.data, side: 120)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Photo \(index + 1) of \(photos.count)")
+                            }
+                        }
+                    }
+                }
+            }
             Section {
                 Button("Delete visit", role: .destructive) { isConfirmingDelete = true }
                     .confirmationDialog("Delete this visit?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
@@ -54,6 +73,7 @@ struct VisitDetail: View {
                     }
             }
         }
+        .fullScreenCover(item: $openPhoto) { VisitPhotoViewer(photos: photos, selected: $0.id) }
         .toolbar {
             Button("Edit") { editing = .existing(visit, stadium) }
         }

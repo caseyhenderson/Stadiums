@@ -20,6 +20,7 @@ struct VisitForm: View {
     @State private var details: VisitDetails
     @State private var original: VisitDetails
     @State private var isShowingError = false
+    @State private var isLoadingPhotos = false
     @State private var isConfirmingCancel = false
 
     init(_ subject: Subject) {
@@ -63,6 +64,7 @@ struct VisitForm: View {
                     TextField("Who you went with", text: $details.companions)
                     TextField("Note", text: $details.note)
                 }
+                VisitPhotosSection(photos: $details.photos, isLoading: $isLoadingPhotos)
             }
             .navigationTitle(isNew ? "Log a visit" : "Edit visit")
             .navigationBarTitleDisplayMode(.inline)
@@ -76,7 +78,7 @@ struct VisitForm: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(hasOneScore)
+                    Button("Save", action: save).disabled(hasOneScore || isLoadingPhotos)
                 }
             }
             .alert("Your visit couldn't be saved", isPresented: $isShowingError) {
@@ -86,7 +88,7 @@ struct VisitForm: View {
             }
         }
         // Swiping the sheet away would lose what's been typed.
-        .interactiveDismissDisabled(details != original)
+        .interactiveDismissDisabled(details != original || isLoadingPhotos)
     }
 
     private var clubs: [Club] { Club.all(in: userData.stadiums) }

@@ -24,6 +24,8 @@ final class Visit {
     var isQuick = false
     var created = Date.now
     var changed = Date.now
+    /// Deleting a visit deletes its photos.
+    @Relationship(deleteRule: .cascade, inverse: \VisitPhoto.visit) var photos: [VisitPhoto]?
 
     init(stadiumID: Int, date: Date? = nil, isQuick: Bool = false) {
         self.stadiumID = stadiumID
@@ -41,6 +43,7 @@ struct VisitDetails: Equatable {
     var awayScore: Int?
     var companions = ""
     var note = ""
+    var photos: [DraftPhoto] = []
 
     init(newVisitTo stadium: Stadium) {
         date = .now
@@ -55,6 +58,7 @@ struct VisitDetails: Equatable {
         awayScore = visit.awayScore
         companions = visit.companions
         note = visit.note
+        photos = visit.sortedPhotos.compactMap { photo in photo.data.map { DraftPhoto(id: photo.id, data: $0) } }
     }
 }
 
@@ -159,6 +163,7 @@ final class VisitLog {
     }
 
     private func apply(_ details: VisitDetails, to visit: Visit, at stadium: Stadium?) {
+        let before = VisitDetails(visit, at: stadium)
         func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
         var home = trimmed(details.homeTeam)
         let away = trimmed(details.awayTeam)
@@ -173,6 +178,19 @@ final class VisitLog {
         visit.awayScore = details.awayScore
         visit.companions = trimmed(details.companions)
         visit.note = trimmed(details.note)
+        setPhotos(details.photos, of: visit, before: before.photos)
+    }
+
+    /// Only touches photos that were added or removed, so one that couldn't be read isn't lost.
+    private func setPhotos(_ photos: [DraftPhoto], of visit: Visit, before: [DraftPhoto]) {
+        let kept = Set(photos.map(\.id)), old = Set(before.map(\.id))
+        for photo in visit.photos ?? [] where old.contains(photo.id) && !kept.contains(photo.id) { context.delete(photo) }
+        let now = Date.now
+        for (index, draft) in photos.enumerated() where !old.contains(draft.id) {
+            let photo = VisitPhoto(id: draft.id, created: now + Double(index) / 1000, data: draft.data)
+            context.insert(photo)
+            photo.visit = visit
+        }
     }
 
     private func clubID(named name: String) -> String? {
