@@ -226,6 +226,34 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
+    func testFillingInTheFormFromADescription() {
+        launch(favourites: [], reader: "pretend")
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        let description = app.descendants(matching: .any)["description"].firstMatch
+        XCTAssertTrue(description.waitForExistence(timeout: 5))
+        XCTAssertEqual(description.label, "Describe your day")
+        XCTAssertFalse(app.buttons["Fill in the form"].isEnabled)
+        description.tap()
+        description.typeText("Beat Everton 2-1 with Dad, absolutely freezing")
+        app.buttons["Fill in the form"].tap()
+        XCTAssertTrue(app.staticTexts["The marked fields are filled in. Check them before you save."].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Away team"].value as? String, "Everton")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 2–1 Everton'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testWithoutAModelTheFormDoesNotMentionIt() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        XCTAssertTrue(app.textFields["Away team"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Fill in the form"].exists)
+        XCTAssertFalse(app.staticTexts["Describe your day"].exists)
+    }
+
     func testJournalShowsSearchesFiltersAndOpensVisits() {
         launch(favourites: [])
         app.buttons["Journal"].firstMatch.tap()
@@ -438,12 +466,13 @@ class StadiumsUITests: XCTestCase {
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites: [Int], wantToVisit: [Int] = []) {
+    /// `reader` is "pretend", or "none" as on a device without Apple Intelligence.
+    private func launch(favourites: [Int], wantToVisit: [Int] = [], reader: String = "none") {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES",
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader,
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()

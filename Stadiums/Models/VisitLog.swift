@@ -45,8 +45,8 @@ struct VisitDetails: Equatable {
     var note = ""
     var photos: [DraftPhoto] = []
 
-    init(newVisitTo stadium: Stadium) {
-        date = .now
+    init(newVisitTo stadium: Stadium, on date: Date? = .now) {
+        self.date = date
         homeTeam = stadium.homeTeam
     }
 
@@ -59,6 +59,21 @@ struct VisitDetails: Equatable {
         companions = visit.companions
         note = visit.note
         photos = visit.sortedPhotos.compactMap { photo in photo.data.map { DraftPhoto(id: photo.id, data: $0) } }
+    }
+
+    /// Puts back whatever was filled in and hasn't been edited since.
+    func undoing(from before: VisitDetails, to after: VisitDetails) -> VisitDetails {
+        var details = self
+        if date == after.date { details.date = before.date }
+        if homeTeam == after.homeTeam { details.homeTeam = before.homeTeam }
+        if awayTeam == after.awayTeam { details.awayTeam = before.awayTeam }
+        // A score is only useful whole.
+        if (homeScore, awayScore) == (after.homeScore, after.awayScore) {
+            (details.homeScore, details.awayScore) = (before.homeScore, before.awayScore)
+        }
+        if companions == after.companions { details.companions = before.companions }
+        if note == after.note { details.note = before.note }
+        return details
     }
 }
 
