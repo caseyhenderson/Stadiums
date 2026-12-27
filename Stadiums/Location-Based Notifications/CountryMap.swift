@@ -62,8 +62,8 @@ extension UserData {
     }
 }
 
-/// This wraps UIKit's map because SwiftUI's draws every pin at once, piled on top of each other. This one hides
-/// overlapping pins until there's room.
+/// This wraps UIKit's map because SwiftUI's draws every pin at once, piled on top of each other. This one joins
+/// overlapping pins into a group until there's room.
 struct CountryMap: UIViewRepresentable {
     var grounds: [MapGround]
     /// Called when someone taps the button on a pin's label.
@@ -72,6 +72,7 @@ struct CountryMap: UIViewRepresentable {
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(frame: .zero)
         map.delegate = context.coordinator
+        map.register(StadiumGroupView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
         map.addAnnotations(Self.pins(for: grounds))
         if let region = Self.region(for: grounds.map(\.stadium)) { map.setRegion(region, animated: false) }
         return map
@@ -94,6 +95,10 @@ struct CountryMap: UIViewRepresentable {
         }
         map.removeAnnotations(old)
         map.addAnnotations(Self.pins(for: Array(new.values)))
+        // A group's count depends on its stadiums.
+        for group in map.annotations.compactMap({ $0 as? MKClusterAnnotation }) {
+            (map.view(for: group) as? StadiumGroupView)?.update()
+        }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(open: open) }
@@ -133,9 +138,19 @@ struct CountryMap: UIViewRepresentable {
 
         static func style(_ view: MKAnnotationView, for pin: StadiumPin) {
             guard let marker = view as? MKMarkerAnnotationView else { return }
+            marker.clusteringIdentifier = "stadium"
             marker.markerTintColor = pin.ground.status.color
             marker.glyphImage = UIImage(systemName: pin.ground.status.symbol)
             marker.accessibilityLabel = "\(pin.ground.stadium.name), \(pin.ground.statusText.lowercased())"
+        }
+
+        /// Zooms in on a group until it splits up.
+        func mapView(_ mapView: MKMapView, didSelect annotation: MKAnnotation) {
+            guard let group = annotation as? MKClusterAnnotation else { return }
+            mapView.deselectAnnotation(group, animated: false)
+            let stadiums = group.memberAnnotations.compactMap { ($0 as? StadiumPin)?.ground.stadium }
+            guard let region = CountryMap.region(for: stadiums) else { return }
+            mapView.setRegion(region, animated: !UIAccessibility.isReduceMotionEnabled)
         }
 
         func mapView(_ mapView: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
@@ -159,6 +174,63 @@ final class StadiumPin: MKPointAnnotation {
     private func describe() {
         subtitle = "\(ground.stadium.club) · \(ground.statusText)"
     }
+}
+
+/// A round badge for several stadiums that are too close together to show, such as "3/8" for three visited out of eight.
+final class StadiumGroupView: MKAnnotationView {
+    private let label = UILabel()
+    private static let side: CGFloat = 44
+
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        frame.size = CGSize(width: Self.side, height: Self.side)
+        label.frame = bounds
+        label.textAlignment = .center
+        label.textColor = .white
+        label.font = .monospacedDigitSystemFont(ofSize: 15, weight: .bold)
+        label.adjustsFontSizeToFitWidth = true
+        label.layer.cornerRadius = Self.side / 2
+        label.layer.borderWidth = 2
+        label.layer.borderColor = UIColor.white.cgColor
+        label.layer.masksToBounds = true
+        addSubview(label)
+        collisionMode = .circle
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityHint = "Zooms in"
+    }
+
+    required init?(coder: NSCoder) { fatalError("Not used") }
+
+    override func prepareForDisplay() {
+        super.prepareForDisplay()
+        displayPriority = .required
+        update()
+    }
+
+    func update() {
+        guard let group = annotation as? MKClusterAnnotation else { return }
+        let summary = GroupSummary(group.memberAnnotations.compactMap { ($0 as? StadiumPin)?.ground })
+        label.text = summary.text
+        label.backgroundColor = summary.isComplete ? VisitStatus.visited.color : VisitStatus.notVisited.color
+        accessibilityLabel = summary.spokenText
+    }
+}
+
+/// What a group of stadiums shows.
+struct GroupSummary {
+    let visited: Int
+    let total: Int
+
+    init(_ grounds: [MapGround]) {
+        visited = grounds.filter { $0.status == .visited }.count
+        total = grounds.count
+    }
+
+    var isComplete: Bool { visited == total }
+    /// The tick means it doesn't depend on colour.
+    var text: String { isComplete ? "✓\u{2009}\(total)" : "\(visited)/\(total)" }
+    var spokenText: String { isComplete ? "\(total) stadiums, all visited" : "\(total) stadiums, \(visited) visited" }
 }
 
 struct CountryMap_Previews: PreviewProvider {

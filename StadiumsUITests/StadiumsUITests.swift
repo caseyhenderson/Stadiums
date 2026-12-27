@@ -98,6 +98,16 @@ class StadiumsUITests: XCTestCase {
         XCTAssertEqual(pin.label, "Home Park, visited")
     }
 
+    func testMapGroupZoomsIn() {
+        launch(favourites: [])
+        app.buttons["Map"].firstMatch.tap()
+        let groups = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'stadiums, 0 visited'"))
+        XCTAssertTrue(groups.firstMatch.waitForExistence(timeout: 10))
+        let label = groups.firstMatch.label
+        groups.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)[label].waitForNonExistence(timeout: 5))
+    }
+
     func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {
         launch(favourites: [])
         openFullList()

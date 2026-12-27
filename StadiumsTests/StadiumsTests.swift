@@ -94,6 +94,15 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(CountryMap.pins(for: grounds).map(\.title), stadiumData.map(\.name))
     }
 
+    func testGroupsOfPinsCountVisitedStadiums() {
+        let visited = MapGround(stadium: stadiumData[0], status: .visited)
+        let wanted = MapGround(stadium: stadiumData[1], status: .wantToVisit)
+        XCTAssertEqual(GroupSummary([visited, wanted]).text, "1/2")
+        XCTAssertEqual(GroupSummary([visited, wanted]).spokenText, "2 stadiums, 1 visited")
+        XCTAssertFalse(GroupSummary([visited, wanted]).isComplete)
+        XCTAssertEqual(GroupSummary([visited, visited]).spokenText, "2 stadiums, all visited")
+    }
+
     func testWhiteSymbolsStandOutOnEveryPin() {
         for status in VisitStatus.allCases {
             var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
