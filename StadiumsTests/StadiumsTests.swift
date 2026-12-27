@@ -502,6 +502,40 @@ class VisitLogTests: XCTestCase {
         XCTAssertEqual(userData.favouriteIDs, [])
     }
 
+    func testJournalGroupsBySeasonWithUnknownDatesLast() throws {
+        let log = try launch().log
+        func add(_ year: Int, _ month: Int, _ day: Int) throws {
+            var details = VisitDetails(newVisitTo: try stadium(1083))
+            details.date = Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day, hour: 15))
+            try log.add(details, to: stadium(1083))
+        }
+        log.markVisited(stadiumID: 1002)
+        try add(1999, 12, 26)
+        try add(2026, 6, 30)
+        try add(2026, 7, 1)
+        try add(2025, 8, 16)
+        let seasons = Visit.seasons(in: log.visits)
+        XCTAssertEqual(seasons.map(\.name), ["2026–27", "2025–26", "1999–00", "Date unknown"])
+        XCTAssertEqual(seasons.map(\.visits.count), [1, 2, 1, 1])
+    }
+
+    func testJournalSearchAndTeams() throws {
+        let log = try launch().log
+        for away in ["York City", "york city", "Fulham"] {
+            var details = VisitDetails(newVisitTo: try stadium(1083))
+            details.awayTeam = away
+            details.companions = "Zoë"
+            try log.add(details, to: stadium(1083))
+        }
+        XCTAssertEqual(Visit.teams(in: log.visits).map(\.key), ["fulham", "liverpool", Club.all(in: stadiumData).first { $0.name == "York City" }?.id ?? "york city"],
+                       "However it's typed, a team is listed once")
+        let visit = try XCTUnwrap(log.visits.first { $0.awayTeam == "Fulham" })
+        XCTAssertTrue(visit.matches("zoe fulham", stadiumName: "Anfield"))
+        XCTAssertTrue(visit.matches("anfield", stadiumName: "Anfield"))
+        XCTAssertTrue(visit.matches("", stadiumName: "Anfield"))
+        XCTAssertFalse(visit.matches("york", stadiumName: "Anfield"))
+    }
+
     private func stadium(_ id: Int) throws -> Stadium {
         try XCTUnwrap(stadiumData.first { $0.id == id })
     }

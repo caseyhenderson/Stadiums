@@ -23,7 +23,7 @@ struct StadiumsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CategoryHome()
+            MainTabs()
                 .environment(userData)
                 .environment(stadiumAlerts)
                 .environment(visitLog)

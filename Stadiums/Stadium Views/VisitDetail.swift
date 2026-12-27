@@ -35,7 +35,11 @@ struct VisitDetail: View {
         let stadium = userData.stadiums.first { $0.id == visit.stadiumID }
         return List {
             Section {
-                if let stadium { LabeledContent("Stadium", value: stadium.name) }
+                if let stadium {
+                    NavigationLink(value: stadium) { LabeledContent("Stadium", value: stadium.name) }
+                } else {
+                    LabeledContent("Stadium", value: Visit.formerStadium)
+                }
                 LabeledContent("Date", value: visit.dateText)
                 if let match = visit.matchText { LabeledContent("Match", value: match) }
                 if !visit.companions.isEmpty { LabeledContent("With", value: visit.companions) }
