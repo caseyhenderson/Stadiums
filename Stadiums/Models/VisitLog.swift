@@ -1,0 +1,243 @@
+import Foundation
+import SwiftData
+
+/// One visit to a stadium. A stadium can have several.
+///
+/// Every property is optional or has a default, and none is marked unique, because syncing through iCloud needs both.
+@Model
+final class Visit {
+    /// Made on the device, so copies of the same visit can be recognised.
+    var id = UUID()
+    var stadiumID = 0
+    /// Empty when the date isn't known, as with visits saved before the log existed.
+    var date: Date?
+    /// Names, so any team can be entered. The club IDs are filled in when it's a club in the app.
+    var homeTeam = ""
+    var awayTeam = ""
+    var homeClubID: String?
+    var awayClubID: String?
+    var homeScore: Int?
+    var awayScore: Int?
+    var companions = ""
+    var note = ""
+    /// Marked with one tap and never edited, so there's nothing to lose by unmarking it.
+    var isQuick = false
+    var created = Date.now
+    var changed = Date.now
+    /// Deleting a visit deletes its photos.
+    @Relationship(deleteRule: .cascade, inverse: \VisitPhoto.visit) var photos: [VisitPhoto]?
+
+    init(stadiumID: Int, date: Date? = nil, isQuick: Bool = false) {
+        self.stadiumID = stadiumID
+        self.date = date
+        self.isQuick = isQuick
+    }
+}
+
+/// What someone can change about a visit, kept apart from the saved record until they tap Save.
+struct VisitDetails: Equatable {
+    var date: Date?
+    var homeTeam = ""
+    var awayTeam = ""
+    var homeScore: Int?
+    var awayScore: Int?
+    var companions = ""
+    var note = ""
+    var photos: [DraftPhoto] = []
+
+    init(newVisitTo stadium: Stadium) {
+        date = .now
+        homeTeam = stadium.homeTeam
+    }
+
+    init(_ visit: Visit, at stadium: Stadium?) {
+        date = visit.date
+        homeTeam = visit.homeTeam.isEmpty ? stadium?.homeTeam ?? "" : visit.homeTeam
+        awayTeam = visit.awayTeam
+        homeScore = visit.homeScore
+        awayScore = visit.awayScore
+        companions = visit.companions
+        note = visit.note
+        photos = visit.sortedPhotos.compactMap { photo in photo.data.map { DraftPhoto(id: photo.id, data: $0) } }
+    }
+}
+
+extension Stadium {
+    /// The team that usually plays here, as a short name: "Everton", or "England" for Wembley.
+    var homeTeam: String {
+        category == .international ? club.replacingOccurrences(of: " National Football Team", with: "") : Club.shortName(club)
+    }
+}
+
+extension Visit {
+    var dateText: String {
+        date?.formatted(date: .long, time: .omitted) ?? "Date unknown"
+    }
+
+    /// The most useful thing to show under the date.
+    var summary: String {
+        matchText ?? (note.isEmpty ? companions : note)
+    }
+
+    /// "Everton 2–1 Fulham", or "Everton v Fulham" without a score. Nil if no match was recorded.
+    var matchText: String? {
+        guard !homeTeam.isEmpty || !awayTeam.isEmpty else { return nil }
+        let (home, away) = (homeTeam.isEmpty ? "Unknown team" : homeTeam, awayTeam.isEmpty ? "Unknown team" : awayTeam)
+        guard let homeScore, let awayScore else { return "\(home) v \(away)" }
+        return "\(home) \(homeScore)–\(awayScore) \(away)"
+    }
+}
+
+/// The user's visits, saved on this device.
+///
+/// `UserData` keeps the simple list of visited stadiums that the watch, syncing and progress use. Changes made here
+/// are passed on to it, and changes from the watch are copied from it.
+@MainActor @Observable
+final class VisitLog {
+    /// The app uses CloudKit for stadium data, so SwiftData would also start syncing visits unless told not to.
+    static let standard = ModelConfiguration("Visits", cloudKitDatabase: .none)
+
+    /// Newest first, then those with no date.
+    private(set) var visits: [Visit] = []
+
+    @ObservationIgnored private let container: ModelContainer
+    @ObservationIgnored private let userData: UserData
+    private var context: ModelContext { container.mainContext }
+
+    init(userData: UserData, configuration: ModelConfiguration = VisitLog.standard) throws {
+        self.userData = userData
+        container = try ModelContainer(for: Visit.self, configurations: configuration)
+        try reload()
+        matchAtLaunch()
+        userData.onVisitsReceived = { [weak self] in self?.copyChangesFromWatch() }
+    }
+
+    func visits(to stadiumID: Int) -> [Visit] {
+        visits.filter { $0.stadiumID == stadiumID }
+    }
+
+    /// Whether unmarking a stadium would lose more than a single tap.
+    func hasDetails(stadiumID: Int) -> Bool {
+        let visits = visits(to: stadiumID)
+        return visits.count > 1 || visits.contains { !$0.isQuick }
+    }
+
+    /// Marks a stadium as visited with one tap. There's no date, as it's often a visit from years ago.
+    func markVisited(stadiumID: Int) {
+        context.insert(Visit(stadiumID: stadiumID, isQuick: true))
+        // If this fails the stadium is still marked, and the visit is added at the next launch.
+        try? save()
+        userData.setVisited(true, stadiumID: stadiumID)
+    }
+
+    /// Deletes every visit to a stadium, so it no longer counts as visited.
+    func deleteAll(stadiumID: Int) {
+        for visit in visits(to: stadiumID) { context.delete(visit) }
+        guard (try? save()) != nil else { return }
+        userData.setVisited(false, stadiumID: stadiumID)
+    }
+
+    func add(_ details: VisitDetails, to stadium: Stadium) throws {
+        let visit = Visit(stadiumID: stadium.id)
+        context.insert(visit)
+        apply(details, to: visit, at: stadium)
+        try save()
+        userData.setVisited(true, stadiumID: stadium.id)
+    }
+
+    /// The stadium is nil if it has left the data.
+    func update(_ visit: Visit, with details: VisitDetails, at stadium: Stadium?) throws {
+        // Saving an untouched form doesn't turn a one-tap visit into a detailed one.
+        guard details != VisitDetails(visit, at: stadium) else { return }
+        apply(details, to: visit, at: stadium)
+        visit.isQuick = false
+        visit.changed = .now
+        try save()
+    }
+
+    func delete(_ visit: Visit) throws {
+        let stadiumID = visit.stadiumID
+        context.delete(visit)
+        try save()
+        if visits(to: stadiumID).isEmpty { userData.setVisited(false, stadiumID: stadiumID) }
+    }
+
+    private func apply(_ details: VisitDetails, to visit: Visit, at stadium: Stadium?) {
+        let before = VisitDetails(visit, at: stadium)
+        func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var home = trimmed(details.homeTeam)
+        let away = trimmed(details.awayTeam)
+        // The form fills in the home team, which alone doesn't mean there was a match.
+        if away.isEmpty, details.homeScore == nil, details.awayScore == nil, home == stadium?.homeTeam { home = "" }
+        visit.date = details.date
+        visit.homeTeam = home
+        visit.awayTeam = away
+        visit.homeClubID = clubID(named: home)
+        visit.awayClubID = clubID(named: away)
+        visit.homeScore = details.homeScore
+        visit.awayScore = details.awayScore
+        visit.companions = trimmed(details.companions)
+        visit.note = trimmed(details.note)
+        setPhotos(details.photos, of: visit, before: before.photos)
+    }
+
+    /// Only touches photos that were added or removed, so one that couldn't be read isn't lost.
+    private func setPhotos(_ photos: [DraftPhoto], of visit: Visit, before: [DraftPhoto]) {
+        let kept = Set(photos.map(\.id)), old = Set(before.map(\.id))
+        for photo in visit.photos ?? [] where old.contains(photo.id) && !kept.contains(photo.id) { context.delete(photo) }
+        let now = Date.now
+        for (index, draft) in photos.enumerated() where !old.contains(draft.id) {
+            let photo = VisitPhoto(id: draft.id, created: now + Double(index) / 1000, data: draft.data)
+            context.insert(photo)
+            photo.visit = visit
+        }
+    }
+
+    private func clubID(named name: String) -> String? {
+        Club.all(in: userData.stadiums).first { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }?.id
+    }
+
+    // MARK: - Matching the list of visited stadiums
+
+    /// Anything in either place ends up in both, so a problem with one never loses a visit.
+    private func matchAtLaunch() {
+        let logged = Set(visits.map(\.stadiumID))
+        let visited = userData.favouriteIDs
+        for id in visited.subtracting(logged).sorted() { context.insert(Visit(stadiumID: id, isQuick: true)) }
+        // If this fails, it's tried again next time.
+        try? save()
+        for id in logged.subtracting(visited) { userData.restoreVisited(stadiumID: id) }
+    }
+
+    private func copyChangesFromWatch() {
+        let visited = userData.favouriteIDs
+        let logged = Set(visits.map(\.stadiumID))
+        for id in visited.subtracting(logged).sorted() {
+            // Marked on the watch, most likely at the ground, so the day it was marked is the date.
+            context.insert(Visit(stadiumID: id, date: userData.changed[id], isQuick: true))
+        }
+        for visit in visits where !visited.contains(visit.stadiumID) && visit.isQuick { context.delete(visit) }
+        try? save()
+        // The watch can't delete a visit with details, so put the mark back.
+        for id in Set(visits.map(\.stadiumID)).subtracting(visited) { userData.restoreVisited(stadiumID: id) }
+    }
+
+    // MARK: - Saving
+
+    private func save() throws {
+        defer { try? reload() }
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
+    private func reload() throws {
+        visits = try context.fetch(FetchDescriptor<Visit>()).sorted {
+            ($0.date ?? .distantPast, $0.created) > ($1.date ?? .distantPast, $1.created)
+        }
+        userData.setDetailedIDs(Set(visits.filter { !$0.isQuick }.map(\.stadiumID)))
+    }
+}

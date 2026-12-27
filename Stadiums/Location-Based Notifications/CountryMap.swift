@@ -25,12 +25,18 @@ struct CountryMap: UIViewRepresentable {
         return map
     }
 
-    // Nothing to update. Setting the region here would move the map back while someone is using it.
-    func updateUIView(_ uiView: MKMapView, context: Context) {}
+    /// The map stays open in its tab, so it has to follow a newly downloaded set of stadiums.
+    /// Setting the region here would move the map back while someone is using it.
+    func updateUIView(_ map: MKMapView, context: Context) {
+        let pins = map.annotations.compactMap { $0 as? StadiumPin }
+        guard Set(pins.map(\.stadium)) != Set(stadiums) else { return }
+        map.removeAnnotations(pins)
+        map.addAnnotations(Self.pins(for: stadiums))
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(open: open) }
 
-    /// One pin for each stadium. They're added once, when the map is made, so updates don't duplicate them.
+    /// One pin for each stadium. They're replaced only when the stadiums change.
     static func pins(for stadiums: [Stadium]) -> [StadiumPin] {
         stadiums.map(StadiumPin.init)
     }

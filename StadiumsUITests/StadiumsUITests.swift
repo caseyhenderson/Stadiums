@@ -21,7 +21,7 @@ class StadiumsUITests: XCTestCase {
 
     func testProfileShowsLeagueProgressForSavedFavourites() {
         launch(favourites: [1083, 1076, 1002])
-        app.buttons["User Profile"].firstMatch.tap()
+        app.buttons["Profile"].firstMatch.tap()
 
         XCTAssertTrue(app.staticTexts["Premier League, 2 of 20"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["International, 1 of 1"].exists)
@@ -78,7 +78,7 @@ class StadiumsUITests: XCTestCase {
         app.buttons["Featured stadium: Racecourse Ground"].tap()
         XCTAssertTrue(app.images["Photo of Racecourse Ground"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["Map"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Featured stadium: Racecourse Ground"].waitForExistence(timeout: 5))
     }
 
     func testMapPinOpensItsStadium() {
@@ -139,8 +139,7 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
         app.buttons["Mark as visited"].tap()
         XCTAssertTrue(app.buttons["Mark as not visited"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Remove from Want to visit"].exists)
-        XCTAssertFalse(app.buttons["Add to Want to visit"].exists)
+        XCTAssertTrue(app.buttons["Add to Want to visit"].exists, "Visiting takes it off the list, but it can go back on")
         sleep(2)
         XCTAssertTrue(app.links["View on Wikipedia"].exists, "Leaving the list must not close the stadium")
         app.navigationBars.buttons.firstMatch.tap()
@@ -151,9 +150,134 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(anfield.waitForExistence(timeout: 5))
     }
 
+    func testLoggingEditingAndDeletingAVisit() {
+        launch(favourites: [], wantToVisit: [1083])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        // Filled in from the ground.
+        XCTAssertTrue(app.textFields["Home team"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Home team"].value as? String, "Liverpool")
+        type("York City", into: "Away team")
+        type("2", into: "Home score")
+        XCTAssertFalse(app.buttons["Save"].isEnabled, "One score isn't enough")
+        type("1", into: "Away score")
+        app.buttons["Save"].tap()
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 2–1 York City'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Mark as not visited"].exists)
+        XCTAssertTrue(app.buttons["Add to Want to visit"].exists, "Logging a visit takes it off the list")
+
+        tap(row)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        app.buttons["Edit"].tap()
+        type("Great pie", into: "Note")
+        app.buttons["Save"].tap()
+        // Read together with its label: "Note, Great pie".
+        let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Great pie'")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // Unmarking would lose the details, so it asks first.
+        tap(app.buttons["Mark as not visited"])
+        XCTAssertTrue(app.buttons["Delete visits"].waitForExistence(timeout: 5))
+        // Tapping elsewhere closes the question.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        XCTAssertTrue(app.buttons["Delete visits"].waitForNonExistence(timeout: 5))
+
+        tap(row)
+        XCTAssertTrue(app.buttons["Delete visit"].waitForExistence(timeout: 5))
+        app.buttons["Delete visit"].tap()
+        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 5))
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
+        XCTAssertFalse(row.exists)
+    }
+
+    func testJournalShowsSearchesFiltersAndOpensVisits() {
+        launch(favourites: [])
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No visits yet"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        launch(favourites: [1002, 1083])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        type("York City", into: "Away team")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+
+        app.buttons["Journal"].firstMatch.tap()
+        let logged = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool v York City'")).firstMatch
+        let wembley = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wembley'")).firstMatch
+        XCTAssertTrue(logged.waitForExistence(timeout: 5))
+        XCTAssertTrue(wembley.exists)
+
+        app.buttons["Filter by team"].firstMatch.tap()
+        app.buttons["York City"].firstMatch.tap()
+        XCTAssertTrue(wembley.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(logged.exists)
+        app.buttons["Filter by team"].firstMatch.tap()
+        app.buttons["All teams"].firstMatch.tap()
+        XCTAssertTrue(wembley.waitForExistence(timeout: 5))
+
+        let field = app.searchFields.firstMatch
+        if !field.exists { app.swipeDown() }
+        field.tap()
+        field.typeText("york")
+        XCTAssertTrue(wembley.waitForNonExistence(timeout: 5))
+        logged.tap()
+        // The visit leads to its stadium.
+        let stadium = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Anfield'")).firstMatch
+        XCTAssertTrue(app.buttons["Delete visit"].waitForExistence(timeout: 5))
+        stadium.tap()
+        XCTAssertTrue(app.images["Photo of Anfield"].waitForExistence(timeout: 5))
+    }
+
+    /// Uses the sample photos that come with the simulator.
+    func testAddingAPhotoToAVisit() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        tap(app.buttons["Add photos"])
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 20))
+        photo.tap()
+        app.buttons["Add"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Remove photo 1"].waitForExistence(timeout: 15))
+        app.buttons["Save"].tap()
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '202'")).firstMatch
+        tap(row)
+        let thumbnail = app.buttons["Photo 1 of 1"]
+        XCTAssertTrue(thumbnail.waitForExistence(timeout: 5))
+        thumbnail.tap()
+        XCTAssertTrue(app.images["Photo 1 of 1"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Delete visit"].waitForExistence(timeout: 5))
+    }
+
+    func testAddingDetailsToAOneTapVisitAndCancelling() {
+        launch(favourites: [1083])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Date unknown'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        tap(row)
+        type("Dad", into: "Who you went with")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Discard changes"].waitForExistence(timeout: 5))
+        app.buttons["Discard changes"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("Add details"))
+    }
+
     func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
         launch(favourites: [])
-        app.buttons["User Profile"].firstMatch.tap()
+        app.buttons["Profile"].firstMatch.tap()
 
         editProfile(name: "Hopper", club: "Everton", finishWith: "Done")
         XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
@@ -170,7 +294,7 @@ class StadiumsUITests: XCTestCase {
         app.buttons["Cancel"].tap()
 
         launch(favourites: [])
-        app.buttons["User Profile"].firstMatch.tap()
+        app.buttons["Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Favourite club: Everton"].exists)
 
@@ -185,7 +309,7 @@ class StadiumsUITests: XCTestCase {
         app.resetAuthorizationStatus(for: .location)
         travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
         launch(favourites: [], wantToVisit: [1083])
-        app.buttons["User Profile"].firstMatch.tap()
+        app.buttons["Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
 
         toggleNotifications()
@@ -213,7 +337,46 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
     }
 
+    /// The map takes swipes itself, so it must leave room to scroll the page.
+    func testStadiumPageScrollsInLandscape() {
+        launch(favourites: [])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let featured = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Featured stadium'")).firstMatch
+        XCTAssertTrue(featured.waitForExistence(timeout: 5))
+        featured.tap()
+        tap(app.buttons["Log a visit"])
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+    }
+
     // MARK: - Helpers
+
+    /// Scrolls to it first if it's off the screen.
+    private func tap(_ element: XCUIElement) {
+        reveal(element)
+        element.tap()
+    }
+
+    /// Forms only create the rows near the screen, so this looks further down, then back up.
+    private func reveal(_ element: XCUIElement) {
+        _ = element.waitForExistence(timeout: 3)
+        for _ in 0..<8 where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
+        for _ in 0..<12 where !(element.exists && element.isHittable) { scroll(from: 0.45, to: 0.75) }
+        XCTAssertTrue(element.exists && element.isHittable, "Couldn't find \(element)")
+    }
+
+    /// Starts near the middle, clear of the tab bar, the keyboard and a stadium's map, which all take swipes themselves.
+    private func scroll(from start: CGFloat, to end: CGFloat) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+    }
+
+    private func type(_ text: String, into field: String) {
+        let field = app.textFields[field]
+        reveal(field)
+        field.tap()
+        field.typeText(text)
+    }
 
     private func travel(to place: CLLocationCoordinate2D) {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))
@@ -249,7 +412,7 @@ class StadiumsUITests: XCTestCase {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO",
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()

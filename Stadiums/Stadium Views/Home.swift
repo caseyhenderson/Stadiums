@@ -8,7 +8,7 @@ import MapKit
 struct CategoryHome: View {
     /// The screens opened from here, as values so that every link in the stack works the same way.
     private enum Screen: Hashable {
-        case map, profile, allStadiums
+        case allStadiums
     }
 
     @Environment(UserData.self) private var userData
@@ -44,25 +44,12 @@ struct CategoryHome: View {
                 NavigationLink("See All", value: Screen.allStadiums)
             }
             .navigationTitle("Stadiums")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink(value: Screen.map) { Image(systemName: "map") }
-                        .accessibilityLabel("Map")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: Screen.profile) { Image(systemName: "person.crop.circle") }
-                        .accessibilityLabel("User Profile")
-                }
-            }
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {
-                case .map: Country { path.append($0) }
-                case .profile: ProfileHost()
                 case .allStadiums: StadiumList()
                 }
             }
-            // Opens a stadium from any list, however deep.
-            .navigationDestination(for: Stadium.self) { StadiumDetail(stadium: $0) }
+            .opensStadiumsAndVisits()
         }
     }
 }

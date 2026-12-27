@@ -85,7 +85,8 @@ struct StadiumList: View {
         }
         .navigationTitle("Stadiums")
         #if os(iOS)
-        .searchable(text: $searchText, prompt: "Name, club or place")
+        // Always shown, as an iPad hides it when there are tabs.
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name, club or place")
         #endif
         // On iPad and watch, a large title slides over the first picker, which then misses taps.
         .navigationBarTitleDisplayMode(.inline)

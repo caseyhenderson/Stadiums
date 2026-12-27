@@ -12,6 +12,7 @@ import XCTest
 import SwiftUI
 import CoreLocation
 import CloudKit
+import SwiftData
 import UserNotifications
 @testable import Stadiums
 
@@ -302,13 +303,17 @@ class WantToVisitTests: XCTestCase {
         XCTAssertEqual(userData.wantToVisit, [wembley], "Undoing a visit doesn't put it back on the list")
     }
 
-    func testAVisitedStadiumCannotBeAdded() throws {
+    func testAVisitedStadiumCanBeAddedForAReturnTripAndTheNextVisitTakesItOff() throws {
         let userData = relaunch()
         let anfield = try stadium(1083)
         userData.toggleFavourite(anfield)
         userData.toggleWantToVisit(anfield)
-        XCTAssertEqual(userData.wantToVisit, [])
-        XCTAssertEqual(relaunch().wantToVisitIDs, [])
+        XCTAssertEqual(relaunch().wantToVisit, [anfield])
+        XCTAssertEqual(relaunch().favourites, [anfield])
+
+        userData.setVisited(true, stadiumID: 1083)
+        XCTAssertEqual(relaunch().wantToVisit, [])
+        XCTAssertEqual(relaunch().favourites, [anfield])
     }
 
     func testExistingVisitsAreUntouchedByTheUpdate() throws {
@@ -337,6 +342,302 @@ class WantToVisitTests: XCTestCase {
     }
 }
 
+// MARK: - Visit log
+
+@MainActor
+class VisitLogTests: XCTestCase {
+    private let suite = "VisitLogTests"
+    private var folder: URL!
+    private var defaults: UserDefaults!
+
+    override func setUp() async throws {
+        folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suite)
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    func testExistingVisitsAreAddedOnceWithNoDate() throws {
+        // 2001 is a ground that has left the data. That visit must survive too.
+        defaults.set([1083, 1002, 2001], forKey: FavouritesStorage.key)
+        _ = try launch()
+
+        let log = try launch().log
+        let visits = log.visits
+        XCTAssertEqual(visits.map(\.stadiumID).sorted(), [1002, 1083, 2001])
+        XCTAssertTrue(visits.allSatisfy { $0.date == nil && $0.isQuick })
+        XCTAssertEqual(Set(visits.map(\.id)).count, 3)
+    }
+
+    func testLaunchingNeverLosesAVisitFromEitherPlace() throws {
+        try launch().log.markVisited(stadiumID: 1083)
+        defaults.set([1002], forKey: FavouritesStorage.key)
+        let (userData, log) = try launch()
+        XCTAssertEqual(userData.favouriteIDs, [1002, 1083])
+        XCTAssertEqual(Set(log.visits.map(\.stadiumID)), [1002, 1083])
+    }
+
+    func testMarkingAndUnmarkingSurviveARelaunch() throws {
+        let (userData, log) = try launch()
+        userData.toggleWantToVisit(try XCTUnwrap(stadiumData.first { $0.id == 1083 }))
+        log.markVisited(stadiumID: 1083)
+        XCTAssertEqual(userData.favouriteIDs, [1083])
+        XCTAssertEqual(userData.wantToVisitIDs, [])
+        let relaunched = try launch().log
+        XCTAssertEqual(relaunched.visits(to: 1083).count, 1)
+
+        log.deleteAll(stadiumID: 1083)
+        let again = try launch()
+        XCTAssertEqual(again.log.visits.count, 0)
+        XCTAssertEqual(again.userData.favouriteIDs, [])
+    }
+
+    func testMarkingOnTheWatchAddsAVisitWithThatDate() throws {
+        let (userData, log) = try launch()
+        let marked = Date(timeIntervalSince1970: 1_700_000_000)
+        userData.merge(SavedVisits(visited: [1083, 1002], changed: [1083: marked]))
+        XCTAssertEqual(log.visits.map(\.stadiumID), [1083, 1002])
+        XCTAssertEqual(log.visits.map(\.date), [marked, nil])
+        XCTAssertEqual(userData.detailedIDs, [])
+
+        // Unmarked on the watch again.
+        userData.merge(SavedVisits(visited: [1002], changed: [1083: marked + 1]))
+        XCTAssertEqual(log.visits.map(\.stadiumID), [1002])
+    }
+
+    func testTheWatchCannotDeleteAVisitWithDetails() throws {
+        let (userData, log) = try launch()
+        log.markVisited(stadiumID: 1083)
+        log.visits[0].note = "Great pie"
+        log.visits[0].isQuick = false
+        log.markVisited(stadiumID: 1083)
+        XCTAssertEqual(userData.detailedIDs, [1083], "Tells the watch")
+
+        var sent = 0
+        userData.onVisitsChanged = { sent += 1 }
+        userData.toggleWantToVisit(try XCTUnwrap(stadiumData.first { $0.id == 1083 }))
+        // The watch's clock is a minute ahead.
+        let watch = SavedVisits(wantToVisit: [1083], changed: [1083: .now + 60], wantToVisitChanged: [1083: .now + 60])
+        userData.merge(watch)
+        XCTAssertEqual(log.visits.map(\.note), ["Great pie"])
+        let agreed = watch.merged(with: userData.savedVisits)
+        XCTAssertEqual(agreed.visited, [1083], "The watch must accept it")
+        XCTAssertEqual(agreed.wantToVisit, [1083], "A planned return trip is kept")
+        XCTAssertGreaterThan(sent, 0, "The watch must be told to put it back")
+    }
+
+    func testLoggingAVisitSavesEverythingAndTakesItOffWantToVisit() throws {
+        let (userData, log) = try launch()
+        let anfield = try stadium(1083)
+        userData.toggleWantToVisit(anfield)
+        var details = VisitDetails(newVisitTo: anfield)
+        details.awayTeam = " everton "
+        details.homeScore = 2
+        details.awayScore = 0
+        details.companions = "Dad"
+        details.note = "Freezing"
+        try log.add(details, to: anfield)
+        XCTAssertEqual(userData.wantToVisitIDs, [])
+
+        let (relaunched, saved) = try launch()
+        let visit = try XCTUnwrap(saved.visits.first)
+        XCTAssertEqual(relaunched.favouriteIDs, [1083])
+        XCTAssertEqual(visit.matchText, "Liverpool 2–0 everton")
+        XCTAssertEqual(visit.homeClubID, "liverpool")
+        XCTAssertEqual(visit.awayClubID, "everton", "Capitals and spaces don't matter")
+        XCTAssertEqual([visit.companions, visit.note], ["Dad", "Freezing"])
+        XCTAssertNotNil(visit.date)
+        XCTAssertFalse(visit.isQuick)
+    }
+
+    func testTheFilledInHomeTeamAloneIsNotAMatch() throws {
+        let log = try launch().log
+        try log.add(VisitDetails(newVisitTo: stadium(1083)), to: stadium(1083))
+        XCTAssertNil(log.visits[0].matchText)
+        XCTAssertEqual(VisitDetails(log.visits[0], at: try stadium(1083)).homeTeam, "Liverpool", "Offered again when editing")
+        XCTAssertEqual(try stadium(1002).homeTeam, "England")
+    }
+
+    func testNeutralGamesAndUnknownTeams() throws {
+        let log = try launch().log
+        var details = VisitDetails(newVisitTo: try stadium(1002))
+        details.homeTeam = "Rovers"
+        details.awayTeam = "Fulham"
+        try log.add(details, to: stadium(1002))
+        XCTAssertEqual(log.visits[0].matchText, "Rovers v Fulham")
+        XCTAssertNil(log.visits[0].homeClubID)
+        XCTAssertEqual(log.visits[0].awayClubID, "fulham")
+    }
+
+    func testSavingAnUntouchedFormLeavesAOneTapVisitAlone() throws {
+        let (userData, log) = try launch()
+        let anfield = try stadium(1083)
+        log.markVisited(stadiumID: 1083)
+        var details = VisitDetails(log.visits[0], at: anfield)
+        try log.update(log.visits[0], with: details, at: anfield)
+        XCTAssertFalse(log.hasDetails(stadiumID: 1083))
+
+        details.note = "Great pie"
+        try log.update(log.visits[0], with: details, at: anfield)
+        XCTAssertTrue(log.hasDetails(stadiumID: 1083))
+        XCTAssertEqual(userData.detailedIDs, [1083])
+    }
+
+    func testAStadiumStaysVisitedUntilItsLastVisitIsDeleted() throws {
+        let (userData, log) = try launch()
+        let anfield = try stadium(1083)
+        log.markVisited(stadiumID: 1083)
+        try log.add(VisitDetails(newVisitTo: anfield), to: anfield)
+        XCTAssertNotNil(log.visits[0].date, "Those with a date come first")
+        XCTAssertNil(log.visits[1].date)
+
+        try log.delete(log.visits[0])
+        XCTAssertEqual(userData.favouriteIDs, [1083])
+        try log.delete(log.visits[0])
+        XCTAssertEqual(userData.favouriteIDs, [])
+    }
+
+    func testPhotosAreSavedInOrderRemovedAndDeletedWithTheirVisit() throws {
+        let anfield = try stadium(1083)
+        let photos = (1...3).map { DraftPhoto(data: Data([UInt8($0)])) }
+        var log = try launch().log
+        var details = VisitDetails(newVisitTo: anfield)
+        details.photos = photos
+        try log.add(details, to: anfield)
+
+        log = try launch().log
+        XCTAssertEqual(log.visits[0].sortedPhotos.map(\.data), photos.map(\.data))
+
+        details = VisitDetails(log.visits[0], at: anfield)
+        XCTAssertEqual(details.photos, photos)
+        details.photos.remove(at: 1)
+        details.photos.append(DraftPhoto(data: Data([4])))
+        try log.update(log.visits[0], with: details, at: anfield)
+        log = try launch().log
+        XCTAssertEqual(log.visits[0].sortedPhotos.map(\.data), [Data([1]), Data([3]), Data([4])])
+        XCTAssertEqual(try photoCount(), 3)
+
+        try log.delete(log.visits[0])
+        XCTAssertEqual(try photoCount(), 0, "No photo is left behind")
+    }
+
+    func testPhotosAreShrunkTurnedUprightAndLoseTheirLocation() async throws {
+        // A sideways photo with a location, as a phone takes them.
+        let picture = UIGraphicsImageRenderer(size: CGSize(width: 1500, height: 1000), format: {
+            let format = UIGraphicsImageRendererFormat(); format.scale = 2; return format
+        }()).image { $0.fill(CGRect(x: 0, y: 0, width: 1500, height: 1000)) }
+        let original = NSMutableData()
+        let file = try XCTUnwrap(CGImageDestinationCreateWithData(original, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(file, try XCTUnwrap(picture.cgImage), [
+            kCGImagePropertyOrientation: 6,
+            kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 53.43, kCGImagePropertyGPSLatitudeRef: "N"]
+        ] as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(file))
+        XCTAssertNotNil(try properties(of: original as Data)[kCGImagePropertyGPSDictionary], "The test photo needs a location")
+
+        let result = await VisitPhotoStore.prepared(original as Data)
+        let saved = try properties(of: XCTUnwrap(result))
+        XCTAssertNil(saved[kCGImagePropertyGPSDictionary])
+        XCTAssertEqual(saved[kCGImagePropertyPixelHeight] as? Int, 2048)
+        XCTAssertLessThan(try XCTUnwrap(saved[kCGImagePropertyPixelWidth] as? Int), 2048)
+        let unreadable = await VisitPhotoStore.prepared(Data("not a photo".utf8))
+        XCTAssertNil(unreadable)
+    }
+
+    private func properties(of photo: Data) throws -> [CFString: Any] {
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(photo as CFData, nil))
+        return try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+    }
+
+    private func photoCount() throws -> Int {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(url: file, cloudKitDatabase: .none))
+        return try container.mainContext.fetchCount(FetchDescriptor<VisitPhoto>())
+    }
+
+    func testJournalGroupsBySeasonWithUnknownDatesLast() throws {
+        let log = try launch().log
+        func add(_ year: Int, _ month: Int, _ day: Int) throws {
+            var details = VisitDetails(newVisitTo: try stadium(1083))
+            details.date = Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day, hour: 15))
+            try log.add(details, to: stadium(1083))
+        }
+        log.markVisited(stadiumID: 1002)
+        try add(1999, 12, 26)
+        try add(2026, 6, 30)
+        try add(2026, 7, 1)
+        try add(2025, 8, 16)
+        let seasons = Visit.seasons(in: log.visits)
+        XCTAssertEqual(seasons.map(\.name), ["2026–27", "2025–26", "1999–00", "Date unknown"])
+        XCTAssertEqual(seasons.map(\.visits.count), [1, 2, 1, 1])
+    }
+
+    func testJournalSearchAndTeams() throws {
+        let log = try launch().log
+        for away in ["York City", "york city", "Fulham"] {
+            var details = VisitDetails(newVisitTo: try stadium(1083))
+            details.awayTeam = away
+            details.companions = "Zoë"
+            try log.add(details, to: stadium(1083))
+        }
+        XCTAssertEqual(Visit.teams(in: log.visits).map(\.key), ["fulham", "liverpool", Club.all(in: stadiumData).first { $0.name == "York City" }?.id ?? "york city"],
+                       "However it's typed, a team is listed once")
+        let visit = try XCTUnwrap(log.visits.first { $0.awayTeam == "Fulham" })
+        XCTAssertTrue(visit.matches("zoe fulham", stadiumName: "Anfield"))
+        XCTAssertTrue(visit.matches("anfield", stadiumName: "Anfield"))
+        XCTAssertTrue(visit.matches("", stadiumName: "Anfield"))
+        XCTAssertFalse(visit.matches("york", stadiumName: "Anfield"))
+    }
+
+    private func stadium(_ id: Int) throws -> Stadium {
+        try XCTUnwrap(stadiumData.first { $0.id == id })
+    }
+
+    func testVersion2FavouritesReachTheLogAndStaySaved() throws {
+        defaults.set(Data(#"[{"id": 1020, "name": "PTS Academy Stadium"}, {"id": 1083, "name": "Anfield"}]"#.utf8),
+                     forKey: FavouritesStorage.oldKey)
+        let log = try launch().log
+        XCTAssertEqual(log.visits.map(\.stadiumID).sorted(), [1083, 1099])
+        XCTAssertEqual(defaults.array(forKey: FavouritesStorage.key) as? [Int], [1083, 1099])
+        XCTAssertNotNil(defaults.data(forKey: FavouritesStorage.oldKey))
+    }
+
+    func testADamagedLogFailsWithoutTouchingTheSavedList() throws {
+        defaults.set([1083], forKey: FavouritesStorage.key)
+        try Data("not a database".utf8).write(to: file)
+        XCTAssertThrowsError(try launch())
+        XCTAssertEqual(defaults.array(forKey: FavouritesStorage.key) as? [Int], [1083])
+    }
+
+    /// Syncing visits through iCloud later needs every property to be optional or have a default, and none to be unique.
+    func testRecordIsReadyForICloudButDoesNotUseItYet() throws {
+        let entities = Schema([Visit.self]).entities
+        let visit = try XCTUnwrap(entities.first { $0.name == "Visit" })
+        let photo = try XCTUnwrap(entities.first { $0.name == "VisitPhoto" })
+        for relationship in Array(visit.relationships) + Array(photo.relationships) { XCTAssertTrue(relationship.isOptional) }
+        XCTAssertEqual(visit.attributes.count, 14)
+        for attribute in Array(visit.attributes) + Array(photo.attributes) {
+            XCTAssertTrue(attribute.isOptional || attribute.defaultValue != nil, "\(attribute.name) needs a default")
+            XCTAssertFalse(attribute.isUnique, "\(attribute.name) can't be unique")
+        }
+        XCTAssertNil(VisitLog.standard.cloudKitContainerIdentifier)
+    }
+
+    private var file: URL { folder.appending(path: "Visits.store") }
+
+    /// Opens everything again from what's saved, as at the next launch.
+    /// Keep the log in a variable: using a visit after its log has gone crashes.
+    private func launch() throws -> (userData: UserData, log: VisitLog) {
+        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        let log = try VisitLog(userData: userData, configuration: ModelConfiguration(url: file, cloudKitDatabase: .none))
+        return (userData, log)
+    }
+}
+
 // MARK: - Syncing visits between iPhone and Apple Watch
 
 @MainActor
@@ -353,19 +654,27 @@ class SavedVisitsTests: XCTestCase {
         let visited = SavedVisits(visited: [1], changed: [1: early])
         let removed = SavedVisits(changed: [1: late])
         check(visited, removed, removed)
-        check(SavedVisits(visited: [1], changed: [1: late]), SavedVisits(wantToVisit: [1], changed: [1: early]),
-              SavedVisits(visited: [1], changed: [1: late]))
         // A visit saved before syncing existed doesn't come back once it's been removed.
         check(SavedVisits(visited: [1]), removed, removed)
+        let wanted = SavedVisits(wantToVisit: [1], wantToVisitChanged: [1: early])
+        let unwanted = SavedVisits(wantToVisitChanged: [1: late])
+        check(wanted, unwanted, unwanted)
+    }
+
+    func testAVisitTakesAStadiumOffTheListUnlessItWasAddedLater() {
+        check(SavedVisits(visited: [1], changed: [1: late]), SavedVisits(wantToVisit: [1], wantToVisitChanged: [1: early]),
+              SavedVisits(visited: [1], changed: [1: late], wantToVisitChanged: [1: early]))
+        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [1], wantToVisitChanged: [1: late]),
+              SavedVisits(visited: [1], wantToVisit: [1], changed: [1: early], wantToVisitChanged: [1: late]))
     }
 
     func testChangesToDifferentStadiumsAreBothKept() {
-        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [2], changed: [2: late]),
-              SavedVisits(visited: [1], wantToVisit: [2], changed: [1: early, 2: late]))
+        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [2], wantToVisitChanged: [2: late]),
+              SavedVisits(visited: [1], wantToVisit: [2], changed: [1: early], wantToVisitChanged: [2: late]))
     }
 
     func testSurvivesBeingSent() throws {
-        let visits = SavedVisits(visited: [1], wantToVisit: [2], changed: [1: .now, 3: early])
+        let visits = SavedVisits(visited: [1], wantToVisit: [2], changed: [1: .now, 3: early], wantToVisitChanged: [2: .now])
         XCTAssertEqual(try JSONDecoder().decode(SavedVisits.self, from: JSONEncoder().encode(visits)), visits)
     }
 

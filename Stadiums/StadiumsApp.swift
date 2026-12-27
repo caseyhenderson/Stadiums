@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 @main
 struct StadiumsApp: App {
@@ -6,6 +7,8 @@ struct StadiumsApp: App {
     @State private var stadiumAlerts: StadiumAlerts
     private let repository: StadiumRepository
     private let visitSync: VisitSync
+    /// Empty if the log can't be opened. Visited stadiums are still shown, as they're saved separately.
+    @State private var visitLog: VisitLog?
 
     init() {
         let repository = StadiumRepository(source: CloudKitStadiums())
@@ -14,14 +17,16 @@ struct StadiumsApp: App {
         _userData = State(initialValue: userData)
         // Here rather than when a screen appears, as the system can open the app in the background to deliver changes.
         visitSync = VisitSync(userData: userData)
+        _visitLog = State(initialValue: Self.makeVisitLog(userData: userData))
         _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums))
     }
 
     var body: some Scene {
         WindowGroup {
-            CategoryHome()
+            MainTabs()
                 .environment(userData)
                 .environment(stadiumAlerts)
+                .environment(visitLog)
                 .onAppear {
                     startAlerts()
                     updateStadiums()
@@ -38,6 +43,17 @@ struct StadiumsApp: App {
                     updateStadiums()
                 }
         }
+    }
+
+    private static func makeVisitLog(userData: UserData) -> VisitLog? {
+        #if DEBUG
+        // The UI tests replace the saved visits for one run, so they mustn't touch the real log.
+        if UserDefaults.standard.bool(forKey: "usesTemporaryVisitLog") {
+            return try? VisitLog(userData: userData,
+                                 configuration: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+        }
+        #endif
+        return try? VisitLog(userData: userData)
     }
 
     /// Swaps in newer stadiums, if there are any.
