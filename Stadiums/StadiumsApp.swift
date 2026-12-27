@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import SwiftData
 
@@ -23,6 +24,9 @@ struct StadiumsApp: App {
 
         // Also here because the system opens the app in the background when a button on an alert is pressed.
         let checkIn = CheckIn(userData: userData, log: visitLog)
+        // For `LogVisitIntent`, which the system creates itself.
+        AppDependencyManager.shared.add(dependency: userData)
+        AppDependencyManager.shared.add(dependency: checkIn)
         let alertTaps = AlertTaps()
         _alertTaps = State(initialValue: alertTaps)
         let scheduler = SystemAlertScheduler()
@@ -43,6 +47,8 @@ struct StadiumsApp: App {
                 .onAppear {
                     startAlerts()
                     updateStadiums()
+                    // Tells Siri the stadium names it can listen for.
+                    StadiumsShortcuts.updateAppShortcutParameters()
                 }
                 .onChange(of: userData.wantToVisitIDs) {
                     stadiumAlerts.setWantToVisit(userData.wantToVisit)
@@ -75,6 +81,7 @@ struct StadiumsApp: App {
             if await repository.update() {
                 userData.setStadiums(repository.stadiums)
                 stadiumAlerts.setStadiums(userData.stadiums, wantToVisit: userData.wantToVisit)
+                StadiumsShortcuts.updateAppShortcutParameters()
             }
             await repository.downloadPhotos()
         }

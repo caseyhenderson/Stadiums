@@ -133,4 +133,23 @@ class CheckInTests: XCTestCase {
             XCTAssertFalse(kind.category.actions[0].options.contains(.authenticationRequired))
         }
     }
+
+    // MARK: - Siri and Shortcuts
+
+    func testStadiumsAreFoundByNameClubOrPlace() async throws {
+        let query = StadiumQuery(stadiums: userData.stadiums, wantToVisit: [anfield])
+        XCTAssertEqual(query.matching("anfield").map(\.name), ["Anfield"])
+        XCTAssertEqual(query.matching("Liverpool F.C.").map(\.name), ["Anfield"])
+        XCTAssertEqual(query.matching(" ANFIELD ").map(\.id), [anfield])
+        XCTAssertEqual(query.matching("Nowhere"), [])
+        XCTAssertEqual(query.matching(""), [])
+        XCTAssertEqual(query.all.count, 93)
+        XCTAssertEqual(query.all.first?.id, anfield, "The ones they want to visit come first")
+        XCTAssertEqual(query.with(ids: [anfield, 1007]).map(\.id), [anfield], "Grounds that have left the data are skipped")
+    }
+
+    func testWhatSiriSays() {
+        XCTAssertEqual(LogVisitIntent.answer(.logged(visitID: UUID(), wasWanted: false), name: "Anfield"), "Logged your visit to Anfield.")
+        XCTAssertEqual(LogVisitIntent.answer(.alreadyLogged, name: "Anfield"), "You've already logged a visit to Anfield today.")
+    }
 }
