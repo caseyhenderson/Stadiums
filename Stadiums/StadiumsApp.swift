@@ -6,6 +6,8 @@ struct StadiumsApp: App {
     @State private var stadiumAlerts: StadiumAlerts
     private let repository: StadiumRepository
     private let visitSync: VisitSync
+    /// Empty if the log can't be opened. Visited stadiums are still shown, as they're saved separately.
+    private let visitLog: VisitLog?
 
     init() {
         let repository = StadiumRepository(source: CloudKitStadiums())
@@ -14,6 +16,9 @@ struct StadiumsApp: App {
         _userData = State(initialValue: userData)
         // Here rather than when a screen appears, as the system can open the app in the background to deliver changes.
         visitSync = VisitSync(userData: userData)
+        visitLog = try? VisitLog()
+        // If this fails, nothing is lost and it's tried again next time.
+        try? visitLog?.addMissingVisits(for: userData.favouriteIDs)
         _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums))
     }
 

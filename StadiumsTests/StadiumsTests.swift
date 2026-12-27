@@ -12,6 +12,7 @@ import XCTest
 import SwiftUI
 import CoreLocation
 import CloudKit
+import SwiftData
 import UserNotifications
 @testable import Stadiums
 
@@ -334,6 +335,92 @@ class WantToVisitTests: XCTestCase {
 
     private func stadium(_ id: Int) throws -> Stadium {
         try XCTUnwrap(stadiumData.first { $0.id == id })
+    }
+}
+
+// MARK: - Visit log
+
+@MainActor
+class VisitLogTests: XCTestCase {
+    private let suite = "VisitLogTests"
+    private var folder: URL!
+    private var defaults: UserDefaults!
+
+    override func setUp() async throws {
+        folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suite)
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    func testExistingVisitsAreAddedOnceWithNoDate() throws {
+        // 2001 is a ground that has left the data. That visit must survive too.
+        let ids: Set = [1083, 1002, 2001]
+        try makeLog().addMissingVisits(for: ids)
+
+        // Opened again from the file, as at the next launch.
+        let log = try makeLog()
+        try log.addMissingVisits(for: ids)
+        let visits = try log.visits()
+        XCTAssertEqual(visits.map(\.stadiumID).sorted(), [1002, 1083, 2001])
+        XCTAssertTrue(visits.allSatisfy { $0.date == nil && $0.homeTeam.isEmpty && $0.note.isEmpty })
+        XCTAssertEqual(Set(visits.map(\.id)).count, 3)
+    }
+
+    func testVisitsMissingFromTheLogAreAddedAndTheRestAreUntouched() throws {
+        let log = try makeLog()
+        try log.addMissingVisits(for: [1083])
+        let first = try XCTUnwrap(log.visits().first)
+
+        try log.addMissingVisits(for: [1083, 1002])
+        XCTAssertEqual(try log.visits().count, 2)
+        XCTAssertEqual(try log.visits().first { $0.stadiumID == 1083 }?.id, first.id)
+    }
+
+    func testAnEmptyListRemovesNothing() throws {
+        let log = try makeLog()
+        try log.addMissingVisits(for: [1083])
+        try log.addMissingVisits(for: [])
+        XCTAssertEqual(try log.visits().count, 1)
+    }
+
+    func testVersion2FavouritesReachTheLogAndStaySaved() throws {
+        defaults.set(Data(#"[{"id": 1020, "name": "PTS Academy Stadium"}, {"id": 1083, "name": "Anfield"}]"#.utf8),
+                     forKey: FavouritesStorage.oldKey)
+        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        let log = try makeLog()
+        try log.addMissingVisits(for: userData.favouriteIDs)
+
+        XCTAssertEqual(try log.visits().map(\.stadiumID).sorted(), [1083, 1099])
+        XCTAssertEqual(defaults.array(forKey: FavouritesStorage.key) as? [Int], [1083, 1099])
+        XCTAssertNotNil(defaults.data(forKey: FavouritesStorage.oldKey))
+    }
+
+    func testADamagedLogFailsInsteadOfCrashing() throws {
+        try Data("not a database".utf8).write(to: file)
+        XCTAssertThrowsError(try makeLog())
+    }
+
+    /// Syncing visits through iCloud later needs every property to be optional or have a default, and none to be unique.
+    func testRecordIsReadyForICloudButDoesNotUseItYet() throws {
+        let visit = try XCTUnwrap(Schema([Visit.self]).entities.first)
+        XCTAssertEqual(visit.attributes.count, 13)
+        for attribute in visit.attributes {
+            XCTAssertTrue(attribute.isOptional || attribute.defaultValue != nil, "\(attribute.name) needs a default")
+            XCTAssertFalse(attribute.isUnique, "\(attribute.name) can't be unique")
+        }
+        XCTAssertNil(VisitLog.standard.cloudKitContainerIdentifier)
+    }
+
+    private var file: URL { folder.appending(path: "Visits.store") }
+
+    private func makeLog() throws -> VisitLog {
+        try VisitLog(configuration: ModelConfiguration(url: file, cloudKitDatabase: .none))
     }
 }
 

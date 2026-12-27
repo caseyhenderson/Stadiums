@@ -26,6 +26,7 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - A stadium is never both visited and on "Want to visit". `UserData` enforces this.
 - `VisitSync` keeps visits the same on the iPhone and watch, using the time of each change saved under `visitChangeDates`. The latest change wins. Change visits only through `UserData`'s toggle methods, or the change won't be dated or sent.
 - Test syncing on a 26.4 simulator pair or real devices. The 27.3 simulators don't start `appconduitd`, the system service that tells each device which apps the other has, so nothing syncs. With it started by hand, syncing works.
+- `VisitLog` (iPhone and iPad only) saves each visit with SwiftData. `favouriteStadiumIDs` stays as the simple list for the watch, syncing and progress. New `Visit` properties must be optional or have a default, and never unique, so iCloud syncing can be added later. Keep `cloudKitDatabase: .none` until then, or visits start syncing by themselves.
 - `StadiumList` uses a small title on purpose. A large one slides over the pickers on iPad and watch, and they miss taps. Run the UI tests on an iPad simulator after changing that screen.
 - IDs 1007, 1013, 1016, 1018, 1020, 1047, 1054, 1078, 1081, 1094 and 2001 to 2003 belong to grounds no longer in the data, and may be in people's saved favourites.
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
