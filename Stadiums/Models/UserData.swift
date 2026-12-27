@@ -8,7 +8,7 @@
 
 import SwiftUI
 /// The app's shared data. This is the only place that knows which stadiums are favourites (visited)
-/// and which the user wants to visit. A stadium is never both.
+/// and which the user wants to visit. A stadium can be both, for a return trip.
 @MainActor @Observable
 final class UserData {
     private(set) var stadiums: [Stadium]
@@ -22,13 +22,20 @@ final class UserData {
     private(set) var wantToVisitIDs: Set<Int>
     private(set) var favouriteClub: Club
     /// When each stadium was last marked or unmarked, so the iPhone and watch can agree on the latest choice.
-    @ObservationIgnored private var changed: [Int: Date]
+    @ObservationIgnored private(set) var changed: [Int: Date]
+    @ObservationIgnored private var wantToVisitChanged: [Int: Date]
+    /// Stadiums whose visits have details on the iPhone, so the watch doesn't offer to remove them.
+    private(set) var detailedIDs: Set<Int>
     /// Called when the user changes something here, but not when a change arrives from their other device.
     @ObservationIgnored var onVisitsChanged: () -> Void = {}
+    /// Called when a change arrives from the user's other device.
+    @ObservationIgnored var onVisitsReceived: () -> Void = {}
 
     static let nameKey = "profileName"
     static let notificationsKey = "notificationsEnabled"
     static let changedKey = "visitChangeDates"
+    static let wantToVisitChangedKey = "wantToVisitChangeDates"
+    static let detailedKey = "detailedStadiumIDs"
 
     private let storage: FavouritesStorage
     private let wantToVisitStorage: WantToVisitStorage
@@ -41,7 +48,9 @@ final class UserData {
         clubStorage = FavouriteClubStorage(defaults: storage.defaults)
         favouriteIDs = storage.load()
         wantToVisitIDs = wantToVisitStorage.load()
-        changed = Self.loadChanged(from: storage.defaults)
+        changed = Self.loadDates(forKey: Self.changedKey, from: storage.defaults)
+        wantToVisitChanged = Self.loadDates(forKey: Self.wantToVisitChangedKey, from: storage.defaults)
+        detailedIDs = Set(storage.defaults.array(forKey: Self.detailedKey) as? [Int] ?? [])
         favouriteClub = clubStorage.load(from: stadiums)
         profile = Profile(
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
@@ -72,13 +81,37 @@ final class UserData {
     }
 
     func toggleFavourite(_ stadium: Stadium) {
-        defer { recordChange(to: stadium) }
-        if favouriteIDs.remove(stadium.id) == nil {
-            favouriteIDs.insert(stadium.id)
-            // Visiting a stadium takes it off the list.
-            if wantToVisitIDs.remove(stadium.id) != nil { wantToVisitStorage.save(wantToVisitIDs) }
+        setVisited(!isFavourite(stadium), stadiumID: stadium.id)
+    }
+
+    /// Marking a visit takes the stadium off Want to visit, even if it had been visited before.
+    func setVisited(_ isVisited: Bool, stadiumID id: Int) {
+        let now = Self.nextDate(after: changed[id], wantToVisitChanged[id])
+        if isVisited {
+            favouriteIDs.insert(id)
+            wantToVisitIDs.remove(id)
+            wantToVisitChanged[id] = now
+        } else {
+            favouriteIDs.remove(id)
         }
-        storage.save(favouriteIDs)
+        changed[id] = now
+        saveVisits()
+        onVisitsChanged()
+    }
+
+    /// Puts back a mark that the watch removed. Unlike a new visit, this leaves Want to visit alone.
+    func restoreVisited(stadiumID id: Int) {
+        let isWanted = wantToVisitIDs.contains(id)
+        favouriteIDs.insert(id)
+        changed[id] = Self.nextDate(after: changed[id], wantToVisitChanged[id])
+        if isWanted { wantToVisitChanged[id] = Self.nextDate(after: changed[id]) }
+        saveVisits()
+        onVisitsChanged()
+    }
+
+    /// Now, or just after the earlier changes if the other device's clock is ahead. Otherwise this change would lose to them.
+    private static func nextDate(after earlier: Date?...) -> Date {
+        max(.now, (earlier.compactMap { $0 }.max() ?? .distantPast) + 0.001)
     }
 
     /// Like `favourites`, this leaves out saved IDs whose stadium has left the data.
@@ -90,20 +123,18 @@ final class UserData {
         wantToVisitIDs.contains(stadium.id)
     }
 
-    /// A visited stadium can't be added.
+    /// A visited stadium can be added too, for a return trip.
     func toggleWantToVisit(_ stadium: Stadium) {
-        if wantToVisitIDs.remove(stadium.id) == nil {
-            guard !isFavourite(stadium) else { return }
-            wantToVisitIDs.insert(stadium.id)
-        }
-        wantToVisitStorage.save(wantToVisitIDs)
-        recordChange(to: stadium)
+        if wantToVisitIDs.remove(stadium.id) == nil { wantToVisitIDs.insert(stadium.id) }
+        wantToVisitChanged[stadium.id] = Self.nextDate(after: changed[stadium.id], wantToVisitChanged[stadium.id])
+        saveVisits()
+        onVisitsChanged()
     }
 
     // MARK: - Syncing with the user's other device
 
     var savedVisits: SavedVisits {
-        SavedVisits(visited: favouriteIDs, wantToVisit: wantToVisitIDs, changed: changed)
+        SavedVisits(visited: favouriteIDs, wantToVisit: wantToVisitIDs, changed: changed, wantToVisitChanged: wantToVisitChanged)
     }
 
     func merge(_ other: SavedVisits) {
@@ -112,24 +143,34 @@ final class UserData {
         favouriteIDs = merged.visited
         wantToVisitIDs = merged.wantToVisit
         changed = merged.changed
-        storage.save(favouriteIDs)
-        wantToVisitStorage.save(wantToVisitIDs)
-        saveChanged()
+        wantToVisitChanged = merged.wantToVisitChanged
+        saveVisits()
+        onVisitsReceived()
     }
 
-    private func recordChange(to stadium: Stadium) {
-        changed[stadium.id] = .now
-        saveChanged()
+    func setDetailedIDs(_ ids: Set<Int>) {
+        guard ids != detailedIDs else { return }
+        detailedIDs = ids
+        storage.defaults.set(ids.sorted(), forKey: Self.detailedKey)
+        #if os(iOS)
         onVisitsChanged()
+        #endif
+    }
+
+    private func saveVisits() {
+        storage.save(favouriteIDs)
+        wantToVisitStorage.save(wantToVisitIDs)
+        saveDates(changed, forKey: Self.changedKey)
+        saveDates(wantToVisitChanged, forKey: Self.wantToVisitChangedKey)
     }
 
     /// Property lists only allow text as keys.
-    private func saveChanged() {
-        storage.defaults.set(Dictionary(uniqueKeysWithValues: changed.map { (String($0.key), $0.value) }), forKey: Self.changedKey)
+    private func saveDates(_ dates: [Int: Date], forKey key: String) {
+        storage.defaults.set(Dictionary(uniqueKeysWithValues: dates.map { (String($0.key), $0.value) }), forKey: key)
     }
 
-    private static func loadChanged(from defaults: UserDefaults) -> [Int: Date] {
-        let saved = defaults.dictionary(forKey: changedKey) as? [String: Date] ?? [:]
+    private static func loadDates(forKey key: String, from defaults: UserDefaults) -> [Int: Date] {
+        let saved = defaults.dictionary(forKey: key) as? [String: Date] ?? [:]
         return Dictionary(saved.compactMap { key, date in Int(key).map { ($0, date) } }, uniquingKeysWith: max)
     }
 }

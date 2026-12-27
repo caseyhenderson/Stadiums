@@ -139,8 +139,7 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Mark as visited"].waitForExistence(timeout: 5))
         app.buttons["Mark as visited"].tap()
         XCTAssertTrue(app.buttons["Mark as not visited"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Remove from Want to visit"].exists)
-        XCTAssertFalse(app.buttons["Add to Want to visit"].exists)
+        XCTAssertTrue(app.buttons["Add to Want to visit"].exists, "Visiting takes it off the list, but it can go back on")
         sleep(2)
         XCTAssertTrue(app.links["View on Wikipedia"].exists, "Leaving the list must not close the stadium")
         app.navigationBars.buttons.firstMatch.tap()
@@ -249,7 +248,7 @@ class StadiumsUITests: XCTestCase {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO",
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()

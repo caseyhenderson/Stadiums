@@ -12,6 +12,8 @@ import MapKit
 
 struct StadiumDetail: View {
         @Environment(UserData.self) var userData
+        /// Empty if the log can't be opened.
+        @Environment(VisitLog.self) private var visitLog: VisitLog?
         var stadium: Stadium
 
         @Environment(\.dynamicTypeSize) private var textSize
@@ -31,7 +33,7 @@ struct StadiumDetail: View {
 
         @ViewBuilder private var visitButtons: some View {
             let isVisited = userData.isFavourite(stadium)
-            Button { userData.toggleFavourite(stadium) } label: {
+            Button(action: toggleVisited) {
                 Label {
                     // Green words on pale green are too faint to read.
                     Text(isVisited ? "Visited" : "Mark as visited").foregroundStyle(Color.primary)
@@ -43,18 +45,24 @@ struct StadiumDetail: View {
             .tint(.green)
             .accessibilityLabel(isVisited ? "Mark as not visited" : "Mark as visited")
 
-            // A visited stadium can't be on the list, so there's nothing to offer.
-            if !isVisited {
-                let isWanted = userData.wantsToVisit(stadium)
-                Button { userData.toggleWantToVisit(stadium) } label: {
-                    Label {
-                        Text("Want to visit").foregroundStyle(Color.primary)
-                    } icon: {
-                        Image(systemName: isWanted ? "bookmark.fill" : "bookmark")
-                    }
+            let isWanted = userData.wantsToVisit(stadium)
+            Button { userData.toggleWantToVisit(stadium) } label: {
+                Label {
+                    Text("Want to visit").foregroundStyle(Color.primary)
+                } icon: {
+                    Image(systemName: isWanted ? "bookmark.fill" : "bookmark")
                 }
-                .buttonStyle(.bordered)
-                .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
+        }
+
+        private func toggleVisited() {
+            guard let visitLog else { return userData.toggleFavourite(stadium) }
+            if userData.isFavourite(stadium) {
+                visitLog.deleteAll(stadiumID: stadium.id)
+            } else {
+                visitLog.markVisited(stadiumID: stadium.id)
             }
         }
 

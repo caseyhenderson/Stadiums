@@ -5,34 +5,34 @@ import WatchConnectivity
 struct SavedVisits: Codable, Equatable {
     var visited: Set<Int> = []
     var wantToVisit: Set<Int> = []
-    /// When each stadium was last changed. Those saved before syncing existed have no date.
+    /// When each stadium was last marked or unmarked as visited. Those saved before syncing existed have no date.
     var changed: [Int: Date] = [:]
+    /// When each stadium was last added to or taken off Want to visit.
+    var wantToVisitChanged: [Int: Date] = [:]
 
-    private enum Status: Int { case neither, wantToVisit, visited }
-
-    private func status(of id: Int) -> Status {
-        visited.contains(id) ? .visited : wantToVisit.contains(id) ? .wantToVisit : .neither
-    }
-
-    /// Combines both devices. The latest change to each stadium wins, including taking it off a list.
-    /// If neither has a later date, a visit beats Want to visit, which beats nothing, so the first sync loses no visits.
+    /// Combines both devices. The latest change to each list wins, including taking a stadium off it.
+    /// If neither has a later date, being on the list wins, so the first sync loses no visits.
     ///
     /// The result is the same whichever device works it out, so they always end up matching.
     func merged(with other: SavedVisits) -> SavedVisits {
         var result = SavedVisits()
         result.changed = changed.merging(other.changed, uniquingKeysWith: max)
-        for id in visited.union(wantToVisit).union(other.visited).union(other.wantToVisit) {
-            let (mine, theirs) = (changed[id] ?? .distantPast, other.changed[id] ?? .distantPast)
-            let (myStatus, theirStatus) = (status(of: id), other.status(of: id))
-            let winner = mine == theirs ? (myStatus.rawValue > theirStatus.rawValue ? myStatus : theirStatus)
-                : mine > theirs ? myStatus : theirStatus
-            switch winner {
-            case .visited: result.visited.insert(id)
-            case .wantToVisit: result.wantToVisit.insert(id)
-            case .neither: break
+        result.wantToVisitChanged = wantToVisitChanged.merging(other.wantToVisitChanged, uniquingKeysWith: max)
+        result.visited = Self.latest(visited, changed, other.visited, other.changed)
+        result.wantToVisit = Self.latest(wantToVisit, wantToVisitChanged, other.wantToVisit, other.wantToVisitChanged)
+            // A visit takes a stadium off the list, unless it was added again later for a return trip.
+            .filter { id in
+                !result.visited.contains(id)
+                    || result.wantToVisitChanged[id] ?? .distantPast > result.changed[id] ?? .distantPast
             }
-        }
         return result
+    }
+
+    private static func latest(_ mine: Set<Int>, _ myDates: [Int: Date], _ theirs: Set<Int>, _ theirDates: [Int: Date]) -> Set<Int> {
+        mine.union(theirs).filter { id in
+            let (myDate, theirDate) = (myDates[id] ?? .distantPast, theirDates[id] ?? .distantPast)
+            return myDate == theirDate || (myDate > theirDate ? mine : theirs).contains(id)
+        }
     }
 }
 
@@ -43,6 +43,7 @@ struct SavedVisits: Codable, Equatable {
 @MainActor
 final class VisitSync: NSObject {
     private nonisolated static let key = "visits"
+    private nonisolated static let detailedKey = "detailed"
     private let userData: UserData
 
     init(userData: UserData) {
@@ -58,10 +59,17 @@ final class VisitSync: NSObject {
         guard WCSession.default.activationState == .activated,
               let data = try? JSONEncoder().encode(userData.savedVisits) else { return }
         // Fails if the other app isn't installed. Everything is sent again when that changes.
-        try? WCSession.default.updateApplicationContext([Self.key: data])
+        var context: [String: Any] = [Self.key: data]
+        #if os(iOS)
+        context[Self.detailedKey] = userData.detailedIDs.sorted()
+        #endif
+        try? WCSession.default.updateApplicationContext(context)
     }
 
-    private func receive(_ data: Data?) {
+    private func receive(_ data: Data?, detailed: [Int]?) {
+        #if os(watchOS)
+        if let detailed { userData.setDetailedIDs(Set(detailed)) }
+        #endif
         guard let data, let theirs = try? JSONDecoder().decode(SavedVisits.self, from: data) else { return }
         userData.merge(theirs)
         // Reply only if the other device is missing something, or they'd go on for ever.
@@ -73,15 +81,17 @@ extension VisitSync: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         guard state == .activated else { return }
         let waiting = session.receivedApplicationContext[Self.key] as? Data
+        let detailed = session.receivedApplicationContext[Self.detailedKey] as? [Int]
         Task { @MainActor in
-            receive(waiting)
+            receive(waiting, detailed: detailed)
             send()
         }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
         let data = context[Self.key] as? Data
-        Task { @MainActor in receive(data) }
+        let detailed = context[Self.detailedKey] as? [Int]
+        Task { @MainActor in receive(data, detailed: detailed) }
     }
 
     #if os(iOS)

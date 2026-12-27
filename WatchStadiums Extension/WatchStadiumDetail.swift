@@ -11,6 +11,7 @@ import SwiftUI
 struct WatchStadiumDetail: View {
     @Environment(UserData.self) var userData
     var stadium: Stadium
+    @State private var isShowingDetailsWarning = false
            
     var body: some View {
             ScrollView {
@@ -45,20 +46,29 @@ struct WatchStadiumDetail: View {
 
     @ViewBuilder private var visitButtons: some View {
         let isVisited = userData.isFavourite(stadium)
-        Button { userData.toggleFavourite(stadium) } label: {
+        Button {
+            // The iPhone would put it straight back, so say so instead.
+            if isVisited && userData.detailedIDs.contains(stadium.id) {
+                isShowingDetailsWarning = true
+            } else {
+                userData.toggleFavourite(stadium)
+            }
+        } label: {
             Label(isVisited ? "Visited" : "Mark as visited", systemImage: isVisited ? "checkmark.circle.fill" : "checkmark.circle")
         }
         .tint(.green)
         .accessibilityLabel(isVisited ? "Mark as not visited" : "Mark as visited")
-
-        // A visited stadium can't be on the list, so there's nothing to offer.
-        if !isVisited {
-            let isWanted = userData.wantsToVisit(stadium)
-            Button { userData.toggleWantToVisit(stadium) } label: {
-                Label("Want to visit", systemImage: isWanted ? "bookmark.fill" : "bookmark")
-            }
-            .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
+        .alert("This visit has details", isPresented: $isShowingDetailsWarning) {
+            Button("OK") {}
+        } message: {
+            Text("Delete it in Stadiums on your iPhone.")
         }
+
+        let isWanted = userData.wantsToVisit(stadium)
+        Button { userData.toggleWantToVisit(stadium) } label: {
+            Label("Want to visit", systemImage: isWanted ? "bookmark.fill" : "bookmark")
+        }
+        .accessibilityLabel(isWanted ? "Remove from Want to visit" : "Add to Want to visit")
     }
        
 }

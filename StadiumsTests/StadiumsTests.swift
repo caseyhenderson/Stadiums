@@ -303,13 +303,17 @@ class WantToVisitTests: XCTestCase {
         XCTAssertEqual(userData.wantToVisit, [wembley], "Undoing a visit doesn't put it back on the list")
     }
 
-    func testAVisitedStadiumCannotBeAdded() throws {
+    func testAVisitedStadiumCanBeAddedForAReturnTripAndTheNextVisitTakesItOff() throws {
         let userData = relaunch()
         let anfield = try stadium(1083)
         userData.toggleFavourite(anfield)
         userData.toggleWantToVisit(anfield)
-        XCTAssertEqual(userData.wantToVisit, [])
-        XCTAssertEqual(relaunch().wantToVisitIDs, [])
+        XCTAssertEqual(relaunch().wantToVisit, [anfield])
+        XCTAssertEqual(relaunch().favourites, [anfield])
+
+        userData.setVisited(true, stadiumID: 1083)
+        XCTAssertEqual(relaunch().wantToVisit, [])
+        XCTAssertEqual(relaunch().favourites, [anfield])
     }
 
     func testExistingVisitsAreUntouchedByTheUpdate() throws {
@@ -360,56 +364,93 @@ class VisitLogTests: XCTestCase {
 
     func testExistingVisitsAreAddedOnceWithNoDate() throws {
         // 2001 is a ground that has left the data. That visit must survive too.
-        let ids: Set = [1083, 1002, 2001]
-        try makeLog().addMissingVisits(for: ids)
+        defaults.set([1083, 1002, 2001], forKey: FavouritesStorage.key)
+        _ = try launch()
 
-        // Opened again from the file, as at the next launch.
-        let log = try makeLog()
-        try log.addMissingVisits(for: ids)
-        let visits = try log.visits()
+        let log = try launch().log
+        let visits = log.visits
         XCTAssertEqual(visits.map(\.stadiumID).sorted(), [1002, 1083, 2001])
-        XCTAssertTrue(visits.allSatisfy { $0.date == nil && $0.homeTeam.isEmpty && $0.note.isEmpty })
+        XCTAssertTrue(visits.allSatisfy { $0.date == nil && $0.isQuick })
         XCTAssertEqual(Set(visits.map(\.id)).count, 3)
     }
 
-    func testVisitsMissingFromTheLogAreAddedAndTheRestAreUntouched() throws {
-        let log = try makeLog()
-        try log.addMissingVisits(for: [1083])
-        let first = try XCTUnwrap(log.visits().first)
-
-        try log.addMissingVisits(for: [1083, 1002])
-        XCTAssertEqual(try log.visits().count, 2)
-        XCTAssertEqual(try log.visits().first { $0.stadiumID == 1083 }?.id, first.id)
+    func testLaunchingNeverLosesAVisitFromEitherPlace() throws {
+        try launch().log.markVisited(stadiumID: 1083)
+        defaults.set([1002], forKey: FavouritesStorage.key)
+        let (userData, log) = try launch()
+        XCTAssertEqual(userData.favouriteIDs, [1002, 1083])
+        XCTAssertEqual(Set(log.visits.map(\.stadiumID)), [1002, 1083])
     }
 
-    func testAnEmptyListRemovesNothing() throws {
-        let log = try makeLog()
-        try log.addMissingVisits(for: [1083])
-        try log.addMissingVisits(for: [])
-        XCTAssertEqual(try log.visits().count, 1)
+    func testMarkingAndUnmarkingSurviveARelaunch() throws {
+        let (userData, log) = try launch()
+        userData.toggleWantToVisit(try XCTUnwrap(stadiumData.first { $0.id == 1083 }))
+        log.markVisited(stadiumID: 1083)
+        XCTAssertEqual(userData.favouriteIDs, [1083])
+        XCTAssertEqual(userData.wantToVisitIDs, [])
+        let relaunched = try launch().log
+        XCTAssertEqual(relaunched.visits(to: 1083).count, 1)
+
+        log.deleteAll(stadiumID: 1083)
+        let again = try launch()
+        XCTAssertEqual(again.log.visits.count, 0)
+        XCTAssertEqual(again.userData.favouriteIDs, [])
+    }
+
+    func testMarkingOnTheWatchAddsAVisitWithThatDate() throws {
+        let (userData, log) = try launch()
+        let marked = Date(timeIntervalSince1970: 1_700_000_000)
+        userData.merge(SavedVisits(visited: [1083, 1002], changed: [1083: marked]))
+        XCTAssertEqual(log.visits.map(\.stadiumID), [1083, 1002])
+        XCTAssertEqual(log.visits.map(\.date), [marked, nil])
+        XCTAssertEqual(userData.detailedIDs, [])
+
+        // Unmarked on the watch again.
+        userData.merge(SavedVisits(visited: [1002], changed: [1083: marked + 1]))
+        XCTAssertEqual(log.visits.map(\.stadiumID), [1002])
+    }
+
+    func testTheWatchCannotDeleteAVisitWithDetails() throws {
+        let (userData, log) = try launch()
+        log.markVisited(stadiumID: 1083)
+        log.visits[0].note = "Great pie"
+        log.visits[0].isQuick = false
+        log.markVisited(stadiumID: 1083)
+        XCTAssertEqual(userData.detailedIDs, [1083], "Tells the watch")
+
+        var sent = 0
+        userData.onVisitsChanged = { sent += 1 }
+        userData.toggleWantToVisit(try XCTUnwrap(stadiumData.first { $0.id == 1083 }))
+        // The watch's clock is a minute ahead.
+        let watch = SavedVisits(wantToVisit: [1083], changed: [1083: .now + 60], wantToVisitChanged: [1083: .now + 60])
+        userData.merge(watch)
+        XCTAssertEqual(log.visits.map(\.note), ["Great pie"])
+        let agreed = watch.merged(with: userData.savedVisits)
+        XCTAssertEqual(agreed.visited, [1083], "The watch must accept it")
+        XCTAssertEqual(agreed.wantToVisit, [1083], "A planned return trip is kept")
+        XCTAssertGreaterThan(sent, 0, "The watch must be told to put it back")
     }
 
     func testVersion2FavouritesReachTheLogAndStaySaved() throws {
         defaults.set(Data(#"[{"id": 1020, "name": "PTS Academy Stadium"}, {"id": 1083, "name": "Anfield"}]"#.utf8),
                      forKey: FavouritesStorage.oldKey)
-        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
-        let log = try makeLog()
-        try log.addMissingVisits(for: userData.favouriteIDs)
-
-        XCTAssertEqual(try log.visits().map(\.stadiumID).sorted(), [1083, 1099])
+        let log = try launch().log
+        XCTAssertEqual(log.visits.map(\.stadiumID).sorted(), [1083, 1099])
         XCTAssertEqual(defaults.array(forKey: FavouritesStorage.key) as? [Int], [1083, 1099])
         XCTAssertNotNil(defaults.data(forKey: FavouritesStorage.oldKey))
     }
 
-    func testADamagedLogFailsInsteadOfCrashing() throws {
+    func testADamagedLogFailsWithoutTouchingTheSavedList() throws {
+        defaults.set([1083], forKey: FavouritesStorage.key)
         try Data("not a database".utf8).write(to: file)
-        XCTAssertThrowsError(try makeLog())
+        XCTAssertThrowsError(try launch())
+        XCTAssertEqual(defaults.array(forKey: FavouritesStorage.key) as? [Int], [1083])
     }
 
     /// Syncing visits through iCloud later needs every property to be optional or have a default, and none to be unique.
     func testRecordIsReadyForICloudButDoesNotUseItYet() throws {
         let visit = try XCTUnwrap(Schema([Visit.self]).entities.first)
-        XCTAssertEqual(visit.attributes.count, 13)
+        XCTAssertEqual(visit.attributes.count, 14)
         for attribute in visit.attributes {
             XCTAssertTrue(attribute.isOptional || attribute.defaultValue != nil, "\(attribute.name) needs a default")
             XCTAssertFalse(attribute.isUnique, "\(attribute.name) can't be unique")
@@ -419,8 +460,12 @@ class VisitLogTests: XCTestCase {
 
     private var file: URL { folder.appending(path: "Visits.store") }
 
-    private func makeLog() throws -> VisitLog {
-        try VisitLog(configuration: ModelConfiguration(url: file, cloudKitDatabase: .none))
+    /// Opens everything again from what's saved, as at the next launch.
+    /// Keep the log in a variable: using a visit after its log has gone crashes.
+    private func launch() throws -> (userData: UserData, log: VisitLog) {
+        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        let log = try VisitLog(userData: userData, configuration: ModelConfiguration(url: file, cloudKitDatabase: .none))
+        return (userData, log)
     }
 }
 
@@ -440,19 +485,27 @@ class SavedVisitsTests: XCTestCase {
         let visited = SavedVisits(visited: [1], changed: [1: early])
         let removed = SavedVisits(changed: [1: late])
         check(visited, removed, removed)
-        check(SavedVisits(visited: [1], changed: [1: late]), SavedVisits(wantToVisit: [1], changed: [1: early]),
-              SavedVisits(visited: [1], changed: [1: late]))
         // A visit saved before syncing existed doesn't come back once it's been removed.
         check(SavedVisits(visited: [1]), removed, removed)
+        let wanted = SavedVisits(wantToVisit: [1], wantToVisitChanged: [1: early])
+        let unwanted = SavedVisits(wantToVisitChanged: [1: late])
+        check(wanted, unwanted, unwanted)
+    }
+
+    func testAVisitTakesAStadiumOffTheListUnlessItWasAddedLater() {
+        check(SavedVisits(visited: [1], changed: [1: late]), SavedVisits(wantToVisit: [1], wantToVisitChanged: [1: early]),
+              SavedVisits(visited: [1], changed: [1: late], wantToVisitChanged: [1: early]))
+        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [1], wantToVisitChanged: [1: late]),
+              SavedVisits(visited: [1], wantToVisit: [1], changed: [1: early], wantToVisitChanged: [1: late]))
     }
 
     func testChangesToDifferentStadiumsAreBothKept() {
-        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [2], changed: [2: late]),
-              SavedVisits(visited: [1], wantToVisit: [2], changed: [1: early, 2: late]))
+        check(SavedVisits(visited: [1], changed: [1: early]), SavedVisits(wantToVisit: [2], wantToVisitChanged: [2: late]),
+              SavedVisits(visited: [1], wantToVisit: [2], changed: [1: early], wantToVisitChanged: [2: late]))
     }
 
     func testSurvivesBeingSent() throws {
-        let visits = SavedVisits(visited: [1], wantToVisit: [2], changed: [1: .now, 3: early])
+        let visits = SavedVisits(visited: [1], wantToVisit: [2], changed: [1: .now, 3: early], wantToVisitChanged: [2: .now])
         XCTAssertEqual(try JSONDecoder().decode(SavedVisits.self, from: JSONEncoder().encode(visits)), visits)
     }
 
