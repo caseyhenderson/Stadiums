@@ -27,10 +27,41 @@ final class Visit {
     /// Deleting a visit deletes its photos.
     @Relationship(deleteRule: .cascade, inverse: \VisitPhoto.visit) var photos: [VisitPhoto]?
 
-    init(stadiumID: Int, date: Date? = nil, isQuick: Bool = false) {
+    init(stadiumID: Int, date: Date? = nil, isQuick: Bool = false, created: Date = .now) {
         self.stadiumID = stadiumID
         self.date = date
         self.isQuick = isQuick
+        self.created = created
+        changed = created
+    }
+
+    convenience init(_ copy: VisitCopy) {
+        self.init(stadiumID: copy.stadiumID, created: copy.created)
+        id = copy.id
+        apply(copy)
+    }
+
+    var copy: VisitCopy {
+        VisitCopy(id: id, stadiumID: stadiumID, date: date, homeTeam: homeTeam, awayTeam: awayTeam, homeClubID: homeClubID,
+                  awayClubID: awayClubID, homeScore: homeScore, awayScore: awayScore, companions: companions, note: note,
+                  isQuick: isQuick, created: created, changed: changed)
+    }
+
+    /// Takes on another device's version, except for its photos, which are sent separately.
+    func apply(_ copy: VisitCopy) {
+        stadiumID = copy.stadiumID
+        date = copy.date
+        homeTeam = copy.homeTeam
+        awayTeam = copy.awayTeam
+        homeClubID = copy.homeClubID
+        awayClubID = copy.awayClubID
+        homeScore = copy.homeScore
+        awayScore = copy.awayScore
+        companions = copy.companions
+        note = copy.note
+        isQuick = copy.isQuick
+        created = copy.created
+        changed = copy.changed
     }
 }
 
@@ -99,10 +130,22 @@ final class VisitLog {
 
     /// Newest first, then those with no date.
     private(set) var visits: [Visit] = []
+    /// Called after the user or their watch changes the log, with anything that was deleted. Not called for changes from
+    /// iCloud, or they'd be sent straight back.
+    @ObservationIgnored var onSaved: (Deletions) -> Void = { _ in }
 
     @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let userData: UserData
-    private var context: ModelContext { container.mainContext }
+    @ObservationIgnored private var deletions = Deletions()
+    var context: ModelContext { container.mainContext }
+
+    struct Deletions {
+        struct Photo { let id, visitID: UUID }
+        /// Each visit with the IDs of its photos.
+        var visits: [(visit: VisitCopy, photoIDs: [UUID])] = []
+        /// Photos taken out of a visit that's still there.
+        var photos: [Photo] = []
+    }
 
     init(userData: UserData, configuration: ModelConfiguration = VisitLog.standard) throws {
         self.userData = userData
@@ -132,7 +175,7 @@ final class VisitLog {
 
     /// Deletes every visit to a stadium, so it no longer counts as visited.
     func deleteAll(stadiumID: Int) {
-        for visit in visits(to: stadiumID) { context.delete(visit) }
+        for visit in visits(to: stadiumID) { remove(visit) }
         guard (try? save()) != nil else { return }
         userData.setVisited(false, stadiumID: stadiumID)
     }
@@ -140,30 +183,45 @@ final class VisitLog {
     func add(_ details: VisitDetails, to stadium: Stadium) throws {
         let visit = Visit(stadiumID: stadium.id)
         context.insert(visit)
-        apply(details, to: visit, at: stadium)
+        apply(details, to: visit, at: stadium, photosBefore: [])
         try save()
         userData.setVisited(true, stadiumID: stadium.id)
     }
 
     /// The stadium is nil if it has left the data.
     func update(_ visit: Visit, with details: VisitDetails, at stadium: Stadium?) throws {
+        try update(visit.copy, from: VisitDetails(visit, at: stadium), to: details, at: stadium)
+    }
+
+    /// `copy` and `original` are from when editing began. Another device may have changed or deleted the visit since.
+    func update(_ copy: VisitCopy, from original: VisitDetails, to details: VisitDetails, at stadium: Stadium?) throws {
         // Saving an untouched form doesn't turn a one-tap visit into a detailed one.
-        guard details != VisitDetails(visit, at: stadium) else { return }
-        apply(details, to: visit, at: stadium)
+        guard details != original else { return }
+        let existing = visits.first { $0.id == copy.id }
+        let visit = existing ?? Visit(copy)
+        if existing == nil { context.insert(visit) }
+        apply(details, to: visit, at: stadium, photosBefore: existing == nil ? [] : original.photos)
         visit.isQuick = false
-        visit.changed = .now
+        // Always later than the version it replaces, or this edit would lose to it on the user's other devices.
+        visit.changed = max(.now, visit.changed + 0.001)
         try save()
+        if existing == nil { userData.setVisited(true, stadiumID: visit.stadiumID) }
     }
 
     func delete(_ visit: Visit) throws {
         let stadiumID = visit.stadiumID
-        context.delete(visit)
+        remove(visit)
         try save()
         if visits(to: stadiumID).isEmpty { userData.setVisited(false, stadiumID: stadiumID) }
     }
 
-    private func apply(_ details: VisitDetails, to visit: Visit, at stadium: Stadium?) {
-        let before = VisitDetails(visit, at: stadium)
+    /// Every deletion goes through here, so it can be passed on to the user's other devices.
+    func remove(_ visit: Visit) {
+        deletions.visits.append((visit.copy, (visit.photos ?? []).map(\.id)))
+        context.delete(visit)
+    }
+
+    private func apply(_ details: VisitDetails, to visit: Visit, at stadium: Stadium?, photosBefore: [DraftPhoto]) {
         func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
         var home = trimmed(details.homeTeam)
         let away = trimmed(details.awayTeam)
@@ -178,13 +236,17 @@ final class VisitLog {
         visit.awayScore = details.awayScore
         visit.companions = trimmed(details.companions)
         visit.note = trimmed(details.note)
-        setPhotos(details.photos, of: visit, before: before.photos)
+        setPhotos(details.photos, of: visit, before: photosBefore)
     }
 
-    /// Only touches photos that were added or removed, so one that couldn't be read isn't lost.
+    /// Only touches photos that were added or removed here, so one that couldn't be read isn't lost, nor is one that
+    /// arrived from another device in the meantime.
     private func setPhotos(_ photos: [DraftPhoto], of visit: Visit, before: [DraftPhoto]) {
         let kept = Set(photos.map(\.id)), old = Set(before.map(\.id))
-        for photo in visit.photos ?? [] where old.contains(photo.id) && !kept.contains(photo.id) { context.delete(photo) }
+        for photo in visit.photos ?? [] where old.contains(photo.id) && !kept.contains(photo.id) {
+            deletions.photos.append(.init(id: photo.id, visitID: visit.id))
+            context.delete(photo)
+        }
         let now = Date.now
         for (index, draft) in photos.enumerated() where !old.contains(draft.id) {
             let photo = VisitPhoto(id: draft.id, created: now + Double(index) / 1000, data: draft.data)
@@ -203,7 +265,9 @@ final class VisitLog {
     private func matchAtLaunch() {
         let logged = Set(visits.map(\.stadiumID))
         let visited = userData.favouriteIDs
-        for id in visited.subtracting(logged).sorted() { context.insert(Visit(stadiumID: id, isQuick: true)) }
+        for id in visited.subtracting(logged).sorted() {
+            context.insert(Visit(stadiumID: id, isQuick: true, created: userData.changed[id] ?? .now))
+        }
         // If this fails, it's tried again next time.
         try? save()
         for id in logged.subtracting(visited) { userData.restoreVisited(stadiumID: id) }
@@ -214,9 +278,9 @@ final class VisitLog {
         let logged = Set(visits.map(\.stadiumID))
         for id in visited.subtracting(logged).sorted() {
             // Marked on the watch, most likely at the ground, so the day it was marked is the date.
-            context.insert(Visit(stadiumID: id, date: userData.changed[id], isQuick: true))
+            context.insert(Visit(stadiumID: id, date: userData.changed[id], isQuick: true, created: userData.changed[id] ?? .now))
         }
-        for visit in visits where !visited.contains(visit.stadiumID) && visit.isQuick { context.delete(visit) }
+        for visit in visits where !visited.contains(visit.stadiumID) && visit.isQuick { remove(visit) }
         try? save()
         // The watch can't delete a visit with details, so put the mark back.
         for id in Set(visits.map(\.stadiumID)).subtracting(visited) { userData.restoreVisited(stadiumID: id) }
@@ -225,7 +289,17 @@ final class VisitLog {
     // MARK: - Saving
 
     private func save() throws {
-        defer { try? reload() }
+        let deleted = deletions
+        try saveQuietly()
+        onSaved(deleted)
+    }
+
+    /// Doesn't call `onSaved`.
+    func saveQuietly() throws {
+        defer {
+            deletions = Deletions()
+            try? reload()
+        }
         do {
             try context.save()
         } catch {

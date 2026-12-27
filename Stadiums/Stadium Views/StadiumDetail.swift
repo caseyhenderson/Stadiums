@@ -92,7 +92,7 @@ struct StadiumDetail: View {
                     ForEach(visitLog.visits(to: stadium.id)) { visit in
                         if visit.isQuick {
                             // Nothing to show yet, so go straight to filling it in.
-                            Button { form = .existing(visit, stadium) } label: {
+                            Button { form = VisitForm.Subject(editing: visit, at: stadium) } label: {
                                 VisitRow(title: visit.dateText, subtitle: "Add details", symbol: "square.and.pencil")
                             }
                         } else {

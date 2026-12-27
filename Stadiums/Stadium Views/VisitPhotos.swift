@@ -170,7 +170,8 @@ struct VisitPhotosSection: View {
 /// Shows a visit's photos one at a time, filling the screen.
 struct VisitPhotoViewer: View {
     @Environment(\.dismiss) private var dismiss
-    let photos: [VisitPhoto]
+    /// Copies, as another device could delete the real ones while this is open.
+    let photos: [DraftPhoto]
     @State var selected: UUID
 
     var body: some View {

@@ -73,9 +73,9 @@ struct VisitDetail: View {
                     }
             }
         }
-        .fullScreenCover(item: $openPhoto) { VisitPhotoViewer(photos: photos, selected: $0.id) }
+        .fullScreenCover(item: $openPhoto) { VisitPhotoViewer(photos: photos.map { DraftPhoto(id: $0.id, data: $0.data ?? Data()) }, selected: $0.id) }
         .toolbar {
-            Button("Edit") { editing = .existing(visit, stadium) }
+            Button("Edit") { editing = VisitForm.Subject(editing: visit, at: stadium) }
         }
     }
 

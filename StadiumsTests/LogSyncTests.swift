@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import Stadiums
 
@@ -89,4 +90,416 @@ private extension Array {
             return rest.permutations.map { [first] + $0 }
         }
     }
+}
+
+/// Two devices sharing a pretend iCloud. Like the real one, it refuses a change to a version the device hasn't seen.
+@MainActor
+class LogSyncTests: XCTestCase {
+    private var cloud: PretendCloud!
+    private var phone: Device!
+    private var pad: Device!
+
+    override func setUp() async throws {
+        cloud = PretendCloud()
+        phone = try Device("phone", cloud)
+        pad = try Device("pad", cloud)
+    }
+
+    override func tearDown() async throws {
+        phone.remove()
+        pad.remove()
+    }
+
+    /// Syncs until nothing is left to do, then checks both devices match and stay that way.
+    private func syncAll(line: UInt = #line) throws {
+        for _ in 0..<3 { try phone.sync(); try pad.sync() }
+        XCTAssertEqual(phone.contents, pad.contents, "Both devices must match", line: line)
+        for device in [phone!, pad!] {
+            XCTAssertEqual(device.sync.unsent, [], "\(device.name) has finished", line: line)
+            XCTAssertEqual(device.userData.favouriteIDs, Set(device.log.visits.map(\.stadiumID)), line: line)
+            XCTAssertEqual(device.sync.state.waitingPhotos, [:], line: line)
+        }
+        let saves = cloud.saves
+        try phone.sync(); try pad.sync()
+        XCTAssertEqual(cloud.saves, saves, "Nothing goes back and forth", line: line)
+    }
+
+    func testANewDeviceGetsEverything() throws {
+        try phone.add(1083, note: "Great pie", photos: 2)
+        phone.log.markVisited(stadiumID: 1002)
+        phone.want(1101)
+        try syncAll()
+        let visit = try XCTUnwrap(pad.visit(1083))
+        XCTAssertEqual(visit.note, "Great pie")
+        XCTAssertEqual(visit.sortedPhotos.map(\.data), phone.visit(1083)?.sortedPhotos.map(\.data))
+        XCTAssertEqual(visit.sortedPhotos.count, 2)
+        XCTAssertEqual(pad.userData.wantToVisitIDs, [1101])
+        XCTAssertEqual(pad.userData.detailedIDs, [1083])
+
+        try pad.reopen()
+        XCTAssertEqual(pad.contents, phone.contents)
+        try syncAll()
+    }
+
+    func testDevicesThatBothHadVisitsKeepThemAll() throws {
+        for device in [phone!, pad!] { device.log.markVisited(stadiumID: 1083) }
+        phone.log.markVisited(stadiumID: 1002)
+        try pad.add(1083, note: "From the iPad")
+        phone.want(1101)
+        pad.want(1024)
+        try syncAll()
+        XCTAssertEqual(phone.log.visits(to: 1083).count, 2, "One blank visit and one with a note")
+        XCTAssertEqual(phone.userData.favouriteIDs, [1002, 1083])
+        XCTAssertEqual(pad.userData.wantToVisitIDs, [1024, 1101])
+    }
+
+    func testTheLaterEditWins() throws {
+        try phone.add(1083, note: "First")
+        try syncAll()
+        try phone.edit(1083) { $0.note = "Phone" }
+        try pad.edit(1083) { $0.note = "iPad" }
+        try syncAll()
+        XCTAssertEqual(phone.visit(1083)?.note, "iPad")
+    }
+
+    func testPhotosAddedOnBothAreKept() throws {
+        try phone.add(1083, note: "First", photos: 1)
+        try syncAll()
+        try phone.edit(1083) { $0.photos.append(.sample("phone")) }
+        try pad.edit(1083) { $0.photos.append(.sample("pad")) }
+        try syncAll()
+        XCTAssertEqual(phone.visit(1083)?.photos?.count, 3)
+    }
+
+    func testDeletingReachesTheOtherDevice() throws {
+        try phone.add(1083, note: "First", photos: 2)
+        try syncAll()
+        try pad.log.delete(try XCTUnwrap(pad.visit(1083)))
+        try syncAll()
+        XCTAssertEqual(phone.log.visits.count, 0)
+        XCTAssertEqual(phone.userData.favouriteIDs, [])
+        XCTAssertEqual(cloud.photoCount, 0, "Photos don't stay in iCloud")
+        XCTAssertFalse(cloud.contains(text: "First"), "Nor does the note")
+
+        try phone.reopen()
+        XCTAssertEqual(phone.log.visits.count, 0, "It must not come back as a blank visit")
+    }
+
+    func testRemovingAPhotoReachesTheOtherDevice() throws {
+        try phone.add(1083, note: "First", photos: 2)
+        try syncAll()
+        try pad.edit(1083) { $0.photos.removeFirst() }
+        try syncAll()
+        XCTAssertEqual(phone.visit(1083)?.photos?.count, 1)
+        XCTAssertEqual(cloud.photoCount, 1)
+    }
+
+    func testAnEditBeatsADeletionItHadNotSeen() throws {
+        for deleterGoesFirst in [true, false] {
+            try phone.add(1083, note: "First", photos: 2)
+            try syncAll()
+            try phone.log.delete(try XCTUnwrap(phone.visit(1083)))
+            try pad.edit(1083) { $0.note = "Edited" }
+            if !deleterGoesFirst { try pad.sync() }
+            try syncAll()
+            XCTAssertEqual(phone.visit(1083)?.note, "Edited")
+            XCTAssertEqual(phone.visit(1083)?.photos?.count, 2, "Its photos come back too")
+            XCTAssertEqual(phone.userData.favouriteIDs, [1083])
+            phone.log.deleteAll(stadiumID: 1083)
+            try syncAll()
+        }
+    }
+
+    func testVisitingTakesAStadiumOffTheOtherDevicesList() throws {
+        phone.want(1083)
+        try syncAll()
+        XCTAssertEqual(pad.userData.wantToVisitIDs, [1083])
+        try pad.add(1083)
+        try syncAll()
+        XCTAssertEqual(phone.userData.wantToVisitIDs, [])
+        phone.want(1083)
+        try syncAll()
+        XCTAssertEqual(pad.userData.wantToVisitIDs, [1083], "A return trip")
+        XCTAssertEqual(pad.userData.favouriteIDs, [1083])
+    }
+
+    func testMarksFromTheWatchReachTheIPad() throws {
+        try phone.add(1002, note: "Has details")
+        try syncAll()
+        let watch = SavedVisits(visited: [1083, 1002], changed: [1083: .now])
+        phone.userData.merge(watch)
+        try syncAll()
+        XCTAssertEqual(pad.userData.favouriteIDs, [1002, 1083])
+
+        // Deleting it on the iPad must reach the watch, not be undone by it.
+        pad.log.deleteAll(stadiumID: 1083)
+        try syncAll()
+        let told = watch.merged(with: phone.userData.savedVisits)
+        XCTAssertEqual(told.visited, [1002])
+        phone.userData.merge(told)
+        try syncAll()
+        XCTAssertEqual(pad.userData.favouriteIDs, [1002])
+    }
+
+    func testPhotosCanArriveBeforeTheirVisit() throws {
+        try phone.add(1083, note: "First", photos: 1)
+        try phone.sync()
+        let items = cloud.items
+        try pad.sync.receive(items.filter { if case .photo = $0 { true } else { false } })
+        XCTAssertEqual(pad.log.visits.count, 0)
+        try pad.reopen()
+        try pad.sync.receive(items.filter { if case .visit = $0 { true } else { false } })
+        XCTAssertEqual(pad.visit(1083)?.photos?.count, 1)
+        try syncAll()
+    }
+
+    func testLosingTheLogFetchesItAgainInsteadOfDeletingItEverywhere() throws {
+        try phone.add(1083, note: "First", photos: 1)
+        try phone.add(1002, note: "Second")
+        try syncAll()
+        try pad.loseLog()
+        XCTAssertEqual(pad.log.visits.map(\.note).filter { !$0.isEmpty }, [])
+        try syncAll()
+        XCTAssertEqual(Set(pad.log.visits.map(\.note)).isSuperset(of: ["First", "Second"]), true)
+        XCTAssertEqual(pad.visit(1083, note: "First")?.photos?.count, 1)
+    }
+
+    func testStartingAgainWithICloudAddsNothing() throws {
+        try phone.add(1083, note: "First", photos: 1)
+        phone.want(1101)
+        try syncAll()
+        let before = phone.contents
+        pad.sync.forgetCloud()
+        pad.known = [:]
+        pad.position = 0
+        try syncAll()
+        XCTAssertEqual(phone.contents, before)
+    }
+
+    func testEmptyICloudIsFilledAgain() throws {
+        try phone.add(1083, note: "First", photos: 1)
+        try syncAll()
+        cloud = PretendCloud()
+        for device in [phone!, pad!] {
+            device.cloud = cloud
+            device.sync.forgetCloud()
+            device.known = [:]
+            device.position = 0
+        }
+        try syncAll()
+        XCTAssertEqual(cloud.photoCount, 1)
+        XCTAssertTrue(cloud.contains(text: "First"))
+    }
+
+    func testAVisitChangedElsewhereWhileTheFormIsOpen() throws {
+        try phone.add(1083, note: "First", photos: 1)
+        try syncAll()
+        let visit = try XCTUnwrap(phone.visit(1083)), stadium = try phone.stadium(1083)
+        let (copy, before) = (visit.copy, VisitDetails(visit, at: stadium))
+        var after = before
+        after.note = "Typed on the phone"
+
+        try pad.edit(1083) { $0.photos.append(.sample("pad")) }
+        try syncAll()
+        try phone.log.update(copy, from: before, to: after, at: stadium)
+        try syncAll()
+        XCTAssertEqual(pad.visit(1083)?.note, "Typed on the phone")
+        XCTAssertEqual(pad.visit(1083)?.photos?.count, 2, "The iPad's photo isn't lost")
+
+        // Deleted while the form is open. Saving brings it back.
+        let again = try XCTUnwrap(phone.visit(1083)), start = VisitDetails(again, at: stadium), copied = again.copy
+        after = start
+        after.note = "Still typing"
+        pad.log.deleteAll(stadiumID: 1083)
+        try syncAll()
+        XCTAssertNil(phone.visit(1083))
+        try phone.log.update(copied, from: start, to: after, at: stadium)
+        try syncAll()
+        XCTAssertEqual(pad.visit(1083)?.note, "Still typing")
+        XCTAssertEqual(pad.visit(1083)?.photos?.count, 2)
+        XCTAssertEqual(pad.userData.favouriteIDs, [1083])
+    }
+
+    /// Random changes on both devices, syncing at random moments. The seed is fixed, so a failure can be repeated.
+    func testRandomChangesAlwaysEndUpMatching() throws {
+        for seed in 1...8 {
+            phone.remove(); pad.remove()
+            try setUpAgain()
+            var random = SeededRandom(seed: UInt64(seed))
+            for step in 0..<40 {
+                let device = Bool.random(using: &random) ? phone! : pad!
+                let id = [1083, 1002, 1101].randomElement(using: &random)!
+                let visit = device.log.visits(to: id).randomElement(using: &random)
+                switch Int.random(in: 0..<9, using: &random) {
+                case 0: if visit == nil { device.log.markVisited(stadiumID: id) }
+                case 1: try device.add(id, note: "\(step)", photos: 1)
+                case 2: if let visit { try device.edit(visit) { $0.note = "\(step)" } }
+                case 3: if let visit { try device.edit(visit) { $0.photos.append(.sample("\(step)")) } }
+                case 4: if let visit { try device.edit(visit) { if !$0.photos.isEmpty { $0.photos.removeFirst() } } }
+                case 5: if let visit { try device.log.delete(visit) }
+                case 6: device.want(id)
+                case 7: try device.reopen()
+                default: try device.sync()
+                }
+            }
+            try syncAll()
+            let photos = phone.log.visits.reduce(0) { $0 + ($1.photos?.count ?? 0) }
+            XCTAssertEqual(cloud.photoCount, photos, "Seed \(seed) left photos behind")
+        }
+    }
+
+    private func setUpAgain() throws {
+        cloud = PretendCloud()
+        phone = try Device("phone", cloud)
+        pad = try Device("pad", cloud)
+    }
+}
+
+private struct SeededRandom: RandomNumberGenerator {
+    var state: UInt64
+    init(seed: UInt64) { state = seed }
+    mutating func next() -> UInt64 {
+        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return state ^ (state >> 33)
+    }
+}
+
+@MainActor
+private final class PretendCloud {
+    private var saved: [LogItemID: (version: Int, item: LogItem)] = [:]
+    private var history: [LogItemID] = []
+    private(set) var saves = 0
+
+    var items: [LogItem] { saved.values.map(\.item) }
+    var photoCount: Int { items.filter { if case .photo(let photo) = $0 { !photo.isDeleted } else { false } }.count }
+    func contains(text: String) -> Bool { "\(items)".contains(text) }
+
+    func changes(after position: Int) -> (items: [(Int, LogItem)], erased: [UUID], position: Int) {
+        let ids = Set(history.dropFirst(position))
+        let erased = ids.filter { saved[$0] == nil }.compactMap { id in if case .photo(let id) = id { id } else { nil } }
+        return (ids.compactMap { saved[$0] }, erased, history.count)
+    }
+
+    func item(_ id: LogItemID) -> (version: Int, item: LogItem)? { saved[id] }
+
+    /// The new version, or nil if the device hasn't seen the latest.
+    func save(_ item: LogItem, over version: Int?) -> Int? {
+        guard saved[item.id]?.version == version || saved[item.id] == nil else { return nil }
+        saves += 1
+        history.append(item.id)
+        saved[item.id] = (saves, item)
+        return saves
+    }
+
+    func erase(photo id: UUID) {
+        guard saved.removeValue(forKey: .photo(id)) != nil else { return }
+        saves += 1
+        history.append(.photo(id))
+    }
+}
+
+@MainActor
+private final class Device {
+    let name: String
+    var cloud: PretendCloud
+    var known: [LogItemID: Int] = [:]
+    var position = 0
+    private(set) var log: VisitLog!
+    private(set) var userData: UserData!
+    private(set) var sync: LogSync!
+    private let folder: URL
+    private let suite: String
+    private var saved = LogSyncState(accountID: "me")
+
+    init(_ name: String, _ cloud: PretendCloud) throws {
+        self.name = name
+        self.cloud = cloud
+        suite = "LogSyncTests-\(name)"
+        folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        try reopen()
+    }
+
+    func remove() {
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// Like closing the app and opening it again.
+    func reopen() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        log = try VisitLog(userData: userData, configuration: ModelConfiguration(url: folder.appending(path: "Visits.store"), cloudKitDatabase: .none))
+        sync = LogSync(log: log, userData: userData, state: saved) { [weak self] in self?.saved = $0 }
+        sync.checkForLosses()
+    }
+
+    func loseLog() throws {
+        for visit in log.visits { log.context.delete(visit) }
+        try log.saveQuietly()
+        try reopen()
+        XCTAssertNil(saved.engine)
+        position = 0
+        known = [:]
+    }
+
+    func sync(line: UInt = #line) throws {
+        for _ in 0..<10 {
+            let new = cloud.changes(after: position)
+            position = new.position
+            for (version, item) in new.items { known[item.id] = version }
+            var missing = try sync.receive(new.items.map(\.1), erasedPhotos: new.erased)
+            for id in sync.unsent {
+                guard let item = sync.item(for: id) else { continue }
+                if let version = cloud.save(item, over: known[id]) {
+                    known[id] = version
+                    sync.confirmSaved(item)
+                } else if let theirs = cloud.item(id) {
+                    known[id] = theirs.version
+                    missing += try sync.receive([theirs.item])
+                }
+            }
+            for id in sync.state.unneededPhotos {
+                cloud.erase(photo: id)
+                sync.confirmErased(photoID: id)
+            }
+            try sync.receive(missing.compactMap { cloud.item($0)?.item })
+            if sync.unsent.isEmpty { return }
+        }
+        XCTFail("\(name) never finished: \(sync.unsent)", line: line)
+    }
+
+    /// Everything the user would see, in a form that can be compared.
+    var contents: [String] {
+        log.visits.map { visit in
+            "\(visit.copy) photos: \(visit.sortedPhotos.map { "\($0.id) \($0.data?.count ?? 0)" })"
+        }.sorted() + ["want: \(userData.wantToVisitIDs.sorted())"]
+    }
+
+    func stadium(_ id: Int) throws -> Stadium { try XCTUnwrap(stadiumData.first { $0.id == id }) }
+    func visit(_ stadiumID: Int, note: String? = nil) -> Visit? {
+        log.visits(to: stadiumID).first { note == nil || $0.note == note }
+    }
+    func want(_ id: Int) { userData.toggleWantToVisit(stadiumData.first { $0.id == id }!) }
+
+    func add(_ id: Int, note: String = "", photos: Int = 0) throws {
+        var details = VisitDetails(newVisitTo: try stadium(id))
+        details.note = note
+        details.photos = (0..<photos).map { .sample("\(name) \($0)") }
+        try log.add(details, to: stadium(id))
+    }
+
+    func edit(_ id: Int, _ change: (inout VisitDetails) -> Void) throws { try edit(try XCTUnwrap(visit(id)), change) }
+
+    func edit(_ visit: Visit, _ change: (inout VisitDetails) -> Void) throws {
+        let stadium = try stadium(visit.stadiumID)
+        var details = VisitDetails(visit, at: stadium)
+        change(&details)
+        try log.update(visit, with: details, at: stadium)
+    }
+}
+
+private extension DraftPhoto {
+    static func sample(_ text: String) -> DraftPhoto { DraftPhoto(data: Data("photo \(text)".utf8)) }
 }

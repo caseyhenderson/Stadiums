@@ -23,13 +23,15 @@ final class UserData {
     private(set) var favouriteClub: Club
     /// When each stadium was last marked or unmarked, so the iPhone and watch can agree on the latest choice.
     @ObservationIgnored private(set) var changed: [Int: Date]
-    @ObservationIgnored private var wantToVisitChanged: [Int: Date]
+    @ObservationIgnored private(set) var wantToVisitChanged: [Int: Date]
     /// Stadiums whose visits have details on the iPhone, so the watch doesn't offer to remove them.
     private(set) var detailedIDs: Set<Int>
     /// Called when the user changes something here, but not when a change arrives from their other device.
     @ObservationIgnored var onVisitsChanged: () -> Void = {}
     /// Called when a change arrives from the user's other device.
     @ObservationIgnored var onVisitsReceived: () -> Void = {}
+    /// Called when either list changes for any reason except iCloud, so the change can be sent there.
+    @ObservationIgnored var onListsChanged: () -> Void = {}
 
     static let nameKey = "profileName"
     static let notificationsKey = "notificationsEnabled"
@@ -97,6 +99,7 @@ final class UserData {
         changed[id] = now
         saveVisits()
         onVisitsChanged()
+        onListsChanged()
     }
 
     /// Puts back a mark that the watch removed. Unlike a new visit, this leaves Want to visit alone.
@@ -107,6 +110,7 @@ final class UserData {
         if isWanted { wantToVisitChanged[id] = Self.nextDate(after: changed[id]) }
         saveVisits()
         onVisitsChanged()
+        onListsChanged()
     }
 
     /// Now, or just after the earlier changes if the other device's clock is ahead. Otherwise this change would lose to them.
@@ -129,6 +133,7 @@ final class UserData {
         wantToVisitChanged[stadium.id] = Self.nextDate(after: changed[stadium.id], wantToVisitChanged[stadium.id])
         saveVisits()
         onVisitsChanged()
+        onListsChanged()
     }
 
     // MARK: - Syncing with the user's other device
@@ -146,7 +151,31 @@ final class UserData {
         wantToVisitChanged = merged.wantToVisitChanged
         saveVisits()
         onVisitsReceived()
+        onListsChanged()
     }
+
+    // MARK: - Syncing through iCloud, on the iPhone and iPad
+
+    #if os(iOS)
+    var wantToVisitList: WantToVisitList {
+        WantToVisitList(stadiumIDs: wantToVisitIDs, changed: wantToVisitChanged)
+    }
+
+    /// Takes on what the visit log and iCloud agreed. `added` is when the newest visit to each stadium was added.
+    func setFromCloud(visited: Set<Int>, added: [Int: Date], wantToVisit list: WantToVisitList) {
+        guard visited != favouriteIDs || list != wantToVisitList else { return }
+        for id in visited.subtracting(favouriteIDs) {
+            // Later than any change the watch knows about, or it would undo this.
+            changed[id] = max(added[id] ?? .now, (changed[id] ?? .distantPast) + 0.001)
+        }
+        for id in favouriteIDs.subtracting(visited) { changed[id] = Self.nextDate(after: changed[id]) }
+        favouriteIDs = visited
+        wantToVisitIDs = list.stadiumIDs
+        wantToVisitChanged = list.changed
+        saveVisits()
+        onVisitsChanged()
+    }
+    #endif
 
     func setDetailedIDs(_ ids: Set<Int>) {
         guard ids != detailedIDs else { return }
