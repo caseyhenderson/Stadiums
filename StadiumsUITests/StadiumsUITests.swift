@@ -98,6 +98,25 @@ class StadiumsUITests: XCTestCase {
         XCTAssertEqual(pin.label, "Home Park, visited")
     }
 
+    func testMapFilterAndKey() {
+        launch(favourites: [])
+        app.buttons["Map"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Visited 0"].waitForExistence(timeout: 10))
+        XCTAssertLessThanOrEqual(app.maps.firstMatch.frame.maxY, app.staticTexts["Visited 0"].frame.minY,
+                                 "The key would cover some grounds and Apple's Legal link")
+        let filter = app.buttons["Filter the map"]
+        filter.tap()
+        app.buttons["EFL League Two"].tap()
+        XCTAssertTrue(app.staticTexts["Not visited 24"].waitForExistence(timeout: 5), "The key follows the league")
+        filter.tap()
+        app.buttons["Visited"].tap()
+        XCTAssertTrue(app.staticTexts["No stadiums to show"].waitForExistence(timeout: 5))
+        XCTAssertEqual(filter.value as? String, "EFL League Two, visited")
+        app.buttons["Clear filter"].tap()
+        XCTAssertTrue(app.staticTexts["No stadiums to show"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(filter.value as? String, "All leagues")
+    }
+
     func testMapGroupZoomsIn() {
         launch(favourites: [])
         app.buttons["Map"].firstMatch.tap()

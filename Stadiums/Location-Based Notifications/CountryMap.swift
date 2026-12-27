@@ -50,6 +50,27 @@ struct MapGround: Hashable {
     var statusText: String { wantsToReturn ? "Visited, want to return" : status.name }
 }
 
+/// Which stadiums the map shows. Nothing chosen shows them all.
+struct MapFilter: Equatable {
+    var league: Stadium.Category?
+    var status: VisitStatus?
+
+    var isOn: Bool { self != MapFilter() }
+
+    func includes(_ ground: MapGround) -> Bool {
+        isInLeague(ground) && (status == nil || ground.status == status)
+    }
+
+    func isInLeague(_ ground: MapGround) -> Bool {
+        league == nil || ground.stadium.category == league
+    }
+
+    /// For VoiceOver, such as "Premier League, visited".
+    var summary: String {
+        [league?.rawValue ?? "All leagues", status?.name.lowercased()].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
 extension UserData {
     var mapGrounds: [MapGround] {
         stadiums.map { stadium in
@@ -66,6 +87,10 @@ extension UserData {
 /// overlapping pins into a group until there's room.
 struct CountryMap: UIViewRepresentable {
     var grounds: [MapGround]
+    /// The chosen league. The map moves to fit it when it changes.
+    var league: Stadium.Category?
+    /// Where the map moves to: every stadium in the league, even those the filter hides.
+    var area: [Stadium]
     /// Called when someone taps the button on a pin's label.
     var open: (Stadium) -> Void = { _ in }
 
@@ -74,12 +99,13 @@ struct CountryMap: UIViewRepresentable {
         map.delegate = context.coordinator
         map.register(StadiumGroupView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
         map.addAnnotations(Self.pins(for: grounds))
-        if let region = Self.region(for: grounds.map(\.stadium)) { map.setRegion(region, animated: false) }
+        if let region = Self.region(for: area) { map.setRegion(region, animated: false) }
+        context.coordinator.league = league
         return map
     }
 
     /// The map stays open in its tab, so it has to follow new visits and a newly downloaded set of stadiums.
-    /// Setting the region here would move the map back while someone is using it.
+    /// It moves only when the league changes, as anything else would pull it away from someone using it.
     func updateUIView(_ map: MKMapView, context: Context) {
         var new = Dictionary(uniqueKeysWithValues: grounds.map { ($0.stadium, $0) })
         var old: [StadiumPin] = []
@@ -98,6 +124,12 @@ struct CountryMap: UIViewRepresentable {
         // A group's count depends on its stadiums.
         for group in map.annotations.compactMap({ $0 as? MKClusterAnnotation }) {
             (map.view(for: group) as? StadiumGroupView)?.update()
+        }
+        if context.coordinator.league != league {
+            context.coordinator.league = league
+            if let region = Self.region(for: area) {
+                map.setRegion(region, animated: !UIAccessibility.isReduceMotionEnabled)
+            }
         }
     }
 
@@ -121,6 +153,8 @@ struct CountryMap: UIViewRepresentable {
     /// Adds a button to each pin's label, and opens the stadium when it's tapped.
     final class Coordinator: NSObject, MKMapViewDelegate {
         private let open: (Stadium) -> Void
+        /// The league the map last moved to.
+        var league: Stadium.Category?
 
         init(open: @escaping (Stadium) -> Void) { self.open = open }
 
@@ -184,15 +218,15 @@ final class StadiumGroupView: MKAnnotationView {
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         frame.size = CGSize(width: Self.side, height: Self.side)
-        label.frame = bounds
+        label.frame = bounds.insetBy(dx: 5, dy: 0)
         label.textAlignment = .center
         label.textColor = .white
         label.font = .monospacedDigitSystemFont(ofSize: 15, weight: .bold)
         label.adjustsFontSizeToFitWidth = true
-        label.layer.cornerRadius = Self.side / 2
-        label.layer.borderWidth = 2
-        label.layer.borderColor = UIColor.white.cgColor
-        label.layer.masksToBounds = true
+        label.baselineAdjustment = .alignCenters
+        layer.cornerRadius = Self.side / 2
+        layer.borderWidth = 2
+        layer.borderColor = UIColor.white.cgColor
         addSubview(label)
         collisionMode = .circle
         isAccessibilityElement = true
@@ -212,7 +246,7 @@ final class StadiumGroupView: MKAnnotationView {
         guard let group = annotation as? MKClusterAnnotation else { return }
         let summary = GroupSummary(group.memberAnnotations.compactMap { ($0 as? StadiumPin)?.ground })
         label.text = summary.text
-        label.backgroundColor = summary.isComplete ? VisitStatus.visited.color : VisitStatus.notVisited.color
+        backgroundColor = summary.isComplete ? VisitStatus.visited.color : VisitStatus.notVisited.color
         accessibilityLabel = summary.spokenText
     }
 }
@@ -235,7 +269,7 @@ struct GroupSummary {
 
 struct CountryMap_Previews: PreviewProvider {
     static var previews: some View {
-        CountryMap(grounds: UserData().mapGrounds)
+        CountryMap(grounds: UserData().mapGrounds, area: UserData().stadiums)
     }
 }
 

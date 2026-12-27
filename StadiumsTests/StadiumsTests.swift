@@ -103,6 +103,17 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(GroupSummary([visited, visited]).spokenText, "2 stadiums, all visited")
     }
 
+    func testMapFilterChoosesByLeagueAndVisit() throws {
+        let premier = try XCTUnwrap(stadiumData.first { $0.category == .premierleague })
+        let visited = MapGround(stadium: premier, status: .visited, wantsToReturn: true)
+        XCTAssertFalse(MapFilter().isOn)
+        XCTAssertTrue(MapFilter().includes(visited))
+        XCTAssertTrue(MapFilter(league: .premierleague, status: .visited).includes(visited))
+        XCTAssertFalse(MapFilter(league: .leagueone).includes(visited))
+        XCTAssertFalse(MapFilter(status: .notVisited).includes(visited))
+        XCTAssertEqual(MapFilter(league: .premierleague, status: .visited).summary, "Premier League, visited")
+    }
+
     func testWhiteSymbolsStandOutOnEveryPin() {
         for status in VisitStatus.allCases {
             var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
