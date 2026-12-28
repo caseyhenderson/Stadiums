@@ -1,17 +1,38 @@
 import SwiftUI
 
+/// The stadium whose alert was tapped, until its screen is opened.
+@MainActor @Observable
+final class AlertTaps {
+    var stadiumID: Int?
+}
+
 /// The first screen. Each tab keeps its own place, so switching tabs doesn't lose it.
 struct MainTabs: View {
+    private enum Tab {
+        case stadiums, map, journal, profile
+    }
+
+    @Environment(AlertTaps.self) private var alertTaps: AlertTaps?
+    @State private var tab = Tab.stadiums
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             CategoryHome()
                 .tabItem { Label("Stadiums", systemImage: "sportscourt") }
+                .tag(Tab.stadiums)
             MapTab()
                 .tabItem { Label("Map", systemImage: "map") }
+                .tag(Tab.map)
             Journal()
                 .tabItem { Label("Journal", systemImage: "book") }
+                .tag(Tab.journal)
             NavigationStack { ProfileHost() }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+                .tag(Tab.profile)
+        }
+        // `CategoryHome` opens the stadium.
+        .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
+            if id != nil { tab = .stadiums }
         }
     }
 }

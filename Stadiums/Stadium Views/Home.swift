@@ -12,6 +12,7 @@ struct CategoryHome: View {
     }
 
     @Environment(UserData.self) private var userData
+    @Environment(AlertTaps.self) private var alertTaps: AlertTaps?
     /// The screens open now. Adding a stadium opens it.
     @State private var path = NavigationPath()
 
@@ -50,6 +51,13 @@ struct CategoryHome: View {
                 }
             }
             .opensStadiumsAndVisits()
+        }
+        // `initial` covers an alert that opened the app, as it's tapped before this appears.
+        .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
+            guard let id else { return }
+            alertTaps?.stadiumID = nil
+            guard let stadium = userData.stadiums.first(where: { $0.id == id }) else { return }
+            path = NavigationPath([stadium])
         }
     }
 }

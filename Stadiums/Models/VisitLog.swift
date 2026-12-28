@@ -145,6 +145,19 @@ final class VisitLog {
         userData.setVisited(true, stadiumID: stadiumID)
     }
 
+    /// Adds a visit to fill in later. Returns nil if there's already one for that day.
+    func addQuickVisit(stadiumID: Int, on date: Date) throws -> Visit? {
+        let isLogged = visits(to: stadiumID).contains { visit in
+            visit.date.map { Calendar.current.isDate($0, inSameDayAs: date) } ?? false
+        }
+        guard !isLogged else { return nil }
+        let visit = Visit(stadiumID: stadiumID, date: date, isQuick: true)
+        context.insert(visit)
+        try save()
+        userData.setVisited(true, stadiumID: stadiumID)
+        return visit
+    }
+
     /// Deletes every visit to a stadium, so it no longer counts as visited.
     func deleteAll(stadiumID: Int) {
         for visit in visits(to: stadiumID) { context.delete(visit) }
