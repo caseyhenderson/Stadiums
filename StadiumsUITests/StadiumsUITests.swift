@@ -458,6 +458,29 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
     }
 
+    func testPlanningAnAwayDay() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Grounds nearby"])
+        XCTAssertTrue(app.staticTexts["Within 50 miles of Anfield"].waitForExistence(timeout: 5))
+        let add = app.buttons["Add Old Trafford to Want to visit"]
+        reveal(add)
+        add.tap()
+        XCTAssertTrue(app.buttons["Remove Old Trafford from Want to visit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Directions to Old Trafford"].exists)
+
+        app.buttons["Map"].firstMatch.tap()
+        tap(app.buttons["Plan an away day"])
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Plymouth")
+        // The town, which comes before its ground.
+        app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Within 50 miles of Plymouth"].waitForExistence(timeout: 5))
+    }
+
     // MARK: - Helpers
 
     /// Scrolls to it first if it's off the screen.

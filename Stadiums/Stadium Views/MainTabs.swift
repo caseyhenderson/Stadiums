@@ -45,16 +45,28 @@ private struct MapTab: View {
             Country { path.append($0) }
                 .navigationTitle("Map")
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        NavigationLink(value: AwayDayLink.choosePlace) { Image(systemName: "signpost.right.and.left") }
+                            .accessibilityLabel("Plan an away day")
+                    }
+                }
                 .opensStadiumsAndVisits()
         }
     }
 }
 
 extension View {
-    /// Lets any link in a `NavigationStack` open a stadium or a visit, however deep. Use once, on its first screen.
+    /// Lets any link in a `NavigationStack` open a stadium, a visit or the away-day planner, however deep. Use once, on its first screen.
     func opensStadiumsAndVisits() -> some View {
         navigationDestination(for: Stadium.self) { StadiumDetail(stadium: $0) }
             .navigationDestination(for: VisitLink.self) { VisitDetail(id: $0.id) }
+            .navigationDestination(for: AwayDayLink.self) { link in
+                switch link {
+                case .choosePlace: ChoosePlaceView()
+                case .near(let place): NearbyGroundsView(start: place)
+                }
+            }
     }
 }
 

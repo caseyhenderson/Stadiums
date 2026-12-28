@@ -151,6 +151,11 @@ struct StadiumDetail: View {
                 }
                 .padding(.top, 4)
                 visits.padding(.top, 12)
+                NavigationLink(value: AwayDayLink.near(StartingPlace(stadium))) {
+                    Label { Text("Grounds nearby").foregroundStyle(Color.primary) } icon: { Image(systemName: "signpost.right.and.left") }
+                }
+                .buttonStyle(.bordered)
+                .padding(.top, 12)
             }
             .padding()
 

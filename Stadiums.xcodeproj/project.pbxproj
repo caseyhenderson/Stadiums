@@ -180,6 +180,9 @@
 		9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */; };
 		9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D202EFE000100C10D01 /* CheckIn.swift */; };
 		9A5C1D232EFE000100C10D01 /* LogVisitIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */; };
+		9A5C1D3F2EFE000100C10D01 /* AwayDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D3E2EFE000100C10D01 /* AwayDay.swift */; };
+		9A5C1D412EFE000100C10D01 /* AwayDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D402EFE000100C10D01 /* AwayDayView.swift */; };
+		9A5C1D432EFE000100C10D01 /* AwayDayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */; };
 		9A5C1D252EFE000100C10D01 /* CheckInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D242EFE000100C10D01 /* CheckInTests.swift */; };
 		9A5C1D0D2EFE000100C10D01 /* VisitForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D0C2EFE000100C10D01 /* VisitForm.swift */; };
 		9A5C1D0F2EFE000100C10D01 /* VisitDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D0E2EFE000100C10D01 /* VisitDetail.swift */; };
@@ -404,6 +407,9 @@
 		9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
 		9A5C1D202EFE000100C10D01 /* CheckIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckIn.swift; sourceTree = "<group>"; };
 		9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogVisitIntent.swift; sourceTree = "<group>"; };
+		9A5C1D3E2EFE000100C10D01 /* AwayDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayDay.swift; sourceTree = "<group>"; };
+		9A5C1D402EFE000100C10D01 /* AwayDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayDayView.swift; sourceTree = "<group>"; };
+		9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayDayTests.swift; sourceTree = "<group>"; };
 		9A5C1D242EFE000100C10D01 /* CheckInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInTests.swift; sourceTree = "<group>"; };
 		9A5C1D0C2EFE000100C10D01 /* VisitForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitForm.swift; sourceTree = "<group>"; };
 		9A5C1D0E2EFE000100C10D01 /* VisitDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitDetail.swift; sourceTree = "<group>"; };
@@ -609,6 +615,7 @@
 				9A5C1D2A2EFE000100C10D01 /* VisitTextTests.swift */,
 				9A35C5012435EB7300580C20 /* StadiumsTests.swift */,
 				9A5C1D242EFE000100C10D01 /* CheckInTests.swift */,
+				9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */,
 				9A35C5032435EB7300580C20 /* Info.plist */,
 			);
 			path = StadiumsTests;
@@ -633,6 +640,7 @@
 				9A5C1D072EFE000100C10D01 /* VisitSync.swift */,
 				9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */,
 				9A5C1D202EFE000100C10D01 /* CheckIn.swift */,
+				9A5C1D3E2EFE000100C10D01 /* AwayDay.swift */,
 				9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */,
 				9A35C5432436592E00580C20 /* UserData.swift */,
 				9A8476E624C704DE00EB824F /* FanProfile.swift */,
@@ -788,6 +796,7 @@
 				9A35C4EE2435EB7100580C20 /* StadiumDetail.swift */,
 				9A5C1D0C2EFE000100C10D01 /* VisitForm.swift */,
 				9A5C1D0E2EFE000100C10D01 /* VisitDetail.swift */,
+				9A5C1D402EFE000100C10D01 /* AwayDayView.swift */,
 				9A5C1D102EFE000100C10D01 /* MainTabs.swift */,
 				9A5C1D122EFE000100C10D01 /* Journal.swift */,
 				9A5C1D142EFE000100C10D01 /* VisitPhotos.swift */,
@@ -1248,6 +1257,8 @@
 				9A5C1D082EFE000100C10D01 /* VisitSync.swift in Sources */,
 				9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */,
 				9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */,
+				9A5C1D3F2EFE000100C10D01 /* AwayDay.swift in Sources */,
+				9A5C1D412EFE000100C10D01 /* AwayDayView.swift in Sources */,
 				9A5C1D232EFE000100C10D01 /* LogVisitIntent.swift in Sources */,
 				9A5C1D0D2EFE000100C10D01 /* VisitForm.swift in Sources */,
 				9A5C1D0F2EFE000100C10D01 /* VisitDetail.swift in Sources */,
@@ -1281,6 +1292,7 @@
 				9A5C1D2B2EFE000100C10D01 /* VisitTextTests.swift in Sources */,
 				9A35C5022435EB7300580C20 /* StadiumsTests.swift in Sources */,
 				9A5C1D252EFE000100C10D01 /* CheckInTests.swift in Sources */,
+				9A5C1D432EFE000100C10D01 /* AwayDayTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
