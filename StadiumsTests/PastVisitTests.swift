@@ -99,3 +99,97 @@ class PastVisitTests: XCTestCase {
         XCTAssertLessThan(time, .seconds(5))
     }
 }
+
+/// Asking for photos and searching them, with a made-up library.
+@MainActor
+class PastVisitSearchTests: XCTestCase {
+    private struct FakePhotos: PhotoSource {
+        var before = PhotoAccess.all
+        var answer = PhotoAccess.all
+        var photos: [PhotoPlace] = []
+        /// Keeps reading until the task is cancelled.
+        var isEndless = false
+
+        func access() -> PhotoAccess { before }
+        func requestAccess() async -> PhotoAccess { answer }
+        func thumbnail(_ id: String, side: CGFloat) async -> UIImage? { nil }
+
+        func read(_ receive: ([PhotoPlace], Double) -> Void) throws {
+            for (index, photo) in photos.enumerated() {
+                try Task.checkCancellation()
+                receive([photo], Double(index + 1) / Double(photos.count))
+            }
+            while isEndless { try Task.checkCancellation() }
+        }
+    }
+
+    private var defaults: UserDefaults!
+    private let days = [1_647_097_200.0, 1_647_702_000] // 12 and 19 March 2022
+
+    override func setUp() async throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: "PastVisitSearchTests"))
+        defaults.removePersistentDomain(forName: "PastVisitSearchTests")
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: "PastVisitSearchTests")
+    }
+
+    private var atAnfield: [PhotoPlace] {
+        let place = stadiumData.first { $0.id == 1083 }!.coordinates
+        return days.map { PhotoPlace(id: "\($0)", date: Date(timeIntervalSince1970: $0), latitude: place.latitude, longitude: place.longitude) }
+    }
+
+    private func search(_ source: FakePhotos, logged: Set<String> = []) async -> PastVisitSearch {
+        let search = PastVisitSearch(source: source, defaults: defaults)
+        await search.start(stadiums: stadiumData, logged: logged)
+        return search
+    }
+
+    func testAccess() async {
+        for (before, answer, state, isLimited) in [
+            (PhotoAccess.all, PhotoAccess.refused, PastVisitSearch.State.finished, false), // Already allowed, so it isn't asked again.
+            (.some, .refused, .finished, true),
+            (.refused, .all, .refused, false),
+            (.notAsked, .all, .finished, false),
+            (.notAsked, .some, .finished, true),
+            (.notAsked, .refused, .refused, false),
+        ] {
+            let search = await search(FakePhotos(before: before, answer: answer, photos: atAnfield))
+            XCTAssertEqual(search.state, state, "\(before), \(answer)")
+            XCTAssertEqual(search.isLimited, isLimited, "\(before), \(answer)")
+            XCTAssertEqual(search.suggestions.count, state == .finished ? 2 : 0, "\(before), \(answer)")
+        }
+    }
+
+    func testLoggedDaysAreLeftOut() async {
+        let search = await search(FakePhotos(photos: atAnfield), logged: ["1083 2022-03-12"])
+        XCTAssertEqual(search.suggestions.map(\.day), ["2022-03-19"])
+        search.update(logged: ["1083 2022-03-12", "1083 2022-03-19"])
+        XCTAssertEqual(search.suggestions, [])
+    }
+
+    func testNotAVisitIsRemembered() async throws {
+        let first = await search(FakePhotos(photos: atAnfield))
+        first.hide(try XCTUnwrap(first.suggestions.first))
+        XCTAssertEqual(first.suggestions.map(\.day), ["2022-03-12"])
+        let second = await search(FakePhotos(photos: atAnfield))
+        XCTAssertEqual(second.suggestions.map(\.day), ["2022-03-12"])
+    }
+
+    func testAnEmptyLibrary() async {
+        let search = await search(FakePhotos())
+        XCTAssertEqual(search.state, .finished)
+        XCTAssertEqual(search.suggestions, [])
+    }
+
+    func testCancelling() async throws {
+        let search = PastVisitSearch(source: FakePhotos(photos: atAnfield, isEndless: true), defaults: defaults)
+        let task = Task { await search.start(stadiums: stadiumData, logged: []) }
+        while search.state != .searching(1) { try await Task.sleep(for: .milliseconds(5)) }
+        task.cancel()
+        await task.value
+        XCTAssertEqual(search.state, .notStarted)
+        XCTAssertEqual(search.suggestions, [])
+    }
+}
