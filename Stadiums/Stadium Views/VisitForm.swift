@@ -22,14 +22,13 @@ struct VisitForm: View {
     @State private var isShowingError = false
     @State private var isLoadingPhotos = false
     @State private var isConfirmingCancel = false
-    /// Nil on a device that can't read descriptions. The rest of the form does everything without it.
-    @State private var reader = VisitReader.current
     @State private var description = ""
     @State private var isReading = false
     @FocusState private var isDescribing: Bool
     @State private var readingResult: String?
-    /// The details before and after they were last filled in from the description.
-    @State private var lastFill: (before: VisitDetails, after: VisitDetails)?
+    private enum Source { case description }
+    /// The details before and after they were last filled in from each.
+    @State private var fills: [Source: (before: VisitDetails, after: VisitDetails)] = [:]
 
     init(_ subject: Subject) {
         self.subject = subject
@@ -54,7 +53,7 @@ struct VisitForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let reader { descriptionSection(reader) }
+                descriptionSection
                 Section {
                     Toggle("I know the date", isOn: knowsDate)
                     if details.date != nil {
@@ -103,7 +102,7 @@ struct VisitForm: View {
         .interactiveDismissDisabled(hasChanges || isLoadingPhotos)
     }
 
-    private func descriptionSection(_ reader: VisitReader) -> some View {
+    private var descriptionSection: some View {
         Section {
             TextField("Describe your day", text: $description, prompt: Text("Beat Everton 2–1 with Dad, freezing"), axis: .vertical)
                 .lineLimit(2...6)
@@ -111,10 +110,10 @@ struct VisitForm: View {
                 .accessibilityLabel("Describe your day")
                 .accessibilityIdentifier("description")
             Button {
-                Task { await fillIn(with: reader) }
+                Task { await fillIn() }
             } label: {
                 HStack {
-                    Label("Fill in the form", systemImage: "sparkles")
+                    Label("Fill in the form", systemImage: reader.model == nil ? "text.badge.checkmark" : "sparkles")
                     if isReading {
                         Spacer()
                         ProgressView()
@@ -129,26 +128,41 @@ struct VisitForm: View {
         }
     }
 
-    private func fillIn(with reader: VisitReader) async {
+    private func fillIn() async {
         isReading = true
         // The keyboard would cover the fields that are about to be filled in.
         isDescribing = false
         defer { isReading = false }
-        do {
-            let text = description
-            let words = try await reader.pick(text)
-            // Filling in again starts from what the person entered, not from the last attempt.
-            let before = lastFill.map { details.undoing(from: $0.before, to: $0.after) } ?? details
-            let matcher = VisitTextMatcher(clubs: clubs, homeTeam: groundTeam, favouriteTeam: userData.favouriteClub.name)
-            let after = matcher.fill(before, suggestedDate: isNew ? original.date : nil, from: text, words: words)
-            withAnimation { details = after }
-            lastFill = (before, after)
-            readingResult = after == before ? "There was nothing to fill in. You can use the fields below."
-                : "The marked fields are filled in. Check them before you save."
-        } catch {
-            readingResult = "That couldn't be read. You can use the fields below."
+        let text = description
+        let words = await reader.pick(from: text, for: matcher)
+        let isChanged = fill(from: .description) {
+            matcher.fill($0, suggestedDate: isNew ? original.date : nil, from: text, words: words)
         }
-        if let readingResult { AccessibilityNotification.Announcement(readingResult).post() }
+        show(isChanged ? Self.filledIn : "There was nothing to fill in. You can use the fields below.")
+    }
+
+    private static let filledIn = "The marked fields are filled in. Check them before you save."
+
+    private var reader: VisitReader {
+        VisitReader(usesAppleIntelligence: userData.profile.usesAppleIntelligence)
+    }
+
+    private var matcher: VisitTextMatcher {
+        VisitTextMatcher(clubs: clubs, homeTeam: groundTeam, favouriteTeam: userData.favouriteClub.name)
+    }
+
+    /// Filling in again starts from what the person entered, not from the last attempt.
+    private func fill(from source: Source, with change: (VisitDetails) -> VisitDetails) -> Bool {
+        let before = fills[source].map { details.undoing(from: $0.before, to: $0.after) } ?? details
+        let after = change(before)
+        withAnimation { details = after }
+        fills[source] = (before, after)
+        return after != before
+    }
+
+    private func show(_ result: String) {
+        readingResult = result
+        AccessibilityNotification.Announcement(result).post()
     }
 
     private var groundTeam: String {
@@ -160,9 +174,9 @@ struct VisitForm: View {
 
     /// Whether a field still holds what was filled in, rather than something the person entered.
     private func isFilledIn<Value: Equatable>(_ field: KeyPath<VisitDetails, Value>) -> Bool {
-        guard let lastFill else { return false }
-        return lastFill.after[keyPath: field] != lastFill.before[keyPath: field]
-            && details[keyPath: field] == lastFill.after[keyPath: field]
+        fills.values.contains { fill in
+            fill.after[keyPath: field] != fill.before[keyPath: field] && details[keyPath: field] == fill.after[keyPath: field]
+        }
     }
 
     private var clubs: [Club] { Club.all(in: userData.stadiums) }
@@ -191,7 +205,7 @@ struct VisitForm: View {
 private extension View {
     /// Shows that a field was filled in from the description. The bar means it doesn't rely on colour.
     func marked(_ isMarked: Bool) -> some View {
-        accessibilityHint(isMarked ? "Filled in from your description" : "")
+        accessibilityHint(isMarked ? "Filled in for you" : "")
             .listRowBackground(isMarked ? FilledInBackground() : nil)
     }
 }

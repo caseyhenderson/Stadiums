@@ -226,8 +226,38 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
-    func testFillingInTheFormFromADescription() {
+    func testFillingInTheFormWithAppleIntelligence() {
         launch(favourites: [], reader: "pretend")
+        checkFillingIn(expectedPerson: "Pretend")
+    }
+
+    func testFillingInTheFormWithoutAppleIntelligence() {
+        launch(favourites: [])
+        checkFillingIn(expectedPerson: "Dad")
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Enable Notifications"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches.matching(appleIntelligence).count, 0, "There's nothing to choose without it")
+    }
+
+    func testTurningAppleIntelligenceOff() {
+        launch(favourites: [], reader: "pretend")
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        let toggle = app.switches.matching(appleIntelligence).firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1", "On unless someone turns it off")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Stadiums"].firstMatch.tap()
+        checkFillingIn(expectedPerson: "Dad")
+    }
+
+    private let appleIntelligence = NSPredicate(format: "label BEGINSWITH 'Use Apple Intelligence'")
+
+    /// "Pretend" comes only from the pretend model, and "Dad" only from the app's own rules.
+    private func checkFillingIn(expectedPerson: String) {
         openFullList()
         app.staticTexts["Anfield (Liverpool F.C.)"].tap()
         tap(app.buttons["Log a visit"])
@@ -236,22 +266,14 @@ class StadiumsUITests: XCTestCase {
         XCTAssertEqual(description.label, "Describe your day")
         XCTAssertFalse(app.buttons["Fill in the form"].isEnabled)
         description.tap()
-        description.typeText("Beat Everton 2-1 with Dad, absolutely freezing")
+        description.typeText("Beat Everton 2-1 with Dad, no need to pretend")
         app.buttons["Fill in the form"].tap()
         XCTAssertTrue(app.staticTexts["The marked fields are filled in. Check them before you save."].waitForExistence(timeout: 5))
         XCTAssertEqual(app.textFields["Away team"].value as? String, "Everton")
+        reveal(app.textFields["Who you went with"])
+        XCTAssertEqual((app.textFields["Who you went with"].value as? String)?.capitalized, expectedPerson)
         app.buttons["Save"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 2–1 Everton'")).firstMatch.waitForExistence(timeout: 5))
-    }
-
-    func testWithoutAModelTheFormDoesNotMentionIt() {
-        launch(favourites: [])
-        openFullList()
-        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
-        tap(app.buttons["Log a visit"])
-        XCTAssertTrue(app.textFields["Away team"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Fill in the form"].exists)
-        XCTAssertFalse(app.staticTexts["Describe your day"].exists)
     }
 
     func testJournalShowsSearchesFiltersAndOpensVisits() {
@@ -472,7 +494,7 @@ class StadiumsUITests: XCTestCase {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader,
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()

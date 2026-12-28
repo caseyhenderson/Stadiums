@@ -120,6 +120,8 @@ class VisitTextTests: XCTestCase {
         XCTAssertEqual(fill("Pre-season friendly v Wrexham", PickedWords(teams: ["Pre-season friendly", "Wrexham"])).awayTeam, "Wrexham")
         XCTAssertEqual(fill("Beat Man U. Loved it.", PickedWords(teams: ["Beat Man U", "Beat", "Loved it."])).awayTeam, "Manchester United")
         XCTAssertEqual(fill("0-0. Boring", PickedWords(teams: ["0-0"])).awayTeam, "")
+        let friend = fill("Man City game with Omar", PickedWords(teams: ["Man City", "Omar"]))
+        XCTAssertEqual([friend.homeTeam, friend.awayTeam], ["Liverpool", "Manchester City"])
         XCTAssertEqual(fill("Toffees v Reds", PickedWords(teams: ["Toffees", "Reds"])).awayTeam, "Everton")
         XCTAssertEqual(fill("Liverpool Legends game", PickedWords(teams: ["Liverpool Legends"])).awayTeam, "")
     }
@@ -139,6 +141,48 @@ class VisitTextTests: XCTestCase {
         ] {
             XCTAssertEqual(fill(text, PickedWords(teams: ["Everton"], companions: ["Dad"])).note, note, text)
         }
+    }
+
+    func testNamesFoundWithoutAModel() {
+        for (text, teams, people) in [
+            ("Beat Man Utd with Dad", ["Man Utd"], ["Dad"]),
+            ("Beat Everton 2-1 with Dad", ["Everton"], ["Dad"]),
+            ("Drew 2-2 with Celtic", ["Celtic"], []),
+            ("Took the train from Derby, beat Leicester", ["Leicester"], []),
+            ("the Palace game with my brother and Jo", ["Palace"], ["brother", "Jo"]),
+            ("Stopped at Reading services, beat Fulham", ["Fulham"], []),
+            ("Went reading in the forest", [], []),
+            ("Derby day against Everton", ["Everton"], []),
+            ("Beat Real Madrid 2-0", ["Real Madrid"], []),
+            ("Friendly with Celtic, took Ella", ["Celtic"], ["Ella"]),
+            ("Fulham fans were nicer than Arsenal fans", [], []),
+            ("Everton v Fulham", ["Everton", "Fulham"], []),
+            ("Took the train with 40 others", [], []),
+        ] {
+            let words = matcher().pickedWords(in: text)
+            XCTAssertEqual(words.teams, teams, text)
+            XCTAssertEqual(words.companions, people, text)
+        }
+    }
+
+    func testAModelThatFailsIsReplacedByTheRules() async {
+        struct Refusal: Error {}
+        var reader = VisitReader(usesAppleIntelligence: false)
+        XCTAssertNil(reader.model)
+        reader.model = { _ in throw Refusal() }
+        let words = await reader.pick(from: "Beat Everton with Dad", for: matcher())
+        XCTAssertEqual(words, PickedWords(teams: ["Everton"], companions: ["Dad"]))
+    }
+
+    func testAppleIntelligenceIsOnUntilItIsTurnedOff() throws {
+        let name = "VisitTextTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+        let userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        XCTAssertTrue(userData.profile.usesAppleIntelligence)
+        userData.profile.usesAppleIntelligence = false
+        XCTAssertFalse(UserData(storage: FavouritesStorage(defaults: defaults)).profile.usesAppleIntelligence)
     }
 
     func testASavedDateIsNeverReplaced() {
@@ -291,43 +335,74 @@ class VisitReaderTests: XCTestCase {
         Example(text: "Cheltenham in the league cup, 6-0 home win, kept the programme", away: "Cheltenham Town", score: "", people: []),
         Example(text: "Birthday treat! Bayern Munich. No idea how we lost that", away: "Bayern Munich", score: "", people: []),
         Example(text: "Watched the under 21s beat Everton under 21s 4-0", away: "Everton under 21s", score: "4-0", people: []),
+        // Written after the version without a model.
+        Example(text: "Beat Barnsley 5-1 in the cup with my nephew Theo", away: "Barnsley", score: "5-1", people: ["Theo"]),
+        Example(text: "Terrible night. Sheffield Utd scored in stoppage time and we lost 2-1 to them", away: "Sheffield United", score: "1-2", people: []),
+        Example(text: "Liverpool v Port Vale, 2-0, and my first pie", away: "Port Vale", score: "2-0", people: []),
+        Example(text: "Everton at home with Dad and Grandad, 1-1 draw", away: "Everton", score: "1-1", people: ["Dad", "Grandad"]),
+        Example(text: "Rainy Tuesday against Swansea. Lost 1-0. Coach broke down in Stafford", away: "Swansea City", score: "0-1", people: []),
+        Example(text: "Inter Milan were brilliant, Liverpool 0-1 Inter Milan", away: "Inter Milan", score: "0-1", people: []),
+        Example(text: "Liverpool beat Luton 4-1 and Diaz was unreal", away: "Luton Town", score: "4-1", people: []),
+        Example(text: "Took the kids to see Preston. Finished 3-1", away: "Preston North End", score: "", people: ["kids"]),
+        Example(text: "Got there late because of the M62, missed both goals. Cardiff 1-1", away: "Cardiff City", score: "1-1", people: []),
+        Example(text: "Lost on penalties to Chelsea, 0-0 after extra time", away: "Chelsea", score: "", people: []),
+        Example(text: "West Brom, 2-2, Sophie cried", away: "West Bromwich Albion", score: "2-2", people: []),
+        Example(text: "Cold, wet, brilliant", away: "", score: "", people: []),
+        Example(text: "Man City game with Omar, thumped them 4-0", away: "Manchester City", score: "", people: ["Omar"]),
+        Example(text: "Blades fans singing all game. Beat them 3-0", away: "Sheffield United", score: "3-0", people: []),
+        Example(text: "Saw Liverpool lose to Crewe, 2-0, can you believe it", away: "Crewe Alexandra", score: "0-2", people: []),
     ]
 
-    func testRealDescriptions() async throws {
-        guard let reader = VisitReader.current else { throw XCTSkip("There's no language model here") }
+    /// The app's own rules, for devices without Apple Intelligence. They may miss names, but never make anything up.
+    func testDescriptionsWithoutAModel() async throws {
+        let result = try await check { $1.pickedWords(in: $0) }
+        XCTAssertEqual(result.invented, [])
+        XCTAssertLessThanOrEqual(result.wrongTeams, examples.count / 10)
+    }
+
+    func testDescriptionsWithTheModel() async throws {
+        guard let model = VisitReader.appleIntelligence else { throw XCTSkip("There's no language model here") }
         // The first request in a simulator can fail while the model starts.
-        _ = try? await reader.pick("Hello")
-        let clubs = Club.all(in: stadiumData)
+        _ = try? await model("Hello")
+        let result = try await check { text, _ in try await model(text) }
+        // An older simulator can say it has a model, then fail every time, as the model belongs to the Mac.
+        try XCTSkipIf(result.refused == examples.count, "The model doesn't work in this simulator")
+        XCTAssertEqual(result.invented, [])
+        XCTAssertLessThanOrEqual(result.wrongTeams + result.refused, examples.count / 10)
+    }
+
+    private struct Result {
         var wrongTeams = 0, wrongPeople = 0, missingScores = 0, refused = 0, invented: [String] = []
+    }
+
+    private func check(_ pick: (String, VisitTextMatcher) async throws -> PickedWords) async throws -> Result {
+        let clubs = Club.all(in: stadiumData)
+        var result = Result()
         for example in examples {
             let stadium = try XCTUnwrap(stadiumData.first { $0.id == example.stadiumID })
-            let words: PickedWords
-            let start = Date.now
-            do { words = try await reader.pick(example.text) } catch {
-                refused += 1
-                print("MODEL refused:", example.text, error)
-                continue
-            }
             let blank = VisitDetails(newVisitTo: stadium)
             let matcher = VisitTextMatcher(clubs: clubs, homeTeam: stadium.homeTeam, favouriteTeam: "Liverpool")
+            guard let words = try? await pick(example.text, matcher) else {
+                result.refused += 1
+                print("READER refused |", example.text)
+                continue
+            }
             let details = matcher.fill(blank, suggestedDate: blank.date, from: example.text, words: words)
             let score = details.homeScore.flatMap { home in details.awayScore.map { "\(home)-\($0)" } } ?? ""
             var notes: [String] = []
-            if [details.homeTeam, details.awayTeam] != [example.home, example.away] { wrongTeams += 1; notes.append("TEAMS") }
+            if [details.homeTeam, details.awayTeam] != [example.home, example.away] { result.wrongTeams += 1; notes.append("TEAMS") }
             if example.people.contains(where: { !details.companions.contains($0) }) || (example.people.isEmpty && !details.companions.isEmpty) {
-                wrongPeople += 1; notes.append("PEOPLE")
+                result.wrongPeople += 1; notes.append("PEOPLE")
             }
             if score != example.score {
-                if score.isEmpty { missingScores += 1; notes.append("NO SCORE") } else { invented.append("\(example.text): \(score)"); notes.append("WRONG SCORE") }
+                if score.isEmpty { result.missingScores += 1 } else { result.invented.append("\(example.text): \(score)") }
+                notes.append(score.isEmpty ? "NO SCORE" : "WRONG SCORE")
             }
-            if !details.awayTeam.isEmpty, example.away.isEmpty { invented.append("\(example.text): \(details.awayTeam)") }
-            print("MODEL", notes.isEmpty ? "ok" : notes.joined(separator: " "), "|", example.text, "|", details.homeTeam, score, details.awayTeam,
-                  "|", details.companions, "|", details.note, "|", words.teams, String(format: "%.1fs", Date.now.timeIntervalSince(start)))
+            if !details.awayTeam.isEmpty, example.away.isEmpty { result.invented.append("\(example.text): \(details.awayTeam)") }
+            print("READER", notes.isEmpty ? "ok" : notes.joined(separator: " "), "|", example.text, "|", details.homeTeam, score, details.awayTeam,
+                  "|", details.companions, "|", details.note, "|", words.teams)
         }
-        print("MODEL TOTAL of \(examples.count): teams wrong \(wrongTeams), people wrong \(wrongPeople), scores missing \(missingScores), refused \(refused), invented \(invented)")
-        // An older simulator can say it has a model, then fail every time, as the model belongs to the Mac.
-        try XCTSkipIf(refused == examples.count, "The model doesn't work in this simulator")
-        XCTAssertEqual(invented, [])
-        XCTAssertLessThanOrEqual(wrongTeams + refused, examples.count / 10)
+        print("READER TOTAL of \(examples.count):", result)
+        return result
     }
 }

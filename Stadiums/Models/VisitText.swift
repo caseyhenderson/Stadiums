@@ -49,9 +49,12 @@ struct VisitTextMatcher {
         var teams: [String] = []
         for team in names.map(teamName) where !teams.contains(team) { teams.append(team) }
         var others = teams.filter { $0 != filled.homeTeam }
-        // Alone, "Liverpool Legends" at Anfield is the home side. "Pre-season friendly" isn't a team, if a club is named too.
+        // Alone, "Liverpool Legends" at Anfield is the home side. A name that isn't a club, such as "Pre-season
+        // friendly" or a friend's, is ignored if a club is named too.
         if others.count == 1, others[0].hasPrefix(filled.homeTeam + " ") { others = [] }
-        if others.count == 2, isClub(homeTeam), !isClub(others[0]), !others[0].hasPrefix(homeTeam) { others.removeFirst() }
+        if others.count == 2, isClub(homeTeam), !others[0].hasPrefix(homeTeam), !others.allSatisfy(isClub) {
+            others = others.filter(isClub)
+        }
         if others.count == 1 {
             // A club doesn't play a national team, so one club at Wembley means the other wasn't mentioned.
             let isClubAtNationalGround = !isClub(homeTeam) && filled.homeTeam == homeTeam && isClub(others[0])
@@ -108,6 +111,77 @@ struct VisitTextMatcher {
         "sheff wednesday": "sheffield-wednesday", "latics": "wigan-athletic", "stanley": "accrington-stanley",
         "crewe": "crewe-alexandra", "mariners": "grimsby-town", "vale": "port-vale",
     ]
+
+    // MARK: - Finding names without a language model
+
+    /// Picks out the words a language model would, using the app's clubs and common phrases. It misses more names than
+    /// the model does, such as a team that isn't in the app, unless it follows a word like "against".
+    func pickedWords(in text: String) -> PickedWords {
+        let text = Self.simplified(text)
+        var teams = clubNames(in: text).filter { !isOnlyAPlace($0, in: text) }
+        // Two other clubs might only be mentioned in passing, unless the text says they played each other.
+        let others = Set(teams.map(teamName)).subtracting([homeTeam])
+        if isClub(homeTeam), others.count > 1 {
+            let isPair = zip(teams, teams.dropFirst()).contains { first, second in
+                let pair = [first, second].map(NSRegularExpression.escapedPattern(for:))
+                return Self.matches("(?i)" + pair[0] + #",? (?:v|vs|versus|against|beat|lost to|drew with|\d{1,2}-\d{1,2}),? "# + pair[1], in: text)
+            }
+            if !isPair || others.count > 2 { teams = [] }
+        }
+        if teams.allSatisfy({ teamName($0) == homeTeam }) {
+            // A capital letter is the only sign that an unknown name is one.
+            let name = #"((?:[A-Z][\w'&.]*)(?: (?:[A-Z][\w'&]*)){0,3})"#
+            let home = "(?i:" + NSRegularExpression.escapedPattern(for: homeTeam) + ")"
+            let patterns = [
+                #"\b(?i:v|vs|versus|against|beat|lost to|beaten by|friendly with|drew with) "# + name, #"(?i:\b(?:lost|won|drew|beaten) \S+ (?:to|against|with|by)) "# + name,
+                home + #" \d{1,2}-\d{1,2} "# + name, name + #" \d{1,2}-\d{1,2} "# + home, home + #" \d{1,2} "# + name + #" \d{1,2}\b"#,
+            ]
+            let days = Set((Self.weekdays + Self.months).map(\.capitalized))
+            teams += patterns.flatMap { Self.allMatches($0, in: text) }.compactMap { $0.groups[0] }
+                .filter { !days.contains($0) && teamName($0) != homeTeam }.prefix(1)
+        }
+        return PickedWords(teams: teams, companions: people(in: text).filter { person in !teams.contains { $0.contains(person) } })
+    }
+
+    /// Every mention of a club, as it was written.
+    func clubNames(in text: String) -> [String] {
+        var names = Set(clubs.map { $0.name.lowercased() } + [homeTeam.lowercased()])
+        names.formUnion(Self.nicknames.keys)
+        names.formUnion(names.filter { $0.hasSuffix(" united") }.map { $0.replacingOccurrences(of: " united", with: " utd") })
+        for club in clubs {
+            let words = club.name.lowercased().split(separator: " ")
+            // "Huddersfield" is enough for Huddersfield Town, as no other club starts with it.
+            for count in 1..<max(words.count, 1) {
+                let start = words.prefix(count).joined(separator: " ")
+                if clubs.filter({ $0.name.lowercased().hasPrefix(start + " ") }).count == 1 { names.insert(start) }
+            }
+        }
+        names.subtract(["port", "queens", "crystal", ""])
+        let list = names.sorted { $0.count > $1.count }.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+        let side = #"(?: (?:women|ladies|legends|u\d\ds?|under[ -]\d\ds?))?"#
+        return Self.allMatches(#"(?i)(?<!\w)((?:"# + list + ")" + side + #")(?!\w)(?! (?:services|station|airport|road|day)\b)"#, in: text)
+            .compactMap { $0.groups[0] }
+            .filter { !($0.lowercased() == "derby" && Self.matches(#"(?i)\bderby (game|match)\b"#, in: text)) }
+            // "Went reading" and "a walk in the forest" aren't clubs.
+            .filter { $0.first?.isUppercase == true || !Self.everydayWords.contains($0.lowercased()) }
+    }
+
+    private static let everydayWords: Set<String> = [
+        "reading", "derby", "forest", "palace", "villa", "vale", "orient", "stanley", "saints", "tigers", "foxes", "rams",
+        "swans", "owls", "hammers", "blades", "wolves", "potters", "posh", "mariners", "hornets", "canaries", "eagles",
+        "seagulls", "cherries", "toffees", "terriers", "stoke", "crewe", "swindon", "bury",
+    ]
+
+    /// People after "with" or "took": a name, or a word such as "Dad".
+    private func people(in text: String) -> [String] {
+        let relation = "(?i:dad|daddy|mum|mam|mom|parents|brothers?|sisters?|sons?|daughters?|wife|husband|partner|fiancée?|girlfriend|boyfriend|mates?|friends?|lads|girls|boys|kids|family|grandad|grandpa|grandma|nan|gran|uncle|aunt|auntie|aunty|cousins?|nephew|niece|papa)"
+        let person = #"(?:(?i:my|our|the) )?(?:"# + relation + #"(?: [A-Z][\w'-]*)?|[A-Z][\w'-]*(?: [A-Z][\w'-]*)?)"#
+        let list = "(" + person + "(?:(?:, | and | & |, and )" + person + ")*)"
+        return Self.allMatches(#"(?<!\bfriendly |\bFriendly |\bdrew |\bDrew |\bdraw )\b(?i:with|took|brought|me and) "# + list + #"(?!\w)"#, in: text).compactMap { $0.groups[0] }
+            .flatMap { $0.replacingOccurrences(of: ", and | and | & ", with: ", ", options: .regularExpression).components(separatedBy: ", ") }
+            .map { $0.replacingOccurrences(of: "^(?i:my|our) ", with: "", options: .regularExpression) }
+            .filter { clubNames(in: $0).isEmpty }
+    }
 
     // MARK: - Score
 

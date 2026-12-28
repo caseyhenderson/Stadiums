@@ -32,6 +32,14 @@ struct ProfileEditor: View {
                 Text("Enable Notifications")
             }
 
+            // Without Apple Intelligence there's nothing to choose.
+            if VisitReader.appleIntelligence != nil {
+                Toggle(isOn: $profile.usesAppleIntelligence) {
+                    Text("Use Apple Intelligence")
+                    Text("Fills in a visit from your description. When it's off, a simpler method is used, which misses more names. Both stay on this device.")
+                }
+            }
+
             VStack(alignment: .leading, spacing: 20) {
                 Text("Favourite Club").bold()
 

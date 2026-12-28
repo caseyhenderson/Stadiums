@@ -1,25 +1,39 @@
 import Foundation
 import FoundationModels
 
-/// Picks the useful words out of someone's description of their day.
+/// Picks the useful words out of someone's description of their day, with the language model or without it.
+///
+/// Without a model this still works on every device, so nothing depends on Apple Intelligence.
 struct VisitReader {
-    var pick: @Sendable (String) async throws -> PickedWords
+    /// Nil to use only the app's own rules.
+    var model: (@Sendable (String) async throws -> PickedWords)?
 
-    /// Nil when this device can't do it. The form is complete without it, so nothing is shown in its place.
-    @MainActor static var current: VisitReader? {
+    @MainActor init(usesAppleIntelligence: Bool) {
+        model = usesAppleIntelligence ? Self.appleIntelligence : nil
+    }
+
+    /// The model can fail, or refuse a harmless description. The app's own rules never do, so they take over.
+    @MainActor func pick(from text: String, for matcher: VisitTextMatcher) async -> PickedWords {
+        if let model, let words = try? await model(text) { return words }
+        return matcher.pickedWords(in: text)
+    }
+
+    /// Nil on a device without Apple Intelligence, or while it's off or still downloading.
+    @MainActor static var appleIntelligence: (@Sendable (String) async throws -> PickedWords)? {
         #if DEBUG
         // The UI tests choose, so they give the same result on every Mac and simulator.
         switch UserDefaults.standard.string(forKey: "visitReader") {
         case "none": return nil
         case "pretend":
-            return VisitReader { _ in PickedWords(teams: ["Everton"], companions: ["Dad"]) }
+            // "Pretend" isn't a name the app's own rules would find, so a test can tell which was used.
+            return { _ in PickedWords(teams: ["Everton"], companions: ["pretend"]) }
         default: break
         }
         #endif
         guard #available(iOS 26.0, *) else { return nil }
         let model = SystemLanguageModel.default
         guard model.isAvailable, model.supportsLocale() else { return nil }
-        return VisitReader { try await PickedVisit.pick(from: $0) }
+        return { try await PickedVisit.pick(from: $0) }
     }
 }
 
