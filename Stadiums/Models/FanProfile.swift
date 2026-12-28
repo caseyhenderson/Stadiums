@@ -10,13 +10,16 @@ import Foundation
 struct Profile {
     var fanname: String
     var notificationPreference: Bool
+    /// Only matters on a device that has it.
+    var usesAppleIntelligence: Bool
 //    var badge: Badge
     
     static let `default` = Self(fanname: "Football fan")
     
-    init(fanname: String, notificationPreference: Bool = false) {
+    init(fanname: String, notificationPreference: Bool = false, usesAppleIntelligence: Bool = true) {
         self.fanname = fanname
         self.notificationPreference = notificationPreference
+        self.usesAppleIntelligence = usesAppleIntelligence
 //        self.badge = badge
     }
     

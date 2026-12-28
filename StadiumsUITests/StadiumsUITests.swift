@@ -226,6 +226,72 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
+    func testFillingInTheFormWithAppleIntelligence() {
+        launch(favourites: [], reader: "pretend")
+        checkFillingIn(expectedPerson: "Pretend")
+    }
+
+    func testFillingInTheFormWithoutAppleIntelligence() {
+        launch(favourites: [])
+        checkFillingIn(expectedPerson: "Dad")
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Enable Notifications"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches.matching(appleIntelligence).count, 0, "There's nothing to choose without it")
+    }
+
+    func testTurningAppleIntelligenceOff() {
+        launch(favourites: [], reader: "pretend")
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        let toggle = app.switches.matching(appleIntelligence).firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1", "On unless someone turns it off")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Stadiums"].firstMatch.tap()
+        checkFillingIn(expectedPerson: "Dad")
+    }
+
+    /// The simulator's sample photos have no match on them.
+    func testAPictureThatIsNotATicketChangesNothing() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        tap(app.buttons["Read a photo of a ticket"])
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 20))
+        photo.tap()
+        XCTAssertTrue(app.staticTexts["No match was found on that picture. You can use the fields below."].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["Remove photo 1"].exists, "The picture isn't added to the visit")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Log a visit"].waitForExistence(timeout: 5), "Nothing changed, so there's nothing to discard")
+    }
+
+    private let appleIntelligence = NSPredicate(format: "label BEGINSWITH 'Use Apple Intelligence'")
+
+    /// "Pretend" comes only from the pretend model, and "Dad" only from the app's own rules.
+    private func checkFillingIn(expectedPerson: String) {
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        let description = app.descendants(matching: .any)["description"].firstMatch
+        XCTAssertTrue(description.waitForExistence(timeout: 5))
+        XCTAssertEqual(description.label, "Describe your day")
+        XCTAssertFalse(app.buttons["Fill in the form"].isEnabled)
+        description.tap()
+        description.typeText("Beat Everton 2-1 with Dad, no need to pretend")
+        app.buttons["Fill in the form"].tap()
+        XCTAssertTrue(app.staticTexts["The marked fields are filled in. Check them before you save."].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Away team"].value as? String, "Everton")
+        reveal(app.textFields["Who you went with"])
+        XCTAssertEqual((app.textFields["Who you went with"].value as? String)?.capitalized, expectedPerson)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 2–1 Everton'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testJournalShowsSearchesFiltersAndOpensVisits() {
         launch(favourites: [])
         app.buttons["Journal"].firstMatch.tap()
@@ -450,12 +516,13 @@ class StadiumsUITests: XCTestCase {
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites: [Int], wantToVisit: [Int] = []) {
+    /// `reader` is "pretend", or "none" as on a device without Apple Intelligence.
+    private func launch(favourites: [Int], wantToVisit: [Int] = [], reader: String = "none") {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES",
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()
