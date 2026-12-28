@@ -226,6 +226,58 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
+    private func findPastVisits(photos: String, favourites: [Int] = []) {
+        launch(favourites: favourites, photos: photos)
+        app.buttons["Journal"].firstMatch.tap()
+        tap(app.buttons["Find past visits"])
+    }
+
+    private func pastVisit(_ text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    func testFindingAndAddingPastVisits() {
+        findPastVisits(photos: "all")
+        let anfield = pastVisit("12 March 2022"), deanCourt = pastVisit("1 April 2023")
+        XCTAssertTrue(anfield.waitForExistence(timeout: 10))
+        XCTAssertTrue(anfield.label.contains("Anfield") && anfield.label.contains("3 photos"), anfield.label)
+        XCTAssertFalse(app.buttons["Add visits"].isEnabled, "Nothing is chosen for them")
+        XCTAssertFalse(app.buttons["Choose more photos"].exists)
+
+        deanCourt.swipeLeft()
+        tap(app.buttons["Not a visit"])
+        XCTAssertTrue(deanCourt.waitForNonExistence(timeout: 5))
+        anfield.tap()
+        XCTAssertTrue(anfield.isSelected)
+        reveal(app.staticTexts["You've taken photos near these grounds on many days, so some may not be visits."])
+        app.buttons["Add visits"].tap()
+
+        XCTAssertTrue(pastVisit("12 March 2022").waitForExistence(timeout: 5), "It's in the journal")
+        XCTAssertFalse(pastVisit("1 April 2023").exists)
+        tap(app.buttons["Find past visits"])
+        XCTAssertTrue(pastVisit("June 2021").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS '3 photos'")).firstMatch.exists, "Already logged")
+        XCTAssertFalse(pastVisit("1 April 2023").exists, "Still hidden")
+        app.buttons["Cancel"].tap()
+    }
+
+    func testFindingPastVisitsWithSomePhotos() {
+        findPastVisits(photos: "some")
+        XCTAssertTrue(app.buttons["Choose more photos"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Only the photos you've chosen to share were searched."].exists)
+        XCTAssertTrue(pastVisit("12 March 2022").exists)
+    }
+
+    func testFindingPastVisitsWithoutPhotos() {
+        findPastVisits(photos: "refused")
+        XCTAssertTrue(app.staticTexts["Stadiums can't see your photos"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        app.terminate()
+        findPastVisits(photos: "none", favourites: [1083])
+        XCTAssertTrue(app.staticTexts["No past visits found"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Add visits"].exists)
+    }
+
     func testFillingInTheFormWithAppleIntelligence() {
         launch(favourites: [], reader: "pretend")
         checkFillingIn(expectedPerson: "Pretend")
@@ -516,13 +568,14 @@ class StadiumsUITests: XCTestCase {
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    /// `reader` is "pretend", or "none" as on a device without Apple Intelligence.
-    private func launch(favourites: [Int], wantToVisit: [Int] = [], reader: String = "none") {
+    /// `photos` chooses the made-up library. `reader` is "pretend", or "none" as on a device without Apple Intelligence.
+    private func launch(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none", reader: String = "none") {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
                                "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
+                               "-pretendPhotos", photos,
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()
