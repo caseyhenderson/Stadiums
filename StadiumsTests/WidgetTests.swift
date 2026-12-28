@@ -61,6 +61,12 @@ final class WidgetTests: XCTestCase {
         withExtendedLifetime(updater) {}
     }
 
+    /// Widgets don't include `Stadium`, so they name the leagues themselves.
+    func testWidgetsOfferEveryLeague() {
+        XCTAssertEqual(WidgetLeague.allCases.compactMap(\.league), Stadium.Category.allCases.map(\.rawValue))
+        XCTAssertEqual(WidgetLeague.shortName("EFL League One"), "League One")
+    }
+
     func testAMissingOrDamagedFileIsReplaced() throws {
         XCTAssertNil(WidgetSnapshot.load(from: nil))
         XCTAssertNil(WidgetSnapshot.load(from: file))
