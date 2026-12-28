@@ -36,7 +36,11 @@ struct MainTabs: View {
         }
         // From a widget.
         .onOpenURL { url in
-            if url.host() == "progress" { tab = .profile }
+            switch url.host() {
+            case "progress": tab = .profile
+            case "journal": tab = .journal
+            default: break
+            }
         }
     }
 }

@@ -33,6 +33,9 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - `TicketReader` reads tickets with Vision, not a language model, so it works on every device. Take only the teams and date from a ticket, and never keep the picture or its text: tickets show names, seats and barcodes.
 - `CheckIn` logs visits from outside the app's screens: the "Log Visit" button on an arrival alert, Siri and Shortcuts (`LogVisitIntent`). Alert buttons must work in the background, never open the app: tapped on a watch, one that opens the app would open the watch app instead. Set up anything they need in `StadiumsApp.init`, as no screen may exist.
 - Run `testArrivingAtAStadiumSendsAnAlertThatLogsTheVisit` on an iOS 26.5 simulator, and skip it on others.
+- Widgets can't see the app's saved data. `WidgetUpdater` writes a small copy (`WidgetSnapshot`) to the App Group folder and refreshes them. The visits themselves stay where they are, so don't move them there. The iPhone and watch have separate folders.
+- Never put notes, people or photos in `WidgetSnapshot`. "On this day" stays off the Lock Screen and StandBy (`containerBackgroundRemovable(false)`).
+- `StadiumsWidgets` (iPhone and iPad) and `WatchStadiumsWidgets` share the code in `StadiumsWidgets/`. Changing a widget's `kind` removes it from people's screens.
 - `StadiumList` uses a small title on purpose. A large one slides over the pickers on iPad and watch, and they miss taps. Run the UI tests on an iPad simulator after changing that screen.
 - Give `.searchable` the placement `.navigationBarDrawer(displayMode: .always)`. Otherwise an iPad hides the search field, because of the tabs.
 - A map takes swipes itself. `StadiumDetail` limits its map to 40% of the height, so there's always room to scroll the page.

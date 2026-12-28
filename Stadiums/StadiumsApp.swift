@@ -24,7 +24,7 @@ struct StadiumsApp: App {
         _visitLog = State(initialValue: visitLog)
 
         // After the log, which can change what's marked as visited.
-        widgetUpdater = WidgetUpdater(userData: userData)
+        widgetUpdater = WidgetUpdater(userData: userData) { visitLog?.memories(in: userData.stadiums) ?? [] }
 
         // Also here because the system opens the app in the background when a button on an alert is pressed.
         let checkIn = CheckIn(userData: userData, log: visitLog)
