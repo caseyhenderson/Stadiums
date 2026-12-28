@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// Adds a visit, or edits one. Every field can be left empty.
@@ -22,6 +23,14 @@ struct VisitForm: View {
     @State private var isShowingError = false
     @State private var isLoadingPhotos = false
     @State private var isConfirmingCancel = false
+    @State private var description = ""
+    @State private var isReading = false
+    @FocusState private var isDescribing: Bool
+    @State private var readingResult: String?
+    @State private var pickedTicket: PhotosPickerItem?
+    private enum Source { case description, ticket }
+    /// The details before and after they were last filled in from each.
+    @State private var fills: [Source: (before: VisitDetails, after: VisitDetails)] = [:]
 
     init(_ subject: Subject) {
         self.subject = subject
@@ -37,6 +46,8 @@ struct VisitForm: View {
         if case .new = subject { true } else { false }
     }
 
+    private var hasChanges: Bool { details != original || !description.isEmpty }
+
     private var hasOneScore: Bool {
         (details.homeScore == nil) != (details.awayScore == nil)
     }
@@ -44,25 +55,27 @@ struct VisitForm: View {
     var body: some View {
         NavigationStack {
             Form {
+                descriptionSection
                 Section {
                     Toggle("I know the date", isOn: knowsDate)
                     if details.date != nil {
                         DatePicker("Date", selection: date, in: ...Date.now, displayedComponents: .date)
+                            .marked(isFilledIn(\.date))
                     }
                 }
                 Section {
-                    TeamField(title: "Home team", name: $details.homeTeam, clubs: clubs)
-                    TeamField(title: "Away team", name: $details.awayTeam, clubs: clubs)
-                    ScoreField(title: "Home score", score: $details.homeScore)
-                    ScoreField(title: "Away score", score: $details.awayScore)
+                    TeamField(title: "Home team", name: $details.homeTeam, clubs: clubs).marked(isFilledIn(\.homeTeam))
+                    TeamField(title: "Away team", name: $details.awayTeam, clubs: clubs).marked(isFilledIn(\.awayTeam))
+                    ScoreField(title: "Home score", score: $details.homeScore).marked(isFilledIn(\.homeScore))
+                    ScoreField(title: "Away score", score: $details.awayScore).marked(isFilledIn(\.awayScore))
                 } header: {
                     Text("Match")
                 } footer: {
                     if hasOneScore { Text("Add both scores, or leave both empty.") }
                 }
                 Section("Your day") {
-                    TextField("Who you went with", text: $details.companions)
-                    TextField("Note", text: $details.note)
+                    TextField("Who you went with", text: $details.companions).marked(isFilledIn(\.companions))
+                    TextField("Note", text: $details.note).marked(isFilledIn(\.note))
                 }
                 VisitPhotosSection(photos: $details.photos, isLoading: $isLoadingPhotos)
             }
@@ -71,14 +84,14 @@ struct VisitForm: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
-                        if details == original { dismiss() } else { isConfirmingCancel = true }
+                        if hasChanges { isConfirmingCancel = true } else { dismiss() }
                     }
                     .confirmationDialog("Discard your changes?", isPresented: $isConfirmingCancel, titleVisibility: .visible) {
                         Button("Discard changes", role: .destructive) { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(hasOneScore || isLoadingPhotos)
+                    Button("Save", action: save).disabled(hasOneScore || isLoadingPhotos || isReading)
                 }
             }
             .alert("Your visit couldn't be saved", isPresented: $isShowingError) {
@@ -88,7 +101,112 @@ struct VisitForm: View {
             }
         }
         // Swiping the sheet away would lose what's been typed.
-        .interactiveDismissDisabled(details != original || isLoadingPhotos)
+        .interactiveDismissDisabled(hasChanges || isLoadingPhotos)
+    }
+
+    private var descriptionSection: some View {
+        Section {
+            TextField("Describe your day", text: $description, prompt: Text("Beat Everton 2–1 with Dad, freezing"), axis: .vertical)
+                .lineLimit(2...6)
+                .focused($isDescribing)
+                .accessibilityLabel("Describe your day")
+                .accessibilityIdentifier("description")
+            Button {
+                Task { await fillIn() }
+            } label: {
+                HStack {
+                    Label("Fill in the form", systemImage: reader.model == nil ? "text.badge.checkmark" : "sparkles")
+                    if isReading {
+                        Spacer()
+                        ProgressView()
+                    }
+                }
+            }
+            .disabled(isReading || description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            // Like the visit's photos, this needs no permission. The app sees only the picture that's chosen.
+            PhotosPicker(selection: $pickedTicket, matching: .images) {
+                Label("Read a photo of a ticket", systemImage: "ticket")
+            }
+            .disabled(isReading)
+        } header: {
+            Text("Describe your day")
+        } footer: {
+            Text(readingResult ?? "Your words and tickets are read on this device and never sent anywhere. The picture of a ticket isn't kept.")
+        }
+        .onChange(of: pickedTicket) { _, item in
+            guard let item else { return }
+            Task { await readTicket(item) }
+        }
+    }
+
+    private func fillIn() async {
+        isReading = true
+        // The keyboard would cover the fields that are about to be filled in.
+        isDescribing = false
+        defer { isReading = false }
+        let text = description
+        let words = await reader.pick(from: text, for: matcher)
+        let isChanged = fill(from: .description) {
+            matcher.fill($0, suggestedDate: isNew ? original.date : nil, from: text, words: words)
+        }
+        show(isChanged ? Self.filledIn : "There was nothing to fill in. You can use the fields below.")
+    }
+
+    private func readTicket(_ item: PhotosPickerItem) async {
+        isReading = true
+        isDescribing = false
+        defer {
+            isReading = false
+            pickedTicket = nil
+        }
+        guard let picture = try? await item.loadTransferable(type: Data.self),
+              let lines = try? await TicketReader.lines(in: picture) else {
+            return show("That picture couldn't be read. You can use the fields below.")
+        }
+        let ticket = matcher.ticketDetails(in: lines)
+        let isChanged = fill(from: .ticket) { matcher.fill($0, suggestedDate: isNew ? original.date : nil, from: ticket) }
+        let isElsewhere = !ticket.homeTeam.isEmpty && ticket.homeTeam != groundTeam && clubs.contains { $0.name == groundTeam }
+        show(!isChanged ? "No match was found on that picture. You can use the fields below."
+             : isElsewhere ? "\(Self.filledIn) \(ticket.homeTeam) don't usually play here, so check it's the right ground."
+             : Self.filledIn)
+    }
+
+    private static let filledIn = "The marked fields are filled in. Check them before you save."
+
+    private var reader: VisitReader {
+        VisitReader(usesAppleIntelligence: userData.profile.usesAppleIntelligence)
+    }
+
+    private var matcher: VisitTextMatcher {
+        VisitTextMatcher(clubs: clubs, homeTeam: groundTeam, favouriteTeam: userData.favouriteClub.name)
+    }
+
+    /// Filling in again starts from what the person entered, not from the last attempt.
+    private func fill(from source: Source, with change: (VisitDetails) -> VisitDetails) -> Bool {
+        let before = fills[source].map { details.undoing(from: $0.before, to: $0.after) } ?? details
+        let after = change(before)
+        withAnimation { details = after }
+        fills[source] = (before, after)
+        return after != before
+    }
+
+    private func show(_ result: String) {
+        readingResult = result
+        AccessibilityNotification.Announcement(result).post()
+    }
+
+    private var groundTeam: String {
+        switch subject {
+        case .new(let stadium): stadium.homeTeam
+        case .existing(_, let stadium): stadium?.homeTeam ?? ""
+        }
+    }
+
+    /// Whether a field still holds what was filled in, rather than something the person entered.
+    private func isFilledIn<Value: Equatable>(_ field: KeyPath<VisitDetails, Value>) -> Bool {
+        fills.values.contains { fill in
+            fill.after[keyPath: field] != fill.before[keyPath: field] && details[keyPath: field] == fill.after[keyPath: field]
+        }
     }
 
     private var clubs: [Club] { Club.all(in: userData.stadiums) }
@@ -111,6 +229,22 @@ struct VisitForm: View {
         } catch {
             isShowingError = true
         }
+    }
+}
+
+private extension View {
+    /// Shows that a field was filled in from the description or a ticket. The bar means it doesn't rely on colour.
+    func marked(_ isMarked: Bool) -> some View {
+        accessibilityHint(isMarked ? "Filled in for you" : "")
+            .listRowBackground(isMarked ? FilledInBackground() : nil)
+    }
+}
+
+private struct FilledInBackground: View {
+    var body: some View {
+        Color(.secondarySystemGroupedBackground)
+            .overlay(Color.accentColor.opacity(0.12))
+            .overlay(alignment: .leading) { Color.accentColor.frame(width: 4) }
     }
 }
 

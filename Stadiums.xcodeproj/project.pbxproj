@@ -165,6 +165,11 @@
 		9A35C5202435F39000580C20 /* Stadium.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C51F2435F39000580C20 /* Stadium.swift */; };
 		9A35C5392435F58400580C20 /* stadiumData.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A35C52C2435F58400580C20 /* stadiumData.json */; };
 		9A35C5422435F7EE00580C20 /* StadiumList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5412435F7EE00580C20 /* StadiumList.swift */; };
+		9A5C1D272EFE000100C10D01 /* VisitText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D262EFE000100C10D01 /* VisitText.swift */; };
+		9A5C1D292EFE000100C10D01 /* VisitReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D282EFE000100C10D01 /* VisitReader.swift */; };
+		9A5C1D2D2EFE000100C10D01 /* VisitTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D2C2EFE000100C10D01 /* VisitTicket.swift */; };
+		9A5C1D2F2EFE000100C10D01 /* VisitTicketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D2E2EFE000100C10D01 /* VisitTicketTests.swift */; };
+		9A5C1D2B2EFE000100C10D01 /* VisitTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D2A2EFE000100C10D01 /* VisitTextTests.swift */; };
 		9A35C5442436592E00580C20 /* UserData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A35C5432436592E00580C20 /* UserData.swift */; };
 		9A5C1D022EFE000100C10D01 /* StadiumRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D012EFE000100C10D01 /* StadiumRepository.swift */; };
 		9A5C1D032EFE000100C10D01 /* StadiumRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D012EFE000100C10D01 /* StadiumRepository.swift */; };
@@ -391,6 +396,11 @@
 		9A35C51F2435F39000580C20 /* Stadium.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stadium.swift; sourceTree = "<group>"; };
 		9A35C52C2435F58400580C20 /* stadiumData.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = stadiumData.json; sourceTree = "<group>"; };
 		9A35C5412435F7EE00580C20 /* StadiumList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumList.swift; sourceTree = "<group>"; };
+		9A5C1D262EFE000100C10D01 /* VisitText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitText.swift; sourceTree = "<group>"; };
+		9A5C1D282EFE000100C10D01 /* VisitReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitReader.swift; sourceTree = "<group>"; };
+		9A5C1D2C2EFE000100C10D01 /* VisitTicket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitTicket.swift; sourceTree = "<group>"; };
+		9A5C1D2E2EFE000100C10D01 /* VisitTicketTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitTicketTests.swift; sourceTree = "<group>"; };
+		9A5C1D2A2EFE000100C10D01 /* VisitTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitTextTests.swift; sourceTree = "<group>"; };
 		9A35C5432436592E00580C20 /* UserData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserData.swift; sourceTree = "<group>"; };
 		9A5C1D012EFE000100C10D01 /* StadiumRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumRepository.swift; sourceTree = "<group>"; };
 		9A5C1D042EFE000100C10D01 /* CloudKitStadiums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitStadiums.swift; sourceTree = "<group>"; };
@@ -603,6 +613,8 @@
 		9A35C5002435EB7300580C20 /* StadiumsTests */ = {
 			isa = PBXGroup;
 			children = (
+				9A5C1D2E2EFE000100C10D01 /* VisitTicketTests.swift */,
+				9A5C1D2A2EFE000100C10D01 /* VisitTextTests.swift */,
 				9A35C5012435EB7300580C20 /* StadiumsTests.swift */,
 				9A5C1D242EFE000100C10D01 /* CheckInTests.swift */,
 				9A5C1D322EFE000100C10D01 /* PastVisitTests.swift */,
@@ -635,6 +647,9 @@
 				9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */,
 				9A35C5432436592E00580C20 /* UserData.swift */,
 				9A8476E624C704DE00EB824F /* FanProfile.swift */,
+				9A5C1D262EFE000100C10D01 /* VisitText.swift */,
+				9A5C1D282EFE000100C10D01 /* VisitReader.swift */,
+				9A5C1D2C2EFE000100C10D01 /* VisitTicket.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -1228,6 +1243,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9A5C1D272EFE000100C10D01 /* VisitText.swift in Sources */,
+				9A5C1D292EFE000100C10D01 /* VisitReader.swift in Sources */,
+				9A5C1D2D2EFE000100C10D01 /* VisitTicket.swift in Sources */,
 				9A5F839324C73F0B009597D3 /* VisitedBadge.swift in Sources */,
 				9AA4846024C1BB7F00C9245F /* StadiumAlerts.swift in Sources */,
 				9A8476F324C708FC00EB824F /* ProfileEditor.swift in Sources */,
@@ -1274,6 +1292,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9A5C1D2F2EFE000100C10D01 /* VisitTicketTests.swift in Sources */,
+				9A5C1D2B2EFE000100C10D01 /* VisitTextTests.swift in Sources */,
 				9A35C5022435EB7300580C20 /* StadiumsTests.swift in Sources */,
 				9A5C1D252EFE000100C10D01 /* CheckInTests.swift in Sources */,
 				9A5C1D332EFE000100C10D01 /* PastVisitTests.swift in Sources */,

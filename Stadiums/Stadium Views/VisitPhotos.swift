@@ -62,7 +62,7 @@ enum VisitPhotoStore {
         return image
     }
 
-    private nonisolated static func resized(_ data: Data, to longestSide: Int) -> CGImage? {
+    nonisolated static func resized(_ data: Data, to longestSide: Int) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         return CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
