@@ -25,6 +25,7 @@ struct Journal: View {
             }
             .navigationTitle("Journal")
             .opensStadiumsAndVisits()
+            .navigationDestination(for: RecapLink.self) { _ in SeasonRecapView() }
         }
     }
 
@@ -38,6 +39,10 @@ struct Journal: View {
                 && $0.matches(searchText, stadiumName: names[$0.stadiumID] ?? "")
         }
         return List {
+            // Out of the way while someone is looking for a visit.
+            if searchText.isEmpty, chosenTeam.isEmpty, visits.contains(where: { $0.date != nil }) {
+                NavigationLink(value: RecapLink()) { Label("Season recap", systemImage: "chart.bar.fill") }
+            }
             ForEach(Visit.seasons(in: shown), id: \.name) { season in
                 Section(season.name) {
                     ForEach(season.visits) { visit in

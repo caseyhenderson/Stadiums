@@ -33,6 +33,7 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - `TicketReader` reads tickets with Vision, not a language model, so it works on every device. Take only the teams and date from a ticket, and never keep the picture or its text: tickets show names, seats and barcodes.
 - `CheckIn` logs visits from outside the app's screens: the "Log Visit" button on an arrival alert, Siri and Shortcuts (`LogVisitIntent`). Alert buttons must work in the background, never open the app: tapped on a watch, one that opens the app would open the watch app instead. Set up anything they need in `StadiumsApp.init`, as no screen may exist.
 - Run `testArrivingAtAStadiumSendsAnAlertThatLogsTheVisit` on an iOS 26.5 simulator, and skip it on others.
+- `SeasonRecap` counts only what was recorded. A visit with no date is in no season, and a ground with one isn't called new. The shared picture must never include notes, companions, club badges or league logos, and has a photo only if the person picks one.
 - `StadiumList` uses a small title on purpose. A large one slides over the pickers on iPad and watch, and they miss taps. Run the UI tests on an iPad simulator after changing that screen.
 - Give `.searchable` the placement `.navigationBarDrawer(displayMode: .always)`. Otherwise an iPad hides the search field, because of the tabs.
 - A map takes swipes itself. `StadiumDetail` limits its map to 40% of the height, so there's always room to scroll the page.
