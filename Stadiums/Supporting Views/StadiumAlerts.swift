@@ -150,6 +150,8 @@ final class StadiumAlerts {
         let sentence = "You're near \(stadium.name), home of \(stadium.club)"
         content.body = sentence.hasSuffix(".") ? sentence : sentence + "."
         content.sound = .default
+        content.categoryIdentifier = AlertKind.arrival.rawValue
+        content.userInfo = [AlertAction.stadiumIDKey: stadium.id]
 
         let region = CLCircularRegion(center: stadium.locationCoordinate, radius: radius,
                                       identifier: identifier(for: stadium.id))
@@ -184,11 +186,14 @@ protocol LocationSource: AnyObject {
 }
 
 final class SystemAlertScheduler: NSObject, AlertScheduler, UNUserNotificationCenterDelegate {
+    /// Does what someone asked for with an alert, and returns an alert to show in reply.
+    var onAction: (AlertAction) -> UNNotificationRequest? = { _ in nil }
     private let center = UNUserNotificationCenter.current()
 
     override init() {
         super.init()
         center.delegate = self
+        center.setNotificationCategories(Set(AlertKind.allCases.map(\.category)))
     }
 
     func requestPermission(_ completion: @escaping @MainActor (Bool) -> Void) {
@@ -209,6 +214,19 @@ final class SystemAlertScheduler: NSObject, AlertScheduler, UNUserNotificationCe
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .list, .sound])
+    }
+
+    /// iOS starts the app in the background for this if it isn't running, and may stop it again once `completionHandler` is called.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let alert = response.notification
+        let action = AlertAction(button: response.actionIdentifier, info: alert.request.content.userInfo, date: alert.date)
+        // Only ever called on the main thread, below.
+        nonisolated(unsafe) let finish = completionHandler
+        DispatchQueue.main.async {
+            guard let action, let reply = self.onAction(action) else { return finish() }
+            self.center.add(reply) { _ in DispatchQueue.main.async { finish() } }
+        }
     }
 }
 
