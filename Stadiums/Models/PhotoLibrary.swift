@@ -14,8 +14,8 @@ protocol PhotoSource: Sendable {
     /// Passes on the photos that have a place, a batch at a time, with how much has been read, from 0 to 1.
     /// Throws if the task is cancelled.
     func read(_ receive: ([PhotoPlace], Double) -> Void) throws
-    /// Nil if the picture isn't on this device.
-    func thumbnail(_ id: String, side: CGFloat) async -> UIImage?
+    /// Small versions of a picture, each better than the last. Empty if there isn't one on this device.
+    func thumbnails(_ id: String, side: CGFloat) -> AsyncStream<UIImage>
 }
 
 /// The person's own library. The app never changes it.
@@ -57,17 +57,21 @@ struct PhotoLibrary: PhotoSource {
         }
     }
 
-    @concurrent func thumbnail(_ id: String, side: CGFloat) async -> UIImage? {
-        guard let photo = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return nil }
-        let options = PHImageRequestOptions()
-        // The other modes can answer more than once.
-        options.deliveryMode = .fastFormat
-        options.resizeMode = .fast
-        options.isNetworkAccessAllowed = false
-        return await withCheckedContinuation { continuation in
-            PHImageManager.default().requestImage(for: photo, targetSize: CGSize(width: side, height: side),
-                                                  contentMode: .aspectFill, options: options) { image, _ in
-                continuation.resume(returning: image)
+    func thumbnails(_ id: String, side: CGFloat) -> AsyncStream<UIImage> {
+        AsyncStream { continuation in
+            guard let photo = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return continuation.finish() }
+            let options = PHImageRequestOptions()
+            // Passes on a quick version if there is one, then a sharper one.
+            options.deliveryMode = .opportunistic
+            options.resizeMode = .fast
+            options.isNetworkAccessAllowed = false
+            let request = PHImageManager.default().requestImage(for: photo, targetSize: CGSize(width: side, height: side),
+                                                                contentMode: .aspectFill, options: options) { image, info in
+                if let image { continuation.yield(image) }
+                if info?[PHImageResultIsDegradedKey] as? Bool != true { continuation.finish() }
+            }
+            continuation.onTermination = { reason in
+                if case .cancelled = reason { PHImageManager.default().cancelImageRequest(request) }
             }
         }
     }

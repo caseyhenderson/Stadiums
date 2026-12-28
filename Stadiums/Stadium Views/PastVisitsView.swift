@@ -204,13 +204,16 @@ private struct LibraryThumbnail: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                Image(systemName: "photo").foregroundStyle(.secondary)
+                // The box doesn't grow with the text, so the icon mustn't either.
+                Image(systemName: "photo").font(.system(size: 20)).foregroundStyle(.secondary)
             }
         }
         .frame(width: side, height: side)
         .clipShape(.rect(cornerRadius: 8))
         .accessibilityHidden(true)
-        .task { image = await source.thumbnail(id, side: side * scale) }
+        .task {
+            for await better in source.thumbnails(id, side: side * scale) { image = better }
+        }
     }
 }
 
@@ -230,7 +233,7 @@ private struct PretendPhotos: PhotoSource {
 
     func access() -> PhotoAccess { .notAsked }
     func requestAccess() async -> PhotoAccess { answer == "refused" ? .refused : answer == "some" ? .some : .all }
-    func thumbnail(_ id: String, side: CGFloat) async -> UIImage? { nil }
+    func thumbnails(_ id: String, side: CGFloat) -> AsyncStream<UIImage> { AsyncStream { $0.finish() } }
 
     func read(_ receive: ([PhotoPlace], Double) -> Void) throws {
         guard answer != "none" else { return }

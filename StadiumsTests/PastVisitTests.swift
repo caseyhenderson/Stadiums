@@ -113,7 +113,7 @@ class PastVisitSearchTests: XCTestCase {
 
         func access() -> PhotoAccess { before }
         func requestAccess() async -> PhotoAccess { answer }
-        func thumbnail(_ id: String, side: CGFloat) async -> UIImage? { nil }
+        func thumbnails(_ id: String, side: CGFloat) -> AsyncStream<UIImage> { AsyncStream { $0.finish() } }
 
         func read(_ receive: ([PhotoPlace], Double) -> Void) throws {
             for (index, photo) in photos.enumerated() {
