@@ -319,9 +319,9 @@ struct VisitTextMatcher {
 
     // MARK: - Date
 
-    private static let months = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+    static let months = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
                                  "october", "november", "december"]
-    private static let weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+    static let weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 
     /// Nil unless the text gives exactly one day, today or earlier.
     private func date(in text: String, names: [String]) -> Date? {
@@ -362,12 +362,17 @@ struct VisitTextMatcher {
     }
 
     /// Without a year, the last time that day came round.
-    private func latest(day: Int, month: Int, year: Int?) -> Date? {
+    ///
+    /// A day of the week shows which year it was, so older years are tried too: 12 October was last a Saturday in 2024.
+    func latest(day: Int, month: Int, year: Int?, weekday: Int? = nil) -> Date? {
         let thisYear = calendar.component(.year, from: today)
-        for year in year.map({ [$0] }) ?? [thisYear, thisYear - 1] {
+        let givenYear = year
+        for year in year.map({ [$0] }) ?? (0...(weekday == nil ? 1 : 11)).map({ thisYear - $0 }) {
             let parts = DateComponents(year: year, month: month, day: day)
             guard let date = calendar.date(from: parts), calendar.component(.day, from: date) == day else { continue }
-            if date <= today { return date }
+            // With a year printed, the day of the week adds nothing.
+            let isRightDay = weekday == nil || parts.year == givenYear || calendar.component(.weekday, from: date) == weekday
+            if date <= today, isRightDay { return date }
         }
         return nil
     }
@@ -380,7 +385,7 @@ struct VisitTextMatcher {
                                                  "beat", "beaten", "won", "lost", "drew", "cup"])
 
     /// One kind of dash, apostrophe and space, so the rest needn't allow for every kind.
-    private static func simplified(_ text: String) -> String {
+    static func simplified(_ text: String) -> String {
         text.replacingOccurrences(of: "[–—−]", with: "-", options: .regularExpression)
             .replacingOccurrences(of: "’", with: "'")
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
@@ -394,11 +399,11 @@ struct VisitTextMatcher {
         return text.range(of: pattern, options: .regularExpression) != nil
     }
 
-    private static func matches(_ pattern: String, in text: String) -> Bool {
+    static func matches(_ pattern: String, in text: String) -> Bool {
         text.range(of: pattern, options: .regularExpression) != nil
     }
 
-    private static func allMatches(_ pattern: String, in text: String) -> [(range: Range<String.Index>, groups: [String?])] {
+    static func allMatches(_ pattern: String, in text: String) -> [(range: Range<String.Index>, groups: [String?])] {
         guard let expression = try? NSRegularExpression(pattern: pattern) else {
             assertionFailure("Bad pattern: \(pattern)")
             return []

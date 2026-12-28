@@ -254,6 +254,22 @@ class StadiumsUITests: XCTestCase {
         checkFillingIn(expectedPerson: "Dad")
     }
 
+    /// The simulator's sample photos have no match on them.
+    func testAPictureThatIsNotATicketChangesNothing() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        tap(app.buttons["Read a photo of a ticket"])
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 20))
+        photo.tap()
+        XCTAssertTrue(app.staticTexts["No match was found on that picture. You can use the fields below."].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["Remove photo 1"].exists, "The picture isn't added to the visit")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Log a visit"].waitForExistence(timeout: 5), "Nothing changed, so there's nothing to discard")
+    }
+
     private let appleIntelligence = NSPredicate(format: "label BEGINSWITH 'Use Apple Intelligence'")
 
     /// "Pretend" comes only from the pretend model, and "Dad" only from the app's own rules.

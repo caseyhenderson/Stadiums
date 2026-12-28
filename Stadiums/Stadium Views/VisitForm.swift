@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// Adds a visit, or edits one. Every field can be left empty.
@@ -26,7 +27,8 @@ struct VisitForm: View {
     @State private var isReading = false
     @FocusState private var isDescribing: Bool
     @State private var readingResult: String?
-    private enum Source { case description }
+    @State private var pickedTicket: PhotosPickerItem?
+    private enum Source { case description, ticket }
     /// The details before and after they were last filled in from each.
     @State private var fills: [Source: (before: VisitDetails, after: VisitDetails)] = [:]
 
@@ -121,10 +123,19 @@ struct VisitForm: View {
                 }
             }
             .disabled(isReading || description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            // Like the visit's photos, this needs no permission. The app sees only the picture that's chosen.
+            PhotosPicker(selection: $pickedTicket, matching: .images) {
+                Label("Read a photo of a ticket", systemImage: "ticket")
+            }
+            .disabled(isReading)
         } header: {
             Text("Describe your day")
         } footer: {
-            Text(readingResult ?? "Your words are read on this device and never sent anywhere.")
+            Text(readingResult ?? "Your words and tickets are read on this device and never sent anywhere. The picture of a ticket isn't kept.")
+        }
+        .onChange(of: pickedTicket) { _, item in
+            guard let item else { return }
+            Task { await readTicket(item) }
         }
     }
 
@@ -139,6 +150,25 @@ struct VisitForm: View {
             matcher.fill($0, suggestedDate: isNew ? original.date : nil, from: text, words: words)
         }
         show(isChanged ? Self.filledIn : "There was nothing to fill in. You can use the fields below.")
+    }
+
+    private func readTicket(_ item: PhotosPickerItem) async {
+        isReading = true
+        isDescribing = false
+        defer {
+            isReading = false
+            pickedTicket = nil
+        }
+        guard let picture = try? await item.loadTransferable(type: Data.self),
+              let lines = try? await TicketReader.lines(in: picture) else {
+            return show("That picture couldn't be read. You can use the fields below.")
+        }
+        let ticket = matcher.ticketDetails(in: lines)
+        let isChanged = fill(from: .ticket) { matcher.fill($0, suggestedDate: isNew ? original.date : nil, from: ticket) }
+        let isElsewhere = !ticket.homeTeam.isEmpty && ticket.homeTeam != groundTeam && clubs.contains { $0.name == groundTeam }
+        show(!isChanged ? "No match was found on that picture. You can use the fields below."
+             : isElsewhere ? "\(Self.filledIn) \(ticket.homeTeam) don't usually play here, so check it's the right ground."
+             : Self.filledIn)
     }
 
     private static let filledIn = "The marked fields are filled in. Check them before you save."
@@ -203,7 +233,7 @@ struct VisitForm: View {
 }
 
 private extension View {
-    /// Shows that a field was filled in from the description. The bar means it doesn't rely on colour.
+    /// Shows that a field was filled in from the description or a ticket. The bar means it doesn't rely on colour.
     func marked(_ isMarked: Bool) -> some View {
         accessibilityHint(isMarked ? "Filled in for you" : "")
             .listRowBackground(isMarked ? FilledInBackground() : nil)
