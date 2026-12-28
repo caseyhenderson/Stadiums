@@ -143,6 +143,31 @@ final class VisitLog {
         return visit
     }
 
+    /// Every ground and day in the log, to compare with `PastVisit.id`.
+    var loggedDays: Set<String> {
+        Set(visits.compactMap { visit in
+            visit.date.map { PastVisit.id(stadiumID: visit.stadiumID, day: PastVisitFinder.day(of: $0, in: .current)) }
+        })
+    }
+
+    /// Adds visits found in the photo library, to fill in later.
+    ///
+    /// A stadium marked as visited with no date gets the earliest one, instead of a second visit.
+    func addPastVisits(_ found: [PastVisit]) throws {
+        let logged = loggedDays
+        for (stadiumID, days) in Dictionary(grouping: found.filter { !logged.contains($0.id) }, by: \.stadiumID) {
+            var days = days.sorted { $0.day < $1.day }
+            if let undated = visits(to: stadiumID).first(where: { $0.isQuick && $0.date == nil }) {
+                undated.date = days.removeFirst().date
+                undated.changed = .now
+            }
+            for day in days { context.insert(Visit(stadiumID: stadiumID, date: day.date, isQuick: true)) }
+        }
+        try save()
+        // Marking a stadium takes it off Want to visit. If it's already visited, it's there for a return trip, so it stays.
+        for id in Set(found.map(\.stadiumID)).subtracting(userData.favouriteIDs) { userData.setVisited(true, stadiumID: id) }
+    }
+
     /// Deletes every visit to a stadium, so it no longer counts as visited.
     func deleteAll(stadiumID: Int) {
         for visit in visits(to: stadiumID) { context.delete(visit) }

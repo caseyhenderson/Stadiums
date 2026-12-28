@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import Stadiums
 
@@ -191,5 +192,77 @@ class PastVisitSearchTests: XCTestCase {
         await task.value
         XCTAssertEqual(search.state, .notStarted)
         XCTAssertEqual(search.suggestions, [])
+    }
+}
+
+/// Adding chosen visits to the log.
+@MainActor
+class AddingPastVisitsTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private var userData: UserData!
+    private var log: VisitLog!
+    private let anfield = 1083, deanCourt = 1074
+
+    override func setUp() async throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: "AddingPastVisitsTests"))
+        defaults.removePersistentDomain(forName: "AddingPastVisitsTests")
+        userData = UserData(storage: FavouritesStorage(defaults: defaults))
+        log = try VisitLog(userData: userData, configuration: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: "AddingPastVisitsTests")
+    }
+
+    private func found(_ id: Int, _ day: String) -> PastVisit {
+        PastVisit(stadiumID: id, day: day, photoIDs: ["photo"], isOftenNearby: false)
+    }
+
+    private func days(_ id: Int) -> [String] {
+        log.visits(to: id).map { $0.date.map { PastVisitFinder.day(of: $0, in: .current) } ?? "none" }
+    }
+
+    private func want(_ id: Int) throws {
+        userData.toggleWantToVisit(try XCTUnwrap(userData.stadiums.first { $0.id == id }))
+    }
+
+    func testAddingMarksTheGroundAndTakesItOffWantToVisit() throws {
+        try want(anfield)
+        try log.addPastVisits([found(anfield, "2022-03-12"), found(anfield, "2023-05-01"), found(deanCourt, "2021-01-02")])
+        XCTAssertEqual(days(anfield), ["2023-05-01", "2022-03-12"])
+        XCTAssertEqual(userData.favouriteIDs, [anfield, deanCourt])
+        XCTAssertEqual(userData.wantToVisitIDs, [])
+        XCTAssertTrue(log.visits.allSatisfy { $0.isQuick && $0.homeTeam.isEmpty && ($0.photos ?? []).isEmpty }, "A date and nothing else")
+    }
+
+    func testAnUndatedVisitGetsTheEarliestDate() throws {
+        log.markVisited(stadiumID: anfield)
+        let id = log.visits[0].id
+        try log.addPastVisits([found(anfield, "2023-05-01"), found(anfield, "2022-03-12")])
+        XCTAssertEqual(days(anfield), ["2023-05-01", "2022-03-12"])
+        XCTAssertEqual(log.visits.last?.id, id)
+    }
+
+    func testAReturnTripStaysOnWantToVisit() throws {
+        log.markVisited(stadiumID: anfield)
+        try want(anfield)
+        try log.addPastVisits([found(anfield, "2022-03-12")])
+        XCTAssertEqual(userData.wantToVisitIDs, [anfield])
+    }
+
+    func testADayInTheLogIsNotAddedTwice() throws {
+        try log.addPastVisits([found(anfield, "2022-03-12")])
+        XCTAssertEqual(log.loggedDays, ["\(anfield) 2022-03-12"])
+        try log.addPastVisits([found(anfield, "2022-03-12")])
+        XCTAssertEqual(days(anfield), ["2022-03-12"])
+    }
+
+    func testAVisitWithDetailsButNoDateIsLeftAlone() throws {
+        let stadium = try XCTUnwrap(userData.stadiums.first { $0.id == anfield })
+        var details = VisitDetails(Visit(stadiumID: anfield), at: stadium)
+        details.note = "With Dad"
+        try log.add(details, to: stadium)
+        try log.addPastVisits([found(anfield, "2022-03-12")])
+        XCTAssertEqual(days(anfield), ["2022-03-12", "none"])
     }
 }

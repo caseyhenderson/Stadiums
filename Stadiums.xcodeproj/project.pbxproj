@@ -177,6 +177,7 @@
 		9A5C1D232EFE000100C10D01 /* LogVisitIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */; };
 		9A5C1D312EFE000100C10D01 /* PastVisits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D302EFE000100C10D01 /* PastVisits.swift */; };
 		9A5C1D352EFE000100C10D01 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D342EFE000100C10D01 /* PhotoLibrary.swift */; };
+		9A5C1D372EFE000100C10D01 /* PastVisitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D362EFE000100C10D01 /* PastVisitsView.swift */; };
 		9A5C1D332EFE000100C10D01 /* PastVisitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D322EFE000100C10D01 /* PastVisitTests.swift */; };
 		9A5C1D252EFE000100C10D01 /* CheckInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D242EFE000100C10D01 /* CheckInTests.swift */; };
 		9A5C1D0D2EFE000100C10D01 /* VisitForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D0C2EFE000100C10D01 /* VisitForm.swift */; };
@@ -399,6 +400,7 @@
 		9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogVisitIntent.swift; sourceTree = "<group>"; };
 		9A5C1D302EFE000100C10D01 /* PastVisits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastVisits.swift; sourceTree = "<group>"; };
 		9A5C1D342EFE000100C10D01 /* PhotoLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibrary.swift; sourceTree = "<group>"; };
+		9A5C1D362EFE000100C10D01 /* PastVisitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastVisitsView.swift; sourceTree = "<group>"; };
 		9A5C1D322EFE000100C10D01 /* PastVisitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastVisitTests.swift; sourceTree = "<group>"; };
 		9A5C1D242EFE000100C10D01 /* CheckInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInTests.swift; sourceTree = "<group>"; };
 		9A5C1D0C2EFE000100C10D01 /* VisitForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitForm.swift; sourceTree = "<group>"; };
@@ -784,6 +786,7 @@
 				9A5C1D0E2EFE000100C10D01 /* VisitDetail.swift */,
 				9A5C1D102EFE000100C10D01 /* MainTabs.swift */,
 				9A5C1D122EFE000100C10D01 /* Journal.swift */,
+				9A5C1D362EFE000100C10D01 /* PastVisitsView.swift */,
 				9A5C1D142EFE000100C10D01 /* VisitPhotos.swift */,
 				9AA82D0824B38EE000F9C6BE /* SlimStadium.swift */,
 				9AB2022F2483C5D4008A81F1 /* Home.swift */,
@@ -1240,6 +1243,7 @@
 				9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */,
 				9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */,
 				9A5C1D312EFE000100C10D01 /* PastVisits.swift in Sources */,
+				9A5C1D372EFE000100C10D01 /* PastVisitsView.swift in Sources */,
 				9A5C1D352EFE000100C10D01 /* PhotoLibrary.swift in Sources */,
 				9A5C1D232EFE000100C10D01 /* LogVisitIntent.swift in Sources */,
 				9A5C1D0D2EFE000100C10D01 /* VisitForm.swift in Sources */,
