@@ -90,6 +90,7 @@ extension CloudKitLog.Status {
         case .waiting: "Waiting to sync. Your visits are safe on this device."
         case .upToDate: "Up to date."
         case .signedOut: "Sign in to iCloud in Settings to sync. Your visits are safe on this device."
+        case .notReady: "iCloud isn't ready yet. Check Settings for anything it needs. Your visits are safe on this device."
         case .storageFull: "Your iCloud storage is full, so syncing has stopped. Your visits are safe on this device."
         case .differentAccount: "A different iCloud account is signed in, so syncing has stopped."
         case .removed: "Your visits were deleted from iCloud, so syncing was turned off. They're still on this device."

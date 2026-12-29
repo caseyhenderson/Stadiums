@@ -11,6 +11,8 @@ import os
 final class CloudKitLog {
     enum Status: Equatable {
         case off, waiting, upToDate, signedOut, storageFull
+        /// Someone is signed in, but the device can't use their iCloud at the moment.
+        case notReady
         /// Someone else has signed in to iCloud. Nothing is sent until the user says so.
         case differentAccount
         /// The iCloud copy was deleted, in Settings or on another device, so syncing was turned off.
@@ -30,19 +32,26 @@ final class CloudKitLog {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var engine: CKSyncEngine?
     @ObservationIgnored private var isStarting = false
+    /// Asked to start again while already starting. The account may have changed since it was checked.
+    @ObservationIgnored private var shouldCheckAgain = false
+    @ObservationIgnored private var isWatchingAccount = false
     /// Set by a problem that trying again straight away won't fix. Cleared when the app is next opened.
     @ObservationIgnored private var isBlocked = false
     @ObservationIgnored private var otherAccountID: String?
     /// For the UI tests, which must never reach a real iCloud account.
     @ObservationIgnored private let isPretend: Bool
+    /// For the unit tests. Nil asks iCloud.
+    @ObservationIgnored private let pretendAccountStatus: (() -> CKAccountStatus)?
 
-    private var container: CKContainer { CKContainer(identifier: CloudKitStadiums.containerID) }
+    /// Kept, because account changes are only announced while there's a container.
+    @ObservationIgnored private lazy var container = CKContainer(identifier: CloudKitStadiums.containerID)
     private var database: CKDatabase { container.privateCloudDatabase }
 
-    init(sync: LogSync, defaults: UserDefaults = .standard, isPretend: Bool = false) {
+    init(sync: LogSync, defaults: UserDefaults = .standard, isPretend: Bool = false, pretendAccountStatus: (() -> CKAccountStatus)? = nil) {
         self.sync = sync
         self.defaults = defaults
         self.isPretend = isPretend
+        self.pretendAccountStatus = pretendAccountStatus
         isOn = defaults.object(forKey: Self.key) == nil ? nil : defaults.bool(forKey: Self.key)
         sync.onUnsent = { [weak self] in self?.queueUnsent() }
     }
@@ -101,23 +110,33 @@ final class CloudKitLog {
 
     /// Safe to call often. The app calls it each time it's opened.
     func start() async {
-        guard isOn == true, !isStarting else { return }
+        guard isOn == true else { return }
+        guard !isStarting else { return shouldCheckAgain = true }
+        guard !isPretend else { return status = .signedOut }
         isStarting = true
         defer { isStarting = false }
+        watchAccount()
+        repeat {
+            shouldCheckAgain = false
+            await connect()
+        } while shouldCheckAgain && engine == nil && isOn == true
+    }
+
+    private func connect() async {
         isBlocked = false
-        guard !isPretend else { return status = .signedOut }
         if let engine {
             queueUnsent()
             try? await engine.fetchChanges()
             updateStatus()
             return
         }
-        status = .waiting
+        // Keeps any message about the account until there's a new answer, so it doesn't flicker.
+        if ![.signedOut, .notReady].contains(status) { status = .waiting }
         do {
-            guard try await container.accountStatus() == .available else {
-                status = .signedOut
-                return
-            }
+            let problem = Self.problem(with: try await accountStatus())
+            guard isOn == true else { return }
+            if let problem { return status = problem }
+            status = .waiting
             let account = try await container.userRecordID().recordName
             guard isOn == true, accept(account: account) else { return }
         } catch {
@@ -134,6 +153,33 @@ final class CloudKitLog {
         try? await engine.fetchChanges()
         queueUnsent()
         updateStatus()
+    }
+
+    private func accountStatus() async throws -> CKAccountStatus {
+        if let pretendAccountStatus { return pretendAccountStatus() }
+        return try await container.accountStatus()
+    }
+
+    /// Nil if the account can be used.
+    private static func problem(with account: CKAccountStatus) -> Status? {
+        switch account {
+        case .available: nil
+        case .noAccount: .signedOut
+        default: .notReady
+        }
+    }
+
+    /// Tries again when the user signs in, or iCloud becomes ready. Once syncing has started, `CKSyncEngine` watches the account itself.
+    private func watchAccount() {
+        guard !isWatchingAccount else { return }
+        isWatchingAccount = true
+        let changes = NotificationCenter.default.notifications(named: .CKAccountChanged)
+        Task { [weak self] in
+            for await _ in changes {
+                guard let self else { return }
+                if engine == nil, status != .failed { await start() }
+            }
+        }
     }
 
     private func stop(_ status: Status) {

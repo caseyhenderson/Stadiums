@@ -676,6 +676,31 @@ class CloudKitLogTests: XCTestCase {
         XCTAssertNotEqual(cloudLog.status, .failed)
     }
 
+    func testSomeoneSignedInIsNotAskedToSignIn() async {
+        for (account, expected) in [(CKAccountStatus.temporarilyUnavailable, CloudKitLog.Status.notReady), (.couldNotDetermine, .notReady),
+                                    (.restricted, .notReady), (.noAccount, .signedOut)] {
+            cloudLog = CloudKitLog(sync: device.sync, defaults: defaults, pretendAccountStatus: { account })
+            await cloudLog.start()
+            XCTAssertEqual(cloudLog.status, expected)
+        }
+    }
+
+    func testTheAccountIsCheckedAgainWhenItChanges() async throws {
+        var account = CKAccountStatus.temporarilyUnavailable
+        cloudLog = CloudKitLog(sync: device.sync, defaults: defaults, pretendAccountStatus: { account })
+        await cloudLog.start()
+        XCTAssertEqual(cloudLog.status, .notReady)
+        account = .noAccount
+        NotificationCenter.default.post(name: .CKAccountChanged, object: nil)
+        for _ in 0..<100 where cloudLog.status == .notReady { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(cloudLog.status, .signedOut)
+        // Turned off, it leaves iCloud alone.
+        cloudLog.turnOff()
+        NotificationCenter.default.post(name: .CKAccountChanged, object: nil)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(cloudLog.status, .off)
+    }
+
     func testTheUITestsNeverReachICloud() async throws {
         cloudLog = CloudKitLog(sync: device.sync, defaults: defaults, isPretend: true)
         await cloudLog.start()
