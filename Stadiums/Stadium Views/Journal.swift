@@ -7,14 +7,20 @@ struct Journal: View {
     @State private var searchText = ""
     /// The key of the chosen team. Empty shows them all.
     @State private var team = ""
+    @State private var isFindingPastVisits = false
 
     var body: some View {
         NavigationStack {
             Group {
                 if let visitLog {
                     if visitLog.visits.isEmpty {
-                        ContentUnavailableView("No visits yet", systemImage: "book",
-                                               description: Text("Open a stadium and log a visit to start your journal."))
+                        ContentUnavailableView {
+                            Label("No visits yet", systemImage: "book")
+                        } description: {
+                            Text("Open a stadium and log a visit to start your journal, or look for past visits in your photos.")
+                        } actions: {
+                            Button("Find past visits") { isFindingPastVisits = true }
+                        }
                     } else {
                         list(of: visitLog.visits)
                     }
@@ -25,6 +31,9 @@ struct Journal: View {
             }
             .navigationTitle("Journal")
             .opensStadiumsAndVisits()
+            .sheet(isPresented: $isFindingPastVisits) {
+                if let visitLog { PastVisitsView(visitLog: visitLog) }
+            }
             .navigationDestination(for: RecapLink.self) { _ in SeasonRecapView() }
         }
     }
@@ -58,6 +67,7 @@ struct Journal: View {
         }
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Stadium, team, person or note")
         .toolbar {
+            Button { isFindingPastVisits = true } label: { Label("Find past visits", systemImage: "photo.on.rectangle.angled") }
             if !teams.isEmpty {
                 Menu {
                     Picker("Team", selection: $team) {

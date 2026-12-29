@@ -9,28 +9,30 @@
 import SwiftUI
 
 struct StadBadge: View {
-    var name: String
+    let badge: Achievement
     /// Wider for larger text, but never wider than a phone, so long names wrap instead of pushing the badge off screen.
     @ScaledMetric(relativeTo: .caption) private var width = 180
 
     var body: some View {
         VStack(alignment: .center) {
-            VisitedBadge()
-                .frame(width: 300, height: 300)
-                .scaleEffect(1.0 / 3.0)
+            BadgePictureView(group: badge.group)
                 .frame(width: 100, height: 100)
-            Text(name)
+            VStack {
+                Text(badge.name).bold()
+                Text(badge.goal)
+            }
                 .font(.caption)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: min(width, 300))
-                .accessibility(label: Text("Badge for \(name)."))
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Badge for \(badge.name), \(badge.goal)")
     }
 }
 
 struct StadBadge_Previews: PreviewProvider {
     static var previews: some View {
-        StadBadge(name: "Preview Badge")
+        StadBadge(badge: Achievement(id: "", name: "Preview Badge", goal: "10 grounds", group: .grounds, target: 10, progress: 10))
     }
 }

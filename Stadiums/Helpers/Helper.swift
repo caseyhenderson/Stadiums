@@ -122,6 +122,9 @@ struct FavouriteClubStorage {
         defaults.set(club.id, forKey: Self.key)
     }
 
+    /// Whether the person chose a club, instead of seeing the default.
+    var hasChoice: Bool { savedID() != nil }
+
     private func savedID() -> String? {
         if let id = defaults.string(forKey: Self.key) { return id }
         guard let oldName = defaults.string(forKey: Self.oldKey), let id = Self.oldNames[oldName] else { return nil }

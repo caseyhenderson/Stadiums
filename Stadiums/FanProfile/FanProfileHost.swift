@@ -23,6 +23,12 @@ struct ProfileHost: View {
                 FanProfileSummary(profile: userData.profile)
             }
         }
+        .navigationDestination(for: AchievementLink.self) { link in
+            switch link {
+            case .all: AchievementsView()
+            case .badge(let id): AchievementDetail(id: id)
+            }
+        }
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         // Cancel takes the place of the back button, so leaving always means choosing whether to save.
