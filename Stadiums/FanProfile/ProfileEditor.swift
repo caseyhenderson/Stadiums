@@ -12,6 +12,7 @@ struct ProfileEditor: View {
     @Binding var profile: Profile
     @Binding var club: Club
     @Environment(UserData.self) private var userData
+    @Environment(StadiumAlerts.self) private var stadiumAlerts
     @State private var isChoosingHome = false
 
     /// Includes the saved club even if it has left the data, so opening the editor can't change it.
@@ -29,8 +30,10 @@ struct ProfileEditor: View {
                 TextField("Username", text: $profile.fanname)
             }
 
-            Toggle(isOn: $profile.notificationPreference) {
-                Text("Enable Notifications")
+            if stadiumAlerts.isAvailable {
+                Toggle(isOn: $profile.notificationPreference) {
+                    Text("Enable Notifications")
+                }
             }
 
             // Without Apple Intelligence there's nothing to choose.
@@ -87,6 +90,6 @@ struct ProfileEditor: View {
 
 struct ProfileEditor_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileEditor(profile: .constant(.default), club: .constant(.default)).environment(UserData())
+        ProfileEditor(profile: .constant(.default), club: .constant(.default)).environment(UserData()).environment(StadiumAlerts())
     }
 }

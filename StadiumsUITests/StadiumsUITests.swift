@@ -519,6 +519,17 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
     }
 
+    func testAMacDoesNotOfferArrivalAlerts() {
+        launch(favourites: [], isOnMac: true)
+        app.buttons["Profile"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Favourite club'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Notifications: Off"].exists)
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.switches["Enable Notifications"].exists)
+        app.buttons["Cancel"].firstMatch.tap()
+    }
+
     /// The map takes swipes itself, so it must leave room to scroll the page.
     func testStadiumPageScrollsInLandscape() {
         launch(favourites: [])
@@ -689,7 +700,7 @@ class StadiumsUITests: XCTestCase {
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
     /// `photos` chooses the made-up library. `reader` is "pretend", or "none" as on a device without Apple Intelligence.
     private func launch(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none", reader: String = "none",
-                        asksAboutICloud: Bool = false) {
+                        asksAboutICloud: Bool = false, isOnMac: Bool = false) {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
@@ -701,6 +712,7 @@ class StadiumsUITests: XCTestCase {
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         // Not now, so the question only appears in its own test.
         if !asksAboutICloud { app.launchArguments += ["-syncsVisitsWithICloud", "NO"] }
+        if isOnMac { app.launchArguments += ["-pretendMac", "YES"] }
         app.launch()
     }
 

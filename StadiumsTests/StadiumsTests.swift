@@ -922,6 +922,19 @@ class StadiumAlertsTests: XCTestCase {
         XCTAssertEqual(scheduler.pending, [])
     }
 
+    func testAMacNeverAsksForPermissionAndClearsAnyAlerts() {
+        let (alerts, scheduler, location) = makeAlerts(isAvailable: false)
+        scheduler.pending = ["stadium-1083"]
+        location.access = .allowed
+        // The choice could have been saved before the setting was hidden.
+        alerts.setEnabled(true)
+        alerts.refresh()
+        XCTAssertEqual(alerts.status, .off)
+        XCTAssertFalse(scheduler.askedPermission)
+        XCTAssertFalse(location.askedLocation)
+        XCTAssertEqual(scheduler.pending, [])
+    }
+
     func testRefusedNotificationsTurnTheSwitchOff() {
         let (alerts, scheduler, location) = makeAlerts()
         scheduler.granted = false
@@ -957,10 +970,10 @@ class StadiumAlertsTests: XCTestCase {
     }
 
     /// Every stadium is on the list unless a test says otherwise.
-    private func makeAlerts(wantToVisit ids: [Int]? = nil) -> (StadiumAlerts, FakeScheduler, FakeLocation) {
+    private func makeAlerts(wantToVisit ids: [Int]? = nil, isAvailable: Bool = true) -> (StadiumAlerts, FakeScheduler, FakeLocation) {
         let scheduler = FakeScheduler()
         let location = FakeLocation()
-        let alerts = StadiumAlerts(stadiums: stadiumData, scheduler: scheduler, location: location)
+        let alerts = StadiumAlerts(stadiums: stadiumData, scheduler: scheduler, location: location, isAvailable: isAvailable)
         alerts.setWantToVisit(stadiumData.filter { ids?.contains($0.id) ?? true })
         return (alerts, scheduler, location)
     }

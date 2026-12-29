@@ -30,7 +30,9 @@ struct FanProfileSummary: View {
                         .bold()
                         .font(.title)
                     
-                    Text("Notifications: \(stadiumAlerts.status.rawValue)")
+                    if stadiumAlerts.isAvailable {
+                        Text("Notifications: \(stadiumAlerts.status.rawValue)")
+                    }
                     if stadiumAlerts.status == .on && userData.wantToVisit.isEmpty {
                         Text("Add stadiums you want to visit")
                             .foregroundColor(.secondary)
