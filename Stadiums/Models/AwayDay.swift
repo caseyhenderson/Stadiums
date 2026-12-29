@@ -51,15 +51,14 @@ struct AwayDay {
         var id: Int { stadium.id }
     }
 
-    static let limit = Measurement(value: 50, unit: UnitLength.miles)
-    /// How many to show when there's nothing closer than the limit.
+    /// How many to show when there's nothing near.
     static let fallback = 3
 
     var grounds: [Ground]
     /// Whether these are the nearest few, because none are within the limit.
     var isBeyondLimit: Bool
 
-    init(from start: StartingPlace, stadiums: [Stadium], visited: Set<Int>, includesVisited: Bool) {
+    init(from start: StartingPlace, stadiums: [Stadium], visited: Set<Int>, includesVisited: Bool, miles: Int = Profile.default.awayDayMiles) {
         let here = CLLocation(latitude: start.coordinates.latitude, longitude: start.coordinates.longitude)
         let sorted = stadiums
             .filter { $0.id != start.stadiumID && (includesVisited || !visited.contains($0.id)) }
@@ -68,7 +67,8 @@ struct AwayDay {
                 return Ground(stadium: stadium, distance: Measurement(value: here.distance(from: there), unit: .meters))
             }
             .sorted { $0.distance < $1.distance }
-        let near = sorted.filter { $0.distance <= Self.limit }
+        let limit = Measurement(value: Double(miles), unit: UnitLength.miles)
+        let near = sorted.filter { $0.distance <= limit }
         isBeyondLimit = near.isEmpty && !sorted.isEmpty
         grounds = isBeyondLimit ? Array(sorted.prefix(Self.fallback)) : near
     }

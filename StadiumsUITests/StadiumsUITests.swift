@@ -479,6 +479,14 @@ class StadiumsUITests: XCTestCase {
         // The town, which comes before its ground.
         app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Within 50 miles of Plymouth"].waitForExistence(timeout: 5))
+
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grounds nearby'")).firstMatch)
+        tap(app.buttons["100 miles"].firstMatch)
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Map"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Within 100 miles of Plymouth"].waitForExistence(timeout: 5))
     }
 
     // MARK: - Helpers
@@ -546,6 +554,7 @@ class StadiumsUITests: XCTestCase {
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
                                "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
+                               "-awayDayMiles", "50",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()

@@ -15,7 +15,7 @@ final class AwayDayTests: XCTestCase {
         XCTAssertFalse(day.grounds.contains { $0.id == anfield.id }, "It isn't near itself")
         XCTAssertEqual(day.grounds.first?.stadium.city, "Liverpool")
         XCTAssertEqual(day.grounds.map(\.distance), day.grounds.map(\.distance).sorted())
-        XCTAssertTrue(day.grounds.allSatisfy { $0.distance <= AwayDay.limit })
+        XCTAssertTrue(day.grounds.allSatisfy { $0.distance.converted(to: .miles).value <= 50 })
         XCTAssertFalse(day.grounds.contains { $0.stadium.city == "London" })
         // About 29 miles, measured on a map.
         let oldTrafford = try XCTUnwrap(day.grounds.first { $0.stadium.name == "Old Trafford" })
@@ -29,6 +29,27 @@ final class AwayDayTests: XCTestCase {
         XCTAssertFalse(without.grounds.contains { $0.id == oldTrafford.id })
         let with = AwayDay(from: start, stadiums: stadiums, visited: [oldTrafford.id], includesVisited: true)
         XCTAssertEqual(with.grounds.count, without.grounds.count + 1)
+    }
+
+    func testTheDistanceCanBeChanged() throws {
+        func grounds(within miles: Int) throws -> Int {
+            AwayDay(from: StartingPlace(try ground("Anfield")), stadiums: stadiums, visited: [], includesVisited: false, miles: miles).grounds.count
+        }
+        XCTAssertLessThan(try grounds(within: 25), try grounds(within: 50))
+        XCTAssertLessThan(try grounds(within: 50), try grounds(within: 100))
+    }
+
+    @MainActor func testTheDistanceIsSavedAndStartsAtFifty() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { defaults.removePersistentDomain(forName: #function) }
+        let storage = FavouritesStorage(defaults: defaults)
+        let userData = UserData(stadiums: stadiums, storage: storage)
+        XCTAssertEqual(userData.profile.awayDayMiles, 50)
+        userData.profile.awayDayMiles = 100
+        XCTAssertEqual(UserData(stadiums: stadiums, storage: storage).profile.awayDayMiles, 100)
+        // A value this version doesn't offer.
+        defaults.set(7, forKey: UserData.awayDayMilesKey)
+        XCTAssertEqual(UserData(stadiums: stadiums, storage: storage).profile.awayDayMiles, 50)
     }
 
     func testFarFromEverywhereShowsTheNearestFew() {

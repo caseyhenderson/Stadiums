@@ -12,14 +12,18 @@ struct Profile {
     var notificationPreference: Bool
     /// Only matters on a device that has it.
     var usesAppleIntelligence: Bool
+    /// How far away a ground can be and still count as near, in miles.
+    var awayDayMiles: Int
+    static let awayDayChoices = [10, 25, 50, 75, 100, 150]
 //    var badge: Badge
     
     static let `default` = Self(fanname: "Football fan")
     
-    init(fanname: String, notificationPreference: Bool = false, usesAppleIntelligence: Bool = true) {
+    init(fanname: String, notificationPreference: Bool = false, usesAppleIntelligence: Bool = true, awayDayMiles: Int = 50) {
         self.fanname = fanname
         self.notificationPreference = notificationPreference
         self.usesAppleIntelligence = usesAppleIntelligence
+        self.awayDayMiles = awayDayMiles
 //        self.badge = badge
     }
     

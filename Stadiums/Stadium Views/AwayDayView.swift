@@ -88,7 +88,9 @@ struct NearbyGroundsView: View {
     @State private var includesVisited = false
 
     var body: some View {
-        let day = AwayDay(from: start, stadiums: userData.stadiums, visited: userData.favouriteIDs, includesVisited: includesVisited)
+        let miles = userData.profile.awayDayMiles
+        let day = AwayDay(from: start, stadiums: userData.stadiums, visited: userData.favouriteIDs,
+                          includesVisited: includesVisited, miles: miles)
         List {
             Section {
                 Toggle("Include grounds you've visited", isOn: $includesVisited)
@@ -97,9 +99,9 @@ struct NearbyGroundsView: View {
                 if day.grounds.isEmpty { Text(start.stadiumID == nil ? "You've visited every ground." : "You've visited every other ground.") }
                 ForEach(day.grounds) { NearbyGroundRow(ground: $0) }
             } header: {
-                Text(day.isBeyondLimit ? "Nothing within 50 miles. The nearest are:" : "Within 50 miles of \(start.name)")
+                Text(day.isBeyondLimit ? "Nothing within \(miles) miles. The nearest are:" : "Within \(miles) miles of \(start.name)")
             } footer: {
-                Text("Distances are in a straight line. The app doesn't have fixtures, so check there's a match before you travel.")
+                Text("Distances are in a straight line. You can change the \(miles) miles in your profile. The app doesn't have fixtures, so check there's a match before you travel.")
             }
         }
         .navigationTitle("Grounds nearby")

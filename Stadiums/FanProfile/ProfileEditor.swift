@@ -40,6 +40,13 @@ struct ProfileEditor: View {
                 }
             }
 
+            Picker(selection: $profile.awayDayMiles) {
+                ForEach(Profile.awayDayChoices, id: \.self) { Text("\($0) miles").tag($0) }
+            } label: {
+                Text("Grounds nearby")
+                Text("How far to look when you plan an away day.")
+            }
+
             VStack(alignment: .leading, spacing: 20) {
                 Text("Favourite Club").bold()
 

@@ -17,6 +17,7 @@ final class UserData {
             storage.defaults.set(profile.fanname, forKey: Self.nameKey)
             storage.defaults.set(profile.notificationPreference, forKey: Self.notificationsKey)
             storage.defaults.set(profile.usesAppleIntelligence, forKey: Self.appleIntelligenceKey)
+            storage.defaults.set(profile.awayDayMiles, forKey: Self.awayDayMilesKey)
         }
     }
     private(set) var favouriteIDs: Set<Int>
@@ -35,6 +36,7 @@ final class UserData {
     static let nameKey = "profileName"
     static let notificationsKey = "notificationsEnabled"
     static let appleIntelligenceKey = "usesAppleIntelligence"
+    static let awayDayMilesKey = "awayDayMiles"
     static let changedKey = "visitChangeDates"
     static let wantToVisitChangedKey = "wantToVisitChangeDates"
     static let detailedKey = "detailedStadiumIDs"
@@ -59,7 +61,8 @@ final class UserData {
             // Off until the user turns it on.
             notificationPreference: storage.defaults.bool(forKey: Self.notificationsKey),
             // On until the user turns it off.
-            usesAppleIntelligence: storage.defaults.object(forKey: Self.appleIntelligenceKey) == nil || storage.defaults.bool(forKey: Self.appleIntelligenceKey))
+            usesAppleIntelligence: storage.defaults.object(forKey: Self.appleIntelligenceKey) == nil || storage.defaults.bool(forKey: Self.appleIntelligenceKey),
+            awayDayMiles: Self.savedAwayDayMiles(in: storage.defaults))
     }
 
     /// Uses a newly downloaded set. What the user has saved doesn't change, but the club's name might.
@@ -166,6 +169,11 @@ final class UserData {
         wantToVisitStorage.save(wantToVisitIDs)
         saveDates(changed, forKey: Self.changedKey)
         saveDates(wantToVisitChanged, forKey: Self.wantToVisitChangedKey)
+    }
+
+    private static func savedAwayDayMiles(in defaults: UserDefaults) -> Int {
+        let saved = defaults.integer(forKey: awayDayMilesKey)
+        return Profile.awayDayChoices.contains(saved) ? saved : Profile.default.awayDayMiles
     }
 
     /// Property lists only allow text as keys.
