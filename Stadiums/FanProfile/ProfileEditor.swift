@@ -12,6 +12,7 @@ struct ProfileEditor: View {
     @Binding var profile: Profile
     @Binding var club: Club
     @Environment(UserData.self) private var userData
+    @State private var isChoosingHome = false
 
     /// Includes the saved club even if it has left the data, so opening the editor can't change it.
     private var clubs: [Club] {
@@ -40,11 +41,18 @@ struct ProfileEditor: View {
                 }
             }
 
-            Picker(selection: $profile.awayDayMiles) {
-                ForEach(Profile.awayDayChoices, id: \.self) { Text("\($0) miles").tag($0) }
-            } label: {
-                Text("Grounds nearby")
+            Section {
+                Picker("Grounds nearby", selection: $profile.awayDayMiles) {
+                    ForEach(Profile.awayDayChoices, id: \.self) { Text("\($0) miles").tag($0) }
+                }
+            } footer: {
                 Text("How far to look when you plan an away day.")
+            }
+
+            Section {
+                homeTown
+            } footer: {
+                Text("Your miles are counted from here. It stays on this device.")
             }
 
             VStack(alignment: .leading, spacing: 20) {
@@ -59,6 +67,20 @@ struct ProfileEditor: View {
                 .labelsHidden()
             }
             .padding(.top)
+        }
+        .sheet(isPresented: $isChoosingHome) { HomeTownPicker(homeTown: $profile.homeTown) }
+    }
+
+    /// The club's ground, unless they've chosen somewhere else.
+    @ViewBuilder private var homeTown: some View {
+        // The club shown is only a default until someone chooses one.
+        let clubHome = !userData.hasChosenClub && club == .default ? nil : userData.clubHome(club)
+        Button { isChoosingHome = true } label: {
+            LabeledContent("Home town", value: profile.homeTown?.name ?? clubHome?.name ?? "Not chosen")
+        }
+        .foregroundStyle(Color.primary)
+        if profile.homeTown != nil {
+            Button("Use my club's ground instead") { profile.homeTown = nil }
         }
     }
 }

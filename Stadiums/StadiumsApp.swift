@@ -12,6 +12,8 @@ struct StadiumsApp: App {
     /// Empty if the log can't be opened. Visited stadiums are still shown, as they're saved separately.
     @State private var visitLog: VisitLog?
     @State private var alertTaps: AlertTaps
+    /// Empty if there's no log, as badges come from its visits.
+    @State private var achievements: Achievements?
 
     init() {
         let repository = StadiumRepository(source: CloudKitStadiums())
@@ -22,6 +24,9 @@ struct StadiumsApp: App {
         visitSync = VisitSync(userData: userData)
         let visitLog = Self.makeVisitLog(userData: userData)
         _visitLog = State(initialValue: visitLog)
+        _achievements = State(initialValue: visitLog.map {
+            Achievements(userData: userData, log: $0, defaults: Self.usesTemporaryVisitLog ? nil : .standard)
+        })
 
         // After the log, which can change what's marked as visited.
         widgetUpdater = WidgetUpdater(userData: userData) { visitLog?.memories(in: userData.stadiums) ?? [] }
@@ -48,6 +53,7 @@ struct StadiumsApp: App {
                 .environment(stadiumAlerts)
                 .environment(visitLog)
                 .environment(alertTaps)
+                .environment(achievements)
                 .onAppear {
                     startAlerts()
                     updateStadiums()
@@ -68,14 +74,20 @@ struct StadiumsApp: App {
         }
     }
 
-    private static func makeVisitLog(userData: UserData) -> VisitLog? {
+    /// The UI tests replace the saved visits for one run, so they mustn't touch the real log or badges.
+    private static var usesTemporaryVisitLog: Bool {
         #if DEBUG
-        // The UI tests replace the saved visits for one run, so they mustn't touch the real log.
-        if UserDefaults.standard.bool(forKey: "usesTemporaryVisitLog") {
+        UserDefaults.standard.bool(forKey: "usesTemporaryVisitLog")
+        #else
+        false
+        #endif
+    }
+
+    private static func makeVisitLog(userData: UserData) -> VisitLog? {
+        if usesTemporaryVisitLog {
             return try? VisitLog(userData: userData,
                                  configuration: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         }
-        #endif
         return try? VisitLog(userData: userData)
     }
 

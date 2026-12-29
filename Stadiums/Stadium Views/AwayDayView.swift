@@ -8,6 +8,52 @@ enum AwayDayLink: Hashable {
 
 /// Chooses where the away day starts.
 struct ChoosePlaceView: View {
+    var body: some View {
+        PlaceList(question: "Where are you starting?") { place in
+            NavigationLink(value: AwayDayLink.near(place)) { PlaceLabel(place: place) }
+        }
+        .navigationTitle("Plan an away day")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Chooses a home town, as a sheet.
+struct HomeTownPicker: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var homeTown: HomeTown?
+
+    var body: some View {
+        NavigationStack {
+            PlaceList(question: "Where do you live?") { place in
+                Button {
+                    homeTown = HomeTown(name: place.name, coordinates: place.coordinates)
+                    dismiss()
+                } label: {
+                    PlaceLabel(place: place).foregroundStyle(Color.primary)
+                }
+            }
+            .navigationTitle("Home town")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+        }
+    }
+}
+
+private struct PlaceLabel: View {
+    let place: StartingPlace
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(place.name)
+            if !place.detail.isEmpty { Text(place.detail).font(.subheadline).foregroundStyle(.secondary) }
+        }
+    }
+}
+
+/// Searches for a place in the app, or with Apple Maps. `row` shows each one and says what a tap does.
+private struct PlaceList<Row: View>: View {
     private enum Lookup: Equatable {
         case none, searching, failed
         case found([StartingPlace])
@@ -16,6 +62,8 @@ struct ChoosePlaceView: View {
     @Environment(UserData.self) private var userData
     @State private var text = ""
     @State private var lookup = Lookup.none
+    let question: String
+    @ViewBuilder let row: (StartingPlace) -> Row
 
     var body: some View {
         let known = StartingPlace.matching(text, in: userData.stadiums)
@@ -46,26 +94,17 @@ struct ChoosePlaceView: View {
         }
         .overlay {
             if text.isEmpty {
-                ContentUnavailableView("Where are you starting?", systemImage: "mappin.and.ellipse",
+                ContentUnavailableView(question, systemImage: "mappin.and.ellipse",
                                        description: Text("Search for a town, a club or a ground."))
             }
         }
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Town, club or ground")
         .onSubmit(of: .search, search)
         .onChange(of: text) { lookup = .none }
-        .navigationTitle("Plan an away day")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func places(_ places: [StartingPlace]) -> some View {
-        ForEach(places) { place in
-            NavigationLink(value: AwayDayLink.near(place)) {
-                VStack(alignment: .leading) {
-                    Text(place.name)
-                    if !place.detail.isEmpty { Text(place.detail).font(.subheadline).foregroundStyle(.secondary) }
-                }
-            }
-        }
+        ForEach(places) { row($0) }
     }
 
     private func search() {
