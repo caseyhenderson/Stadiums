@@ -511,6 +511,37 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
     }
 
+    func testPlanningAnAwayDay() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Grounds nearby"])
+        XCTAssertTrue(app.staticTexts["Within 50 miles of Anfield"].waitForExistence(timeout: 5))
+        let add = app.buttons["Add Old Trafford to Want to visit"]
+        reveal(add)
+        add.tap()
+        XCTAssertTrue(app.buttons["Remove Old Trafford from Want to visit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Directions to Old Trafford"].exists)
+
+        app.buttons["Map"].firstMatch.tap()
+        tap(app.buttons["Plan an away day"])
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Plymouth")
+        // The town, which comes before its ground.
+        app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Within 50 miles of Plymouth"].waitForExistence(timeout: 5))
+
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grounds nearby'")).firstMatch)
+        tap(app.buttons["100 miles"].firstMatch)
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Map"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Within 100 miles of Plymouth"].waitForExistence(timeout: 5))
+    }
+
     // MARK: - Helpers
 
     /// Scrolls to it first if it's off the screen.
@@ -588,6 +619,7 @@ class StadiumsUITests: XCTestCase {
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
                                "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
+                               "-awayDayMiles", "50",
                                "-pretendPhotos", photos,
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
