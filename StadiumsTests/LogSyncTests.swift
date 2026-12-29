@@ -154,6 +154,40 @@ class LogSyncTests: XCTestCase {
         XCTAssertEqual(pad.userData.wantToVisitIDs, [1024, 1101])
     }
 
+    /// "Find past visits" adds a date to a visit with none. The other device's clock may be ahead.
+    func testADateFoundInPhotosReachesTheOtherDevice() throws {
+        phone.log.markVisited(stadiumID: 1083)
+        try syncAll()
+        let visit = try XCTUnwrap(phone.visit(1083))
+        visit.changed = .now + 60
+        try pad.sync()
+        let before = visit.changed
+        try phone.log.addPastVisits([PastVisit(stadiumID: 1083, day: "2022-03-12", photoIDs: [], isOftenNearby: false)])
+        XCTAssertGreaterThan(try XCTUnwrap(phone.visit(1083)).changed, before)
+        try syncAll()
+        XCTAssertNotNil(pad.visit(1083)?.date)
+        XCTAssertEqual(pad.log.visits.count, 1)
+    }
+
+    func testBadgesEarnedElsewhereArriveQuietly() async throws {
+        let achievements = Achievements(userData: pad.userData, log: pad.log, defaults: nil)
+        // Without anything saved, the first look is always quiet, so look again after one badge.
+        pad.log.markVisited(stadiumID: 1002)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertFalse(achievements.toCelebrate.isEmpty)
+        achievements.finishCelebrating()
+
+        for stadium in stadiumData.prefix(12) { phone.log.markVisited(stadiumID: stadium.id) }
+        try syncAll()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNotNil(achievements.earned["grounds-10"])
+        XCTAssertTrue(achievements.toCelebrate.isEmpty, "It was celebrated on the other device")
+
+        for stadium in stadiumData where !pad.userData.isFavourite(stadium) { pad.log.markVisited(stadiumID: stadium.id) }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertFalse(achievements.toCelebrate.isEmpty, "Badges earned here still get a message")
+    }
+
     func testTheLaterEditWins() throws {
         try phone.add(1083, note: "First")
         try syncAll()
@@ -438,7 +472,7 @@ private final class Device {
 
     func loseLog() throws {
         for visit in log.visits { log.context.delete(visit) }
-        try log.saveQuietly()
+        try log.saveFromCloud()
         try reopen()
         XCTAssertNil(saved.engine)
         position = 0

@@ -116,6 +116,9 @@ extension Stadium {
 }
 
 extension Visit {
+    /// Always later than the version being replaced, or an edit would lose to it on the user's other devices.
+    var nextChange: Date { max(.now, changed + 0.001) }
+
     var dateText: String {
         date?.formatted(date: .long, time: .omitted) ?? "Date unknown"
     }
@@ -148,6 +151,9 @@ final class VisitLog {
     /// Called after the user or their watch changes the log, with anything that was deleted. Not called for changes from
     /// iCloud, or they'd be sent straight back.
     @ObservationIgnored var onSaved: (Deletions) -> Void = { _ in }
+
+    /// Whether the latest change came from iCloud, so was already made on another device.
+    @ObservationIgnored private(set) var isFromCloud = false
 
     @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let userData: UserData
@@ -217,7 +223,7 @@ final class VisitLog {
             var days = days.sorted { $0.day < $1.day }
             if let undated = visits(to: stadiumID).first(where: { $0.isQuick && $0.date == nil }) {
                 undated.date = days.removeFirst().date
-                undated.changed = .now
+                undated.changed = undated.nextChange
             }
             for day in days { context.insert(Visit(stadiumID: stadiumID, date: day.date, isQuick: true)) }
         }
@@ -255,8 +261,7 @@ final class VisitLog {
         if existing == nil { context.insert(visit) }
         apply(details, to: visit, at: stadium, photosBefore: existing == nil ? [] : original.photos)
         visit.isQuick = false
-        // Always later than the version it replaces, or this edit would lose to it on the user's other devices.
-        visit.changed = max(.now, visit.changed + 0.001)
+        visit.changed = visit.nextChange
         try save()
         if existing == nil { userData.setVisited(true, stadiumID: visit.stadiumID) }
     }
@@ -343,12 +348,18 @@ final class VisitLog {
 
     private func save() throws {
         let deleted = deletions
-        try saveQuietly()
+        isFromCloud = false
+        try commit()
         onSaved(deleted)
     }
 
     /// Doesn't call `onSaved`.
-    func saveQuietly() throws {
+    func saveFromCloud() throws {
+        isFromCloud = true
+        try commit()
+    }
+
+    private func commit() throws {
         defer {
             deletions = Deletions()
             try? reload()

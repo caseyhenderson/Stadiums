@@ -252,7 +252,7 @@ final class LogSync {
         // A visit that's just arrived may take a stadium off the list.
         list = list.merged(with: WantToVisitList(), visitsAdded: copies.latestAdded)
 
-        try log.saveQuietly()
+        try log.saveFromCloud()
         userData.setFromCloud(visited: Set(copies.map(\.stadiumID)), added: copies.latestAdded, wantToVisit: list)
         updateState { $0 = next }
         return missing
