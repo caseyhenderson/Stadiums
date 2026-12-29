@@ -283,6 +283,7 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Fill in the form"].isEnabled)
         description.tap()
         description.typeText("Beat Everton 2-1 with Dad, no need to pretend")
+        waitForKeyboardToSettle()
         app.buttons["Fill in the form"].tap()
         XCTAssertTrue(app.staticTexts["The marked fields are filled in. Check them before you save."].waitForExistence(timeout: 5))
         XCTAssertEqual(app.textFields["Away team"].value as? String, "Everton")
@@ -509,6 +510,18 @@ class StadiumsUITests: XCTestCase {
     private func scroll(from start: CGFloat, to end: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+    }
+
+    /// Typing in a test counts as a physical keyboard, so an iPad hides its own, then slides it back up to two seconds later.
+    /// A tap during that slide is lost.
+    private func waitForKeyboardToSettle() {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 5) else { return }
+        var last = CGRect.zero
+        for _ in 0..<20 where keyboard.exists && keyboard.frame != last {
+            last = keyboard.frame
+            Thread.sleep(forTimeInterval: 0.5)
+        }
     }
 
     private func type(_ text: String, into field: String) {
