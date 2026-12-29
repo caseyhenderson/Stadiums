@@ -26,8 +26,8 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Premier League, 2 of 20"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["International, 1 of 1"].exists)
         XCTAssertTrue(app.staticTexts["EFL Championship, 0 of 24"].exists)
-        XCTAssertTrue(app.staticTexts["Badge for The Journey Begins (1+ Stadiums)."].exists)
-        XCTAssertTrue(app.staticTexts["Badge for International Icon! (All International Venues) 🏆."].exists)
+        XCTAssertTrue(app.buttons["Badge for The Journey Begins, 1 ground"].exists)
+        XCTAssertTrue(app.buttons["Badge for International Icon!, Every International ground"].exists)
     }
 
     func testVisitedListShowsOnlyVisitedStadiums() {
@@ -488,6 +488,36 @@ class StadiumsUITests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
         app.buttons["Map"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Within 100 miles of Plymouth"].waitForExistence(timeout: 5))
+    }
+
+    /// Marks a tenth ground, opens its badge from the message, then sets a home town to count miles.
+    func testEarningABadgeAndSettingAHomeTown() {
+        launch(favourites: [1002, 1076, 1003, 1060, 1005, 1006, 1008, 1009, 1010])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Mark as visited"])
+        let message = app.buttons["New badge: Home and Away"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        message.tap()
+        XCTAssertTrue(app.staticTexts["Home and Away"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Share badge"].waitForExistence(timeout: 5))
+        XCTAssertFalse(message.exists)
+        app.navigationBars.buttons.firstMatch.tap()
+
+        app.buttons["Edit"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Home town'")).firstMatch)
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Plymouth")
+        waitForKeyboardToSettle()
+        app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Use my club's ground instead"].waitForExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All badges'")).firstMatch)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'straight line from Plymouth'")).firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons["Follow You Anywhere, 1,000 miles"])
+        XCTAssertTrue(app.staticTexts["Follow You Anywhere"].waitForExistence(timeout: 5))
     }
 
     // MARK: - Helpers

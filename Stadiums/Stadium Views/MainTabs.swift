@@ -13,7 +13,10 @@ struct MainTabs: View {
     }
 
     @Environment(AlertTaps.self) private var alertTaps: AlertTaps?
+    @Environment(Achievements.self) private var achievements: Achievements?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.stadiums
+    @State private var profilePath = NavigationPath()
 
     var body: some View {
         TabView(selection: $tab) {
@@ -26,13 +29,32 @@ struct MainTabs: View {
             Journal()
                 .tabItem { Label("Journal", systemImage: "book") }
                 .tag(Tab.journal)
-            NavigationStack { ProfileHost() }
+            NavigationStack(path: $profilePath) { ProfileHost() }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
                 .tag(Tab.profile)
         }
+        .overlay(alignment: .bottom) { banner }
+        .animation(.default, value: achievements?.toCelebrate)
         // `CategoryHome` opens the stadium.
         .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
             if id != nil { tab = .stadiums }
+        }
+    }
+
+    /// Waits until the app is on the screen, as a visit can be logged from an alert or Siri.
+    @ViewBuilder private var banner: some View {
+        if let achievements, !achievements.toCelebrate.isEmpty, scenePhase == .active {
+            let badges = achievements.toCelebrate
+            BadgeBanner(badges: badges) {
+                tab = .profile
+                profilePath.append(badges.count == 1 ? AchievementLink.badge(badges[0].id) : .all)
+                achievements.finishCelebrating()
+            } close: {
+                achievements.finishCelebrating()
+            }
+            // Clear of the iPhone's tab bar.
+            .padding(.bottom, 64)
+            .transition(.opacity)
         }
     }
 }
