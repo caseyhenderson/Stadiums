@@ -74,11 +74,11 @@ struct StadiumsApp: App {
                     stadiumAlerts.setEnabled(isOn)
                 }
                 // The user may have travelled, or changed permissions in Settings, since the app was last open.
-                .onReceive(NotificationCenter.default.publisher(for: UIScene.willEnterForegroundNotification)) { _ in
+                .modifier(Refresher(staysOpen: ProcessInfo.isOnMac) {
                     stadiumAlerts.refresh()
                     updateStadiums()
                     Task { await cloudLog?.start() }
-                }
+                })
         }
     }
 
@@ -132,5 +132,36 @@ struct StadiumsApp: App {
         stadiumAlerts.onRefused = { [userData] in userData.profile.notificationPreference = false }
         stadiumAlerts.setWantToVisit(userData.wantToVisit)
         stadiumAlerts.setEnabled(userData.profile.notificationPreference)
+    }
+}
+
+/// Refreshes each time the app is opened again.
+///
+/// A window on a Mac can stay open for days, so there it also refreshes when someone comes back to it, and every so often.
+struct Refresher: ViewModifier {
+    let staysOpen: Bool
+    var interval = Duration.seconds(15 * 60)
+    let refresh: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: UIScene.willEnterForegroundNotification)) { _ in refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                if staysOpen { refresh() }
+            }
+            // Ends when the window closes. Time asleep counts, so a Mac catches up soon after it wakes.
+            .task {
+                while staysOpen, (try? await Task.sleep(for: interval)) != nil { refresh() }
+            }
+    }
+}
+
+extension ProcessInfo {
+    /// Whether this is the iPad app running on a Mac.
+    static var isOnMac: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "pretendMac") { return true }
+        #endif
+        return processInfo.isiOSAppOnMac
     }
 }
