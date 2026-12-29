@@ -36,6 +36,8 @@ The watch app has its own UI tests. Run them on a watch simulator with `-scheme 
 - Widgets can't see the app's saved data. `WidgetUpdater` writes a small copy (`WidgetSnapshot`) to the App Group folder and refreshes them. The visits themselves stay where they are, so don't move them there. The iPhone and watch have separate folders.
 - Never put notes, people or photos in `WidgetSnapshot`. "On this day" stays off the Lock Screen and StandBy (`containerBackgroundRemovable(false)`).
 - `StadiumsWidgets` (iPhone and iPad) and `WatchStadiumsWidgets` share the code in `StadiumsWidgets/`. Changing a widget's `kind` removes it from people's screens.
+- "Find past visits" checks every photo's place itself, because Photos can't search by place. `PastVisitFinder` holds the rules. It reads only dates and places, never changes the library, and asks for access only when someone taps the button.
+- The UI tests use made-up photos (`-pretendPhotos`). Those have no pictures, so check small pictures and the access question with real photos: `xcrun simctl addmedia` keeps the location saved in a JPEG.
 - `StadiumList` uses a small title on purpose. A large one slides over the pickers on iPad and watch, and they miss taps. Run the UI tests on an iPad simulator after changing that screen.
 - Give `.searchable` the placement `.navigationBarDrawer(displayMode: .always)`. Otherwise an iPad hides the search field, because of the tabs.
 - A map takes swipes itself. `StadiumDetail` limits its map to 40% of the height, so there's always room to scroll the page.
