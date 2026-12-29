@@ -226,8 +226,8 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
-    private func findPastVisits(photos: String, favourites: [Int] = []) {
-        launch(favourites: favourites, photos: photos)
+    private func findPastVisits(photos: String, favourites: [Int] = [], isOnMac: Bool = false) {
+        launch(favourites: favourites, photos: photos, isOnMac: isOnMac)
         app.buttons["Journal"].firstMatch.tap()
         tap(app.buttons["Find past visits"])
     }
@@ -259,6 +259,18 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS '3 photos'")).firstMatch.exists, "Already logged")
         XCTAssertFalse(pastVisit("1 April 2023").exists, "Still hidden")
         app.buttons["Cancel"].tap()
+    }
+
+    /// A long press opens the same menu as a right-click.
+    func testHidingAPastVisitWithoutSwiping() {
+        findPastVisits(photos: "all", isOnMac: true)
+        let deanCourt = pastVisit("1 April 2023")
+        XCTAssertTrue(deanCourt.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Choose the days you visited. Right-click any that weren't visits to hide them."].exists)
+        deanCourt.press(forDuration: 1.5)
+        tap(app.buttons["Not a visit"])
+        XCTAssertTrue(deanCourt.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(pastVisit("12 March 2022").exists)
     }
 
     func testFindingPastVisitsWithSomePhotos() {

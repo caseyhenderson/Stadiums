@@ -48,7 +48,7 @@ final class StadiumAlerts {
     init(stadiums: [Stadium] = stadiumData,
          scheduler: AlertScheduler = SystemAlertScheduler(),
          location: LocationSource = SystemLocationSource(),
-         isAvailable: Bool = !StadiumAlerts.isOnMac) {
+         isAvailable: Bool = !ProcessInfo.isOnMac) {
         // The supplied set may include grounds that have left since, and an alert may still be waiting for one.
         knownIDs = Set(stadiums.map(\.id)).union(stadiumData.map(\.id)).union(Self.departedIDs)
         self.scheduler = scheduler
@@ -68,14 +68,6 @@ final class StadiumAlerts {
             // Keep the explanation on screen if this is because permission was refused.
             if status == .on { status = .off }
         }
-    }
-
-    /// Whether this is the iPad app running on a Mac.
-    static var isOnMac: Bool {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "pretendMac") { return true }
-        #endif
-        return ProcessInfo.processInfo.isiOSAppOnMac
     }
 
     /// Call this whenever the user's list changes.

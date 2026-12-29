@@ -82,7 +82,7 @@ struct PastVisitsView: View {
                 } header: {
                     Text("Photos near a ground")
                 } footer: {
-                    Text("Choose the days you visited. Swipe left on any that weren't visits to hide them.")
+                    Text("Choose the days you visited. \(ProcessInfo.isOnMac ? "Right-click" : "Swipe left on") any that weren't visits to hide them.")
                 }
             }
             if !nearby.isEmpty {
@@ -109,13 +109,18 @@ struct PastVisitsView: View {
             .accessibilityAddTraits(isChosen ? .isSelected : [])
             .swipeActions {
                 // Not a delete, as nothing is lost, but red shows it goes away.
-                Button("Not a visit") {
-                    chosen.remove(visit.id)
-                    withAnimation { search.hide(visit) }
-                }
-                .tint(.red)
+                Button("Not a visit") { hide(visit) }.tint(.red)
+            }
+            // For a mouse, which can't easily swipe.
+            .contextMenu {
+                Button("Not a visit", systemImage: "eye.slash") { hide(visit) }
             }
         }
+    }
+
+    private func hide(_ visit: PastVisit) {
+        chosen.remove(visit.id)
+        withAnimation { search.hide(visit) }
     }
 
     private var choosePhotosButton: some View {

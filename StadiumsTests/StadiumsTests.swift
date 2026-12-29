@@ -778,6 +778,37 @@ class ProfileTests: XCTestCase {
 // MARK: - Stadium alerts
 
 @MainActor
+class RefresherTests: XCTestCase {
+    /// Counts how often a screen refreshes in a short time, without the app being reopened.
+    private func refreshes(staysOpen: Bool, when action: () -> Void = {}, interval: Duration = .milliseconds(20)) async throws -> Int {
+        var count = 0
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Text("Test").modifier(Refresher(staysOpen: staysOpen, interval: interval) { count += 1 }))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(500))
+        action()
+        return count
+    }
+
+    func testAWindowLeftOpenKeepsRefreshing() async throws {
+        let onMac = try await refreshes(staysOpen: true)
+        XCTAssertGreaterThan(onMac, 1)
+        let elsewhere = try await refreshes(staysOpen: false)
+        XCTAssertEqual(elsewhere, 0)
+    }
+
+    func testComingBackToAnOpenWindowRefreshes() async throws {
+        let comeBack = { NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil) }
+        let onMac = try await refreshes(staysOpen: true, when: comeBack, interval: .seconds(60))
+        XCTAssertEqual(onMac, 1)
+        let elsewhere = try await refreshes(staysOpen: false, when: comeBack, interval: .seconds(60))
+        XCTAssertEqual(elsewhere, 0)
+    }
+}
+
+@MainActor
 class StadiumAlertsTests: XCTestCase {
     func testAppHasLocationPermissionText() {
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String,
