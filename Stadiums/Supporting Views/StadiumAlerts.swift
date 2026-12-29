@@ -30,6 +30,8 @@ final class StadiumAlerts {
     static let departedIDs = [1007, 1016, 1018, 1054, 1081, 1094]
 
     private(set) var status = Status.off
+    /// False on a Mac, which can't send an alert when someone arrives somewhere. The setting is hidden there.
+    let isAvailable: Bool
 
     /// Called when permission is refused, so the switch can be turned back off.
     var onRefused: () -> Void = {}
@@ -45,18 +47,20 @@ final class StadiumAlerts {
 
     init(stadiums: [Stadium] = stadiumData,
          scheduler: AlertScheduler = SystemAlertScheduler(),
-         location: LocationSource = SystemLocationSource()) {
+         location: LocationSource = SystemLocationSource(),
+         isAvailable: Bool = !StadiumAlerts.isOnMac) {
         // The supplied set may include grounds that have left since, and an alert may still be waiting for one.
         knownIDs = Set(stadiums.map(\.id)).union(stadiumData.map(\.id)).union(Self.departedIDs)
         self.scheduler = scheduler
         self.location = location
+        self.isAvailable = isAvailable
         location.onAccessChange = { [weak self] in self?.checkLocationAccess() }
         location.onLocation = { [weak self] in self?.watchStadiums(near: $0) }
     }
 
     func setEnabled(_ enabled: Bool) {
-        isEnabled = enabled
-        if enabled {
+        isEnabled = enabled && isAvailable
+        if isEnabled {
             refresh()
         } else {
             notificationsAllowed = false
@@ -64,6 +68,14 @@ final class StadiumAlerts {
             // Keep the explanation on screen if this is because permission was refused.
             if status == .on { status = .off }
         }
+    }
+
+    /// Whether this is the iPad app running on a Mac.
+    static var isOnMac: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "pretendMac") { return true }
+        #endif
+        return ProcessInfo.processInfo.isiOSAppOnMac
     }
 
     /// Call this whenever the user's list changes.

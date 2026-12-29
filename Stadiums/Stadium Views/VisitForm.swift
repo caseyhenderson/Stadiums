@@ -4,12 +4,17 @@ import SwiftUI
 /// Adds a visit, or edits one. Every field can be left empty.
 struct VisitForm: View {
     enum Subject: Identifiable {
-        case new(Stadium), existing(Visit, Stadium?)
+        /// A visit is passed as a copy, as another device could delete the real one while this is open.
+        case new(Stadium), existing(VisitCopy, VisitDetails, Stadium?)
+
+        init(editing visit: Visit, at stadium: Stadium?) {
+            self = .existing(visit.copy, VisitDetails(visit, at: stadium), stadium)
+        }
 
         var id: String {
             switch self {
             case .new(let stadium): "new-\(stadium.id)"
-            case .existing(let visit, _): visit.id.uuidString
+            case .existing(let visit, _, _): visit.id.uuidString
             }
         }
     }
@@ -36,7 +41,7 @@ struct VisitForm: View {
         self.subject = subject
         let details = switch subject {
         case .new(let stadium): VisitDetails(newVisitTo: stadium)
-        case .existing(let visit, let stadium): VisitDetails(visit, at: stadium)
+        case .existing(_, let details, _): details
         }
         _details = State(initialValue: details)
         _original = State(initialValue: details)
@@ -198,7 +203,7 @@ struct VisitForm: View {
     private var groundTeam: String {
         switch subject {
         case .new(let stadium): stadium.homeTeam
-        case .existing(_, let stadium): stadium?.homeTeam ?? ""
+        case .existing(_, _, let stadium): stadium?.homeTeam ?? ""
         }
     }
 
@@ -223,7 +228,7 @@ struct VisitForm: View {
         do {
             switch subject {
             case .new(let stadium): try visitLog?.add(details, to: stadium)
-            case .existing(let visit, let stadium): try visitLog?.update(visit, with: details, at: stadium)
+            case .existing(let visit, let before, let stadium): try visitLog?.update(visit, from: before, to: details, at: stadium)
             }
             dismiss()
         } catch {

@@ -20,6 +20,8 @@ struct Journal: View {
                             Text("Open a stadium and log a visit to start your journal, or look for past visits in your photos.")
                         } actions: {
                             Button("Find past visits") { isFindingPastVisits = true }
+                            // Here too, as someone with a new device has nothing in their journal until they turn it on.
+                            CloudSyncQuestion()
                         }
                     } else {
                         list(of: visitLog.visits)
@@ -48,6 +50,7 @@ struct Journal: View {
                 && $0.matches(searchText, stadiumName: names[$0.stadiumID] ?? "")
         }
         return List {
+            if searchText.isEmpty { CloudSyncQuestion() }
             // Out of the way while someone is looking for a visit.
             if searchText.isEmpty, chosenTeam.isEmpty, visits.contains(where: { $0.date != nil }) {
                 NavigationLink(value: RecapLink()) { Label("Season recap", systemImage: "chart.bar.fill") }

@@ -201,7 +201,9 @@ final class Achievements {
         for achievement in new.achievements {
             if let date = achievement.reached { badges[achievement.id] = date }
         }
-        if celebrates { toCelebrate += new.achievements.filter { badges[$0.id] != nil && earned[$0.id] == nil } }
+        // Badges earned on another device were celebrated there.
+        let isFromCloud = basis == lastBasis && log.isFromCloud
+        if celebrates, !isFromCloud { toCelebrate += new.achievements.filter { badges[$0.id] != nil && earned[$0.id] == nil } }
         toCelebrate.removeAll { badges[$0.id] == nil }
         journey = new
         lastBasis = basis

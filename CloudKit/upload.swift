@@ -382,6 +382,17 @@ func changesLeft(_ records: [JSON], _ stadiums: [Ground]) throws -> Int {
 /// Run this without the Admin role. Anyone signed in to iCloud has the same access.
 func checkLock(of environment: String) async throws {
     let database = try Database(environment)
+    // The private ones come first, as nobody can add those here, not even with the Admin role.
+    for type in ["Visit", "VisitPhoto", "WantToVisit"] {
+        do {
+            try await database.save([record("lock-test", type: type, fields: [:])])
+        } catch let problem as Problem where problem.description.contains("ACCESS_DENIED") {
+            print("\(type): locked. \(problem)")
+            continue
+        }
+        try await database.delete("lock-test", type: type)
+        throw Problem("\(type) is NOT locked: a test record was added to the public database, then deleted. Fix this before going live.")
+    }
     for (type, field) in [("Stadium", "isCurrent"), ("DataRelease", "version")] {
         do {
             try await database.save([record("lock-test", type: type, fields: [field: 0])])
@@ -392,7 +403,7 @@ func checkLock(of environment: String) async throws {
         try await database.delete("lock-test", type: type)
         throw Problem("\(type) is NOT locked: a test record was added, then deleted. If you have the Admin role, that's expected.")
     }
-    print("\nThe lock works: this key can't add stadiums or releases without the Admin role.")
+    print("\nThe lock works: this key can't add stadiums or releases without the Admin role, and can't add visits at all.")
 }
 
 // MARK: - Start

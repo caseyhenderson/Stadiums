@@ -28,7 +28,7 @@ struct SavedVisits: Codable, Equatable {
         return result
     }
 
-    private static func latest(_ mine: Set<Int>, _ myDates: [Int: Date], _ theirs: Set<Int>, _ theirDates: [Int: Date]) -> Set<Int> {
+    static func latest(_ mine: Set<Int>, _ myDates: [Int: Date], _ theirs: Set<Int>, _ theirDates: [Int: Date]) -> Set<Int> {
         mine.union(theirs).filter { id in
             let (myDate, theirDate) = (myDates[id] ?? .distantPast, theirDates[id] ?? .distantPast)
             return myDate == theirDate || (myDate > theirDate ? mine : theirs).contains(id)

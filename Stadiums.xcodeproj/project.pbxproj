@@ -202,6 +202,11 @@
 		9A5C1D112EFE000100C10D01 /* MainTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D102EFE000100C10D01 /* MainTabs.swift */; };
 		9A5C1D132EFE000100C10D01 /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D122EFE000100C10D01 /* Journal.swift */; };
 		9A5C1D152EFE000100C10D01 /* VisitPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D142EFE000100C10D01 /* VisitPhotos.swift */; };
+		9A5C1D172EFE000100C10D01 /* LogMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D162EFE000100C10D01 /* LogMerge.swift */; };
+		9A5C1D192EFE000100C10D01 /* LogSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D182EFE000100C10D01 /* LogSyncTests.swift */; };
+		9A5C1D1B2EFE000100C10D01 /* LogSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D1A2EFE000100C10D01 /* LogSync.swift */; };
+		9A5C1D1D2EFE000100C10D01 /* CloudKitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D1C2EFE000100C10D01 /* CloudKitLog.swift */; };
+		9A5C1D1F2EFE000100C10D01 /* CloudSyncViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D1E2EFE000100C10D01 /* CloudSyncViews.swift */; };
 		9A5E545B24F946530012EA03 /* holker.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545A24F946530012EA03 /* holker.jpg */; };
 		9A5E545D24F948760012EA03 /* harrogate.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9A5E545C24F948760012EA03 /* harrogate.jpg */; };
 		9A5F837724C73E8F009597D3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5F837624C73E8F009597D3 /* ContentView.swift */; };
@@ -494,6 +499,11 @@
 		9A5C1D102EFE000100C10D01 /* MainTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabs.swift; sourceTree = "<group>"; };
 		9A5C1D122EFE000100C10D01 /* Journal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		9A5C1D142EFE000100C10D01 /* VisitPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitPhotos.swift; sourceTree = "<group>"; };
+		9A5C1D162EFE000100C10D01 /* LogMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogMerge.swift; sourceTree = "<group>"; };
+		9A5C1D182EFE000100C10D01 /* LogSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogSyncTests.swift; sourceTree = "<group>"; };
+		9A5C1D1A2EFE000100C10D01 /* LogSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogSync.swift; sourceTree = "<group>"; };
+		9A5C1D1C2EFE000100C10D01 /* CloudKitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitLog.swift; sourceTree = "<group>"; };
+		9A5C1D1E2EFE000100C10D01 /* CloudSyncViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncViews.swift; sourceTree = "<group>"; };
 		9A5E545A24F946530012EA03 /* holker.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = holker.jpg; sourceTree = "<group>"; };
 		9A5E545C24F948760012EA03 /* harrogate.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harrogate.jpg; sourceTree = "<group>"; };
 		9A5F836524C73E8E009597D3 /* WatchStadiums.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchStadiums.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -718,6 +728,7 @@
 				9A5C1D2E2EFE000100C10D01 /* VisitTicketTests.swift */,
 				9A5C1D2A2EFE000100C10D01 /* VisitTextTests.swift */,
 				9A35C5012435EB7300580C20 /* StadiumsTests.swift */,
+				9A5C1D182EFE000100C10D01 /* LogSyncTests.swift */,
 				9A5C1D242EFE000100C10D01 /* CheckInTests.swift */,
 				9A5C1D3C2EFE000100C10D01 /* WidgetTests.swift */,
 				9A5C1D322EFE000100C10D01 /* PastVisitTests.swift */,
@@ -747,6 +758,9 @@
 				9A5C1D042EFE000100C10D01 /* CloudKitStadiums.swift */,
 				9A5C1D072EFE000100C10D01 /* VisitSync.swift */,
 				9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */,
+				9A5C1D162EFE000100C10D01 /* LogMerge.swift */,
+				9A5C1D1A2EFE000100C10D01 /* LogSync.swift */,
+				9A5C1D1C2EFE000100C10D01 /* CloudKitLog.swift */,
 				9A5C1D202EFE000100C10D01 /* CheckIn.swift */,
 				9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */,
 				9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */,
@@ -947,6 +961,7 @@
 			children = (
 				9A8476EE24C7079500EB824F /* FanProfileHost.swift */,
 				9A8476F024C707C900EB824F /* FanProfileSummary.swift */,
+				9A5C1D1E2EFE000100C10D01 /* CloudSyncViews.swift */,
 				9A8476F224C708FC00EB824F /* ProfileEditor.swift */,
 			);
 			path = FanProfile;
@@ -1431,6 +1446,9 @@
 				9A5C1D052EFE000100C10D01 /* CloudKitStadiums.swift in Sources */,
 				9A5C1D082EFE000100C10D01 /* VisitSync.swift in Sources */,
 				9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */,
+				9A5C1D172EFE000100C10D01 /* LogMerge.swift in Sources */,
+				9A5C1D1B2EFE000100C10D01 /* LogSync.swift in Sources */,
+				9A5C1D1D2EFE000100C10D01 /* CloudKitLog.swift in Sources */,
 				9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */,
 				9A5C1D392EFE000100C10D01 /* WidgetSnapshot.swift in Sources */,
 				9A5C1D3B2EFE000100C10D01 /* WidgetUpdater.swift in Sources */,
@@ -1463,6 +1481,7 @@
 				9A35C4EF2435EB7100580C20 /* StadiumDetail.swift in Sources */,
 				9A8476EF24C7079500EB824F /* FanProfileHost.swift in Sources */,
 				9A8476F124C707C900EB824F /* FanProfileSummary.swift in Sources */,
+				9A5C1D1F2EFE000100C10D01 /* CloudSyncViews.swift in Sources */,
 				9A35C5442436592E00580C20 /* UserData.swift in Sources */,
 				9A5F839B24C7443C009597D3 /* RotatedBadgeSymbol.swift in Sources */,
 				9A35C5202435F39000580C20 /* Stadium.swift in Sources */,
@@ -1476,6 +1495,7 @@
 				9A5C1D2F2EFE000100C10D01 /* VisitTicketTests.swift in Sources */,
 				9A5C1D2B2EFE000100C10D01 /* VisitTextTests.swift in Sources */,
 				9A35C5022435EB7300580C20 /* StadiumsTests.swift in Sources */,
+				9A5C1D192EFE000100C10D01 /* LogSyncTests.swift in Sources */,
 				9A5C1D252EFE000100C10D01 /* CheckInTests.swift in Sources */,
 				9A5C1D3D2EFE000100C10D01 /* WidgetTests.swift in Sources */,
 				9A5C1D332EFE000100C10D01 /* PastVisitTests.swift in Sources */,
