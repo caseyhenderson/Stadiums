@@ -30,6 +30,15 @@ final class WidgetUpdater {
             // This is called just before the change, so wait for it.
             Task { @MainActor in self?.update() }
         }
+        save(snapshot)
+    }
+
+    /// Saves the latest without waiting to notice a change, for when the app is about to be suspended.
+    func saveNow() {
+        save(WidgetSnapshot(userData, memories: memories()))
+    }
+
+    private func save(_ snapshot: WidgetSnapshot) {
         guard snapshot != saved, let file, (try? snapshot.save(to: file)) != nil else { return }
         saved = snapshot
         reload()

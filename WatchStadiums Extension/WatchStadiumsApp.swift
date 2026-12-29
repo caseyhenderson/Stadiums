@@ -26,6 +26,11 @@ struct WatchStadiumsApp: App {
                     if phase == .active { updateStadiums() }
                 }
         }
+        // The system opens the app in the background when the iPhone sends visits, and suspends it when this ends.
+        .backgroundTask(.watchConnectivity) {
+            await visitSync.finishReceiving()
+            await widgetUpdater.saveNow()
+        }
     }
 
     /// Swaps in newer stadiums, if there are any.

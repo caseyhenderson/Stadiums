@@ -62,6 +62,19 @@ final class WidgetTests: XCTestCase {
         withExtendedLifetime(updater) {}
     }
 
+    func testSavingNowDoesntWaitOrReloadTwice() async throws {
+        let userData = makeUserData()
+        var reloads = 0
+        let updater = WidgetUpdater(userData: userData, file: file) { reloads += 1 }
+        userData.setVisited(true, stadiumID: userData.stadiums[0].id)
+        updater.saveNow()
+        XCTAssertEqual(WidgetSnapshot.load(from: file)?.all.visited, 1)
+        XCTAssertEqual(reloads, 2)
+        // The change is then noticed in the usual way, with nothing new to save.
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(reloads, 2)
+    }
+
     /// Widgets don't include `Stadium`, so they name the leagues themselves.
     func testWidgetsOfferEveryLeague() {
         XCTAssertEqual(WidgetLeague.allCases.compactMap(\.league), Stadium.Category.allCases.map(\.rawValue))
