@@ -66,6 +66,23 @@ final class VisitSync: NSObject {
         try? WCSession.default.updateApplicationContext(context)
     }
 
+    #if os(watchOS)
+    /// Waits for anything the system opened the app to deliver, then saves it. The app may be suspended straight after.
+    func finishReceiving() async {
+        let session = WCSession.default
+        // Gives up after five seconds. Whatever is left arrives the next time the app opens.
+        for _ in 0..<50 where session.activationState != .activated || session.hasContentPending {
+            guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
+        }
+        // The usual delivery may still be waiting its turn. Reading the same message twice does no harm.
+        receive(session.receivedApplicationContext)
+    }
+    #endif
+
+    private func receive(_ context: [String: Any]) {
+        receive(context[Self.key] as? Data, detailed: context[Self.detailedKey] as? [Int])
+    }
+
     private func receive(_ data: Data?, detailed: [Int]?) {
         #if os(watchOS)
         if let detailed { userData.setDetailedIDs(Set(detailed)) }
