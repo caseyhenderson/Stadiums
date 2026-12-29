@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import SwiftData
 
@@ -7,10 +8,14 @@ struct StadiumsApp: App {
     @State private var stadiumAlerts: StadiumAlerts
     private let repository: StadiumRepository
     private let visitSync: VisitSync
+    private let widgetUpdater: WidgetUpdater
     /// Empty if the log can't be opened. Visited stadiums are still shown, as they're saved separately.
     @State private var visitLog: VisitLog?
     /// Empty if there's no log to sync.
     @State private var cloudLog: CloudKitLog?
+    @State private var alertTaps: AlertTaps
+    /// Empty if there's no log, as badges come from its visits.
+    @State private var achievements: Achievements?
 
     init() {
         let repository = StadiumRepository(source: CloudKitStadiums())
@@ -25,7 +30,26 @@ struct StadiumsApp: App {
         let cloudLog = visitLog.map { Self.makeCloudLog(log: $0, userData: userData) }
         _cloudLog = State(initialValue: cloudLog)
         Task { await cloudLog?.start() }
-        _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums))
+        _achievements = State(initialValue: visitLog.map {
+            Achievements(userData: userData, log: $0, defaults: Self.usesTemporaryVisitLog ? nil : .standard)
+        })
+
+        // After the log, which can change what's marked as visited.
+        widgetUpdater = WidgetUpdater(userData: userData) { visitLog?.memories(in: userData.stadiums) ?? [] }
+
+        // Also here because the system opens the app in the background when a button on an alert is pressed.
+        let checkIn = CheckIn(userData: userData, log: visitLog)
+        // For `LogVisitIntent`, which the system creates itself.
+        AppDependencyManager.shared.add(dependency: userData)
+        AppDependencyManager.shared.add(dependency: checkIn)
+        let alertTaps = AlertTaps()
+        _alertTaps = State(initialValue: alertTaps)
+        let scheduler = SystemAlertScheduler()
+        scheduler.onAction = { action in
+            if case .open(let stadiumID) = action { alertTaps.stadiumID = stadiumID }
+            return checkIn.answer(action)
+        }
+        _stadiumAlerts = State(initialValue: StadiumAlerts(stadiums: repository.stadiums, scheduler: scheduler))
     }
 
     var body: some Scene {
@@ -35,9 +59,13 @@ struct StadiumsApp: App {
                 .environment(stadiumAlerts)
                 .environment(visitLog)
                 .environment(cloudLog)
+                .environment(alertTaps)
+                .environment(achievements)
                 .onAppear {
                     startAlerts()
                     updateStadiums()
+                    // Tells Siri the stadium names it can listen for.
+                    StadiumsShortcuts.updateAppShortcutParameters()
                 }
                 .onChange(of: userData.wantToVisitIDs) {
                     stadiumAlerts.setWantToVisit(userData.wantToVisit)
@@ -54,14 +82,20 @@ struct StadiumsApp: App {
         }
     }
 
-    private static func makeVisitLog(userData: UserData) -> VisitLog? {
+    /// The UI tests replace the saved visits for one run, so they mustn't touch the real log or badges.
+    private static var usesTemporaryVisitLog: Bool {
         #if DEBUG
-        // The UI tests replace the saved visits for one run, so they mustn't touch the real log.
-        if UserDefaults.standard.bool(forKey: "usesTemporaryVisitLog") {
+        UserDefaults.standard.bool(forKey: "usesTemporaryVisitLog")
+        #else
+        false
+        #endif
+    }
+
+    private static func makeVisitLog(userData: UserData) -> VisitLog? {
+        if usesTemporaryVisitLog {
             return try? VisitLog(userData: userData,
                                  configuration: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         }
-        #endif
         return try? VisitLog(userData: userData)
     }
 
@@ -87,6 +121,7 @@ struct StadiumsApp: App {
             if await repository.update() {
                 userData.setStadiums(repository.stadiums)
                 stadiumAlerts.setStadiums(userData.stadiums, wantToVisit: userData.wantToVisit)
+                StadiumsShortcuts.updateAppShortcutParameters()
             }
             await repository.downloadPhotos()
         }

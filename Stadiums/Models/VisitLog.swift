@@ -76,8 +76,8 @@ struct VisitDetails: Equatable {
     var note = ""
     var photos: [DraftPhoto] = []
 
-    init(newVisitTo stadium: Stadium) {
-        date = .now
+    init(newVisitTo stadium: Stadium, on date: Date? = .now) {
+        self.date = date
         homeTeam = stadium.homeTeam
     }
 
@@ -90,6 +90,21 @@ struct VisitDetails: Equatable {
         companions = visit.companions
         note = visit.note
         photos = visit.sortedPhotos.compactMap { photo in photo.data.map { DraftPhoto(id: photo.id, data: $0) } }
+    }
+
+    /// Puts back whatever was filled in and hasn't been edited since.
+    func undoing(from before: VisitDetails, to after: VisitDetails) -> VisitDetails {
+        var details = self
+        if date == after.date { details.date = before.date }
+        if homeTeam == after.homeTeam { details.homeTeam = before.homeTeam }
+        if awayTeam == after.awayTeam { details.awayTeam = before.awayTeam }
+        // A score is only useful whole.
+        if (homeScore, awayScore) == (after.homeScore, after.awayScore) {
+            (details.homeScore, details.awayScore) = (before.homeScore, before.awayScore)
+        }
+        if companions == after.companions { details.companions = before.companions }
+        if note == after.note { details.note = before.note }
+        return details
     }
 }
 
@@ -171,6 +186,44 @@ final class VisitLog {
         // If this fails the stadium is still marked, and the visit is added at the next launch.
         try? save()
         userData.setVisited(true, stadiumID: stadiumID)
+    }
+
+    /// Adds a visit to fill in later. Returns nil if there's already one for that day.
+    func addQuickVisit(stadiumID: Int, on date: Date) throws -> Visit? {
+        let isLogged = visits(to: stadiumID).contains { visit in
+            visit.date.map { Calendar.current.isDate($0, inSameDayAs: date) } ?? false
+        }
+        guard !isLogged else { return nil }
+        let visit = Visit(stadiumID: stadiumID, date: date, isQuick: true)
+        context.insert(visit)
+        try save()
+        userData.setVisited(true, stadiumID: stadiumID)
+        return visit
+    }
+
+    /// Every ground and day in the log, to compare with `PastVisit.id`.
+    var loggedDays: Set<String> {
+        Set(visits.compactMap { visit in
+            visit.date.map { PastVisit.id(stadiumID: visit.stadiumID, day: PastVisitFinder.day(of: $0, in: .current)) }
+        })
+    }
+
+    /// Adds visits found in the photo library, to fill in later.
+    ///
+    /// A stadium marked as visited with no date gets the earliest one, instead of a second visit.
+    func addPastVisits(_ found: [PastVisit]) throws {
+        let logged = loggedDays
+        for (stadiumID, days) in Dictionary(grouping: found.filter { !logged.contains($0.id) }, by: \.stadiumID) {
+            var days = days.sorted { $0.day < $1.day }
+            if let undated = visits(to: stadiumID).first(where: { $0.isQuick && $0.date == nil }) {
+                undated.date = days.removeFirst().date
+                undated.changed = .now
+            }
+            for day in days { context.insert(Visit(stadiumID: stadiumID, date: day.date, isQuick: true)) }
+        }
+        try save()
+        // Marking a stadium takes it off Want to visit. If it's already visited, it's there for a return trip, so it stays.
+        for id in Set(found.map(\.stadiumID)).subtracting(userData.favouriteIDs) { userData.setVisited(true, stadiumID: id) }
     }
 
     /// Deletes every visit to a stadium, so it no longer counts as visited.

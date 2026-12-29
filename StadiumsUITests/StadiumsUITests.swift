@@ -26,8 +26,8 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Premier League, 2 of 20"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["International, 1 of 1"].exists)
         XCTAssertTrue(app.staticTexts["EFL Championship, 0 of 24"].exists)
-        XCTAssertTrue(app.staticTexts["Badge for The Journey Begins (1+ Stadiums)."].exists)
-        XCTAssertTrue(app.staticTexts["Badge for International Icon! (All International Venues) 🏆."].exists)
+        XCTAssertTrue(app.buttons["Badge for The Journey Begins, 1 ground"].exists)
+        XCTAssertTrue(app.buttons["Badge for International Icon!, Every International ground"].exists)
     }
 
     func testVisitedListShowsOnlyVisitedStadiums() {
@@ -226,6 +226,125 @@ class StadiumsUITests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
+    private func findPastVisits(photos: String, favourites: [Int] = []) {
+        launch(favourites: favourites, photos: photos)
+        app.buttons["Journal"].firstMatch.tap()
+        tap(app.buttons["Find past visits"])
+    }
+
+    private func pastVisit(_ text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    func testFindingAndAddingPastVisits() {
+        findPastVisits(photos: "all")
+        let anfield = pastVisit("12 March 2022"), deanCourt = pastVisit("1 April 2023")
+        XCTAssertTrue(anfield.waitForExistence(timeout: 10))
+        XCTAssertTrue(anfield.label.contains("Anfield") && anfield.label.contains("3 photos"), anfield.label)
+        XCTAssertFalse(app.buttons["Add visits"].isEnabled, "Nothing is chosen for them")
+        XCTAssertFalse(app.buttons["Choose more photos"].exists)
+
+        deanCourt.swipeLeft()
+        tap(app.buttons["Not a visit"])
+        XCTAssertTrue(deanCourt.waitForNonExistence(timeout: 5))
+        anfield.tap()
+        XCTAssertTrue(anfield.isSelected)
+        reveal(app.staticTexts["You've taken photos near these grounds on many days, so some may not be visits."])
+        app.buttons["Add visits"].tap()
+
+        XCTAssertTrue(pastVisit("12 March 2022").waitForExistence(timeout: 5), "It's in the journal")
+        XCTAssertFalse(pastVisit("1 April 2023").exists)
+        tap(app.buttons["Find past visits"])
+        XCTAssertTrue(pastVisit("June 2021").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS '3 photos'")).firstMatch.exists, "Already logged")
+        XCTAssertFalse(pastVisit("1 April 2023").exists, "Still hidden")
+        app.buttons["Cancel"].tap()
+    }
+
+    func testFindingPastVisitsWithSomePhotos() {
+        findPastVisits(photos: "some")
+        XCTAssertTrue(app.buttons["Choose more photos"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Only the photos you've chosen to share were searched."].exists)
+        XCTAssertTrue(pastVisit("12 March 2022").exists)
+    }
+
+    func testFindingPastVisitsWithoutPhotos() {
+        findPastVisits(photos: "refused")
+        XCTAssertTrue(app.staticTexts["Stadiums can't see your photos"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        app.terminate()
+        findPastVisits(photos: "none", favourites: [1083])
+        XCTAssertTrue(app.staticTexts["No past visits found"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Add visits"].exists)
+    }
+
+    func testFillingInTheFormWithAppleIntelligence() {
+        launch(favourites: [], reader: "pretend")
+        checkFillingIn(expectedPerson: "Pretend")
+    }
+
+    func testFillingInTheFormWithoutAppleIntelligence() {
+        launch(favourites: [])
+        checkFillingIn(expectedPerson: "Dad")
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Enable Notifications"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches.matching(appleIntelligence).count, 0, "There's nothing to choose without it")
+    }
+
+    func testTurningAppleIntelligenceOff() {
+        launch(favourites: [], reader: "pretend")
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        let toggle = app.switches.matching(appleIntelligence).firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1", "On unless someone turns it off")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Stadiums"].firstMatch.tap()
+        checkFillingIn(expectedPerson: "Dad")
+    }
+
+    /// The simulator's sample photos have no match on them.
+    func testAPictureThatIsNotATicketChangesNothing() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        tap(app.buttons["Read a photo of a ticket"])
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 20))
+        photo.tap()
+        XCTAssertTrue(app.staticTexts["No match was found on that picture. You can use the fields below."].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["Remove photo 1"].exists, "The picture isn't added to the visit")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Log a visit"].waitForExistence(timeout: 5), "Nothing changed, so there's nothing to discard")
+    }
+
+    private let appleIntelligence = NSPredicate(format: "label BEGINSWITH 'Use Apple Intelligence'")
+
+    /// "Pretend" comes only from the pretend model, and "Dad" only from the app's own rules.
+    private func checkFillingIn(expectedPerson: String) {
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        let description = app.descendants(matching: .any)["description"].firstMatch
+        XCTAssertTrue(description.waitForExistence(timeout: 5))
+        XCTAssertEqual(description.label, "Describe your day")
+        XCTAssertFalse(app.buttons["Fill in the form"].isEnabled)
+        description.tap()
+        description.typeText("Beat Everton 2-1 with Dad, no need to pretend")
+        waitForKeyboardToSettle()
+        app.buttons["Fill in the form"].tap()
+        XCTAssertTrue(app.staticTexts["The marked fields are filled in. Check them before you save."].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Away team"].value as? String, "Everton")
+        reveal(app.textFields["Who you went with"])
+        XCTAssertEqual((app.textFields["Who you went with"].value as? String)?.capitalized, expectedPerson)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 2–1 Everton'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testJournalShowsSearchesFiltersAndOpensVisits() {
         launch(favourites: [])
         app.buttons["Journal"].firstMatch.tap()
@@ -354,8 +473,9 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Favourite club: Fulham"].waitForExistence(timeout: 5))
     }
 
-    /// Turns notifications on, travels to Anfield with the app closed, then turns them off again.
-    func testArrivingAtAStadiumSendsAnAlert() {
+    /// Turns notifications on, travels to Anfield with the app closed and logs the visit from the alert. Then opens
+    /// Anfield from the reply, and turns notifications off again.
+    func testArrivingAtAStadiumSendsAnAlertThatLogsTheVisit() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.resetAuthorizationStatus(for: .location)
         travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
@@ -380,10 +500,21 @@ class StadiumsUITests: XCTestCase {
         let alert = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "near Anfield")).firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 90))
+        alert.press(forDuration: 1.5)
+        let logVisit = springboard.buttons["Log Visit"]
+        XCTAssertTrue(logVisit.waitForExistence(timeout: 5))
+        logVisit.tap()
+        let reply = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Visit to Anfield logged")).firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 10))
+        reply.tap()
+        XCTAssertTrue(app.staticTexts["Anfield"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Anfield'")).firstMatch.waitForExistence(timeout: 5))
         // The banner would cover the Edit button.
-        XCTAssertTrue(alert.waitForNonExistence(timeout: 20))
-
-        app.activate()
+        XCTAssertTrue(reply.waitForNonExistence(timeout: 20))
+        app.buttons["Profile"].firstMatch.tap()
         toggleNotifications()
         XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
     }
@@ -398,6 +529,92 @@ class StadiumsUITests: XCTestCase {
         featured.tap()
         tap(app.buttons["Log a visit"])
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+    }
+
+    func testPlanningAnAwayDay() {
+        launch(favourites: [])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Grounds nearby"])
+        XCTAssertTrue(app.staticTexts["Within 50 miles of Anfield"].waitForExistence(timeout: 5))
+        let add = app.buttons["Add Old Trafford to Want to visit"]
+        reveal(add)
+        add.tap()
+        XCTAssertTrue(app.buttons["Remove Old Trafford from Want to visit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Directions to Old Trafford"].exists)
+
+        app.buttons["Map"].firstMatch.tap()
+        tap(app.buttons["Plan an away day"])
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Plymouth")
+        // The town, which comes before its ground.
+        app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Within 50 miles of Plymouth"].waitForExistence(timeout: 5))
+
+        app.buttons["Profile"].firstMatch.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grounds nearby'")).firstMatch)
+        tap(app.buttons["100 miles"].firstMatch)
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Map"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Within 100 miles of Plymouth"].waitForExistence(timeout: 5))
+    }
+
+    /// Marks a tenth ground, opens its badge from the message, then sets a home town to count miles.
+    func testEarningABadgeAndSettingAHomeTown() {
+        launch(favourites: [1002, 1076, 1003, 1060, 1005, 1006, 1008, 1009, 1010])
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Mark as visited"])
+        let message = app.buttons["New badge: Home and Away"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        message.tap()
+        XCTAssertTrue(app.staticTexts["Home and Away"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Share badge"].waitForExistence(timeout: 5))
+        XCTAssertFalse(message.exists)
+        app.navigationBars.buttons.firstMatch.tap()
+
+        app.buttons["Edit"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Home town'")).firstMatch)
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Plymouth")
+        waitForKeyboardToSettle()
+        app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Use my club's ground instead"].waitForExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All badges'")).firstMatch)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'straight line from Plymouth'")).firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons["Follow You Anywhere, 1,000 miles"])
+        XCTAssertTrue(app.staticTexts["Follow You Anywhere"].waitForExistence(timeout: 5))
+    }
+
+    func testSeasonRecap() {
+        launch(favourites: [1002])
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wembley'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Season recap"].exists, "Its only visit has no date")
+
+        app.buttons["Stadiums"].firstMatch.tap()
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        type("York City", into: "Away team")
+        type("4", into: "Home score")
+        type("1", into: "Away score")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+
+        app.buttons["Journal"].firstMatch.tap()
+        tap(app.buttons["Season recap"])
+        // Each number is read together with its label.
+        let win = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Liverpool 4–1 York City'")).firstMatch
+        XCTAssertTrue(win.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1 visit has no date, so it isn't in any season."].exists)
+        reveal(app.buttons["Share picture"])
     }
 
     // MARK: - Helpers
@@ -420,6 +637,18 @@ class StadiumsUITests: XCTestCase {
     private func scroll(from start: CGFloat, to end: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+    }
+
+    /// Typing in a test counts as a physical keyboard, so an iPad hides its own, then slides it back up to two seconds later.
+    /// A tap during that slide is lost.
+    private func waitForKeyboardToSettle() {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 5) else { return }
+        var last = CGRect.zero
+        for _ in 0..<20 where keyboard.exists && keyboard.frame != last {
+            last = keyboard.frame
+            Thread.sleep(forTimeInterval: 0.5)
+        }
     }
 
     private func type(_ text: String, into field: String) {
@@ -458,12 +687,16 @@ class StadiumsUITests: XCTestCase {
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    private func launch(favourites: [Int], wantToVisit: [Int] = [], asksAboutICloud: Bool = false) {
+    /// `photos` chooses the made-up library. `reader` is "pretend", or "none" as on a device without Apple Intelligence.
+    private func launch(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none", reader: String = "none",
+                        asksAboutICloud: Bool = false) {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES",
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
+                               "-pretendPhotos", photos,
+                               "-awayDayMiles", "50",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         // Not now, so the question only appears in its own test.

@@ -3,6 +3,7 @@ import SwiftUI
 struct FanProfileSummary: View {
     @Environment(UserData.self) var userData
     @Environment(StadiumAlerts.self) var stadiumAlerts
+    @Environment(Achievements.self) private var achievements: Achievements?
     var profile: Profile
     
     private var leagueProgress: [LeagueProgress] {
@@ -40,39 +41,42 @@ struct FanProfileSummary: View {
 
                 CloudSyncSection()
 
-                // Overall Progress Section
-                VStack(alignment: .leading) {
-                    Text("Overall Progress")
-                        .font(.headline)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal)
-                    
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 15) {
-                            viewEvaluator(numberOfFavs: userData.favourites.count, total: userData.stadiums.count)
+                // Achievements Section
+                if let achievements {
+                    VStack(alignment: .leading) {
+                        Text("Achievements")
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.horizontal)
+
+                        if achievements.earnedBadges.isEmpty {
+                            Text("Mark a ground as visited to earn your first badge.").padding(.horizontal)
+                        } else {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(alignment: .top, spacing: 15) {
+                                    ForEach(achievements.earnedBadges.prefix(5)) { badge in
+                                        NavigationLink(value: AchievementLink.badge(badge.id)) { StadBadge(badge: badge) }
+                                            .buttonStyle(.plain)
+                                    }
+                                }
+                                .padding()
+                            }
                         }
-                        .padding()
+
+                        NavigationLink(value: AchievementLink.all) {
+                            Label("All badges, \(achievements.earnedBadges.count) of \(achievements.all.count) earned", systemImage: "medal")
+                        }
+                        .buttonStyle(.bordered)
+                        .padding(.horizontal)
                     }
                 }
-                
+
                 // League Progress Section
                 VStack(alignment: .leading, spacing: 5) {
                     Text("League Progress")
                         .font(.headline)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal)
-                    
-                    // League Completion Badges
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 15) {
-                            ForEach(leagueProgress, id: \.category) { progress in
-                                if progress.isComplete {
-                                    StadBadge(name: getLeagueCompletionBadge(for: progress.category))
-                                }
-                            }
-                        }
-                        .padding()
-                    }
                     
                     // League Progress Bars
                     VStack(spacing: 15) {
@@ -115,39 +119,6 @@ struct FanProfileSummary: View {
             return .orange
         case .international:
             return .red
-        }
-    }
-    
-    private func getLeagueCompletionBadge(for category: Stadium.Category) -> String {
-        switch category {
-        case .premierleague:
-            return "Premier Collector! (All Premier League Stadiums) 🏆"
-        case .championship:
-            return "Championship Champion! (All Championship Stadiums) 🏆"
-        case .leagueone:
-            return "League One Legend! (All League One Stadiums) 🏆"
-        case .leaguetwo:
-            return "League Two Leader! (All League Two Stadiums) 🏆"
-        case .international:
-            return "International Icon! (All International Venues) 🏆"
-        }
-    }
-    
-    func viewEvaluator(numberOfFavs: Int, total: Int) -> AnyView {
-        if total > 0 && numberOfFavs == total { return AnyView(StadBadge(name: "Champion! All Stadiums complete!")) }
-        switch numberOfFavs {
-        case 0: return AnyView(StadBadge(name: "Getting started!"))
-        case 1...9: return AnyView(StadBadge(name: "The Journey Begins (1+ Stadiums)"))
-        case 10...19: return AnyView(StadBadge(name: "Home and Away (10+ Stadiums)"))
-        case 20...29: return AnyView(StadBadge(name: "Twenty's Plenty! (20+ Stadiums)"))
-        case 30...39: return AnyView(StadBadge(name: "Groundhopper (30+ Stadiums)!"))
-        case 40...49: return AnyView(StadBadge(name: "Seasoned Away Fan (40+ Stadiums)"))
-        case 50...59: return AnyView(StadBadge(name: "This is Why We Follow (50+ Stadiums)"))
-        case 60...69: return AnyView(StadBadge(name: "Up and Down the Land (60+ Stadiums)"))
-        case 70...79: return AnyView(StadBadge(name: "Let's All Have a Disco (70+ Stadiums)"))
-        case 80...89: return AnyView(StadBadge(name: "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"))
-        case 90...: return AnyView(StadBadge(name: "Everywhere We Go! (90+ Stadiums!)"))
-        default: return AnyView(StadBadge(name: "Achievement in progress."))
         }
     }
 }

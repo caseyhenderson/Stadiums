@@ -7,6 +7,7 @@ struct Journal: View {
     @State private var searchText = ""
     /// The key of the chosen team. Empty shows them all.
     @State private var team = ""
+    @State private var isFindingPastVisits = false
 
     var body: some View {
         NavigationStack {
@@ -16,8 +17,9 @@ struct Journal: View {
                         ContentUnavailableView {
                             Label("No visits yet", systemImage: "book")
                         } description: {
-                            Text("Open a stadium and log a visit to start your journal.")
+                            Text("Open a stadium and log a visit to start your journal, or look for past visits in your photos.")
                         } actions: {
+                            Button("Find past visits") { isFindingPastVisits = true }
                             // Here too, as someone with a new device has nothing in their journal until they turn it on.
                             CloudSyncQuestion()
                         }
@@ -31,6 +33,10 @@ struct Journal: View {
             }
             .navigationTitle("Journal")
             .opensStadiumsAndVisits()
+            .sheet(isPresented: $isFindingPastVisits) {
+                if let visitLog { PastVisitsView(visitLog: visitLog) }
+            }
+            .navigationDestination(for: RecapLink.self) { _ in SeasonRecapView() }
         }
     }
 
@@ -45,6 +51,10 @@ struct Journal: View {
         }
         return List {
             if searchText.isEmpty { CloudSyncQuestion() }
+            // Out of the way while someone is looking for a visit.
+            if searchText.isEmpty, chosenTeam.isEmpty, visits.contains(where: { $0.date != nil }) {
+                NavigationLink(value: RecapLink()) { Label("Season recap", systemImage: "chart.bar.fill") }
+            }
             ForEach(Visit.seasons(in: shown), id: \.name) { season in
                 Section(season.name) {
                     ForEach(season.visits) { visit in
@@ -60,6 +70,7 @@ struct Journal: View {
         }
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Stadium, team, person or note")
         .toolbar {
+            Button { isFindingPastVisits = true } label: { Label("Find past visits", systemImage: "photo.on.rectangle.angled") }
             if !teams.isEmpty {
                 Menu {
                     Picker("Team", selection: $team) {

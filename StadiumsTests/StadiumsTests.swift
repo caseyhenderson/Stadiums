@@ -1107,33 +1107,10 @@ class FavouriteClubTests: XCTestCase {
     ]
 }
 
-// MARK: - Badges and league progress
+// MARK: - League progress
 
 @MainActor
 class ProgressTests: XCTestCase {
-
-    func testBadgeThresholds() {
-        let expected: [(ClosedRange<Int>, String)] = [
-            (0...0, "Getting started!"),
-            (1...9, "The Journey Begins (1+ Stadiums)"),
-            (10...19, "Home and Away (10+ Stadiums)"),
-            (20...29, "Twenty's Plenty! (20+ Stadiums)"),
-            (30...39, "Groundhopper (30+ Stadiums)!"),
-            (40...49, "Seasoned Away Fan (40+ Stadiums)"),
-            (50...59, "This is Why We Follow (50+ Stadiums)"),
-            (60...69, "Up and Down the Land (60+ Stadiums)"),
-            (70...79, "Let's All Have a Disco (70+ Stadiums)"),
-            (80...89, "By Far The Greatest Team (The Stadiums App has Ever Seen?) (80+ Stadiums!)"),
-            (90...92, "Everywhere We Go! (90+ Stadiums!)"),
-            (93...93, "Champion! All Stadiums complete!"),
-        ]
-        for (range, name) in expected {
-            for count in range {
-                XCTAssertEqual(badgeName(count), name, "\(count) favourites")
-            }
-        }
-    }
-
     func testLeagueIsCompleteOnlyWhenEveryStadiumIsVisited() {
         XCTAssertFalse(LeagueProgress(category: .leagueone, completed: 23, total: 24).isComplete)
         XCTAssertTrue(LeagueProgress(category: .leagueone, completed: 24, total: 24).isComplete)
@@ -1146,21 +1123,6 @@ class ProgressTests: XCTestCase {
     func testLeagueProgressText() {
         XCTAssertEqual(LeagueProgress(category: .premierleague, completed: 3, total: 20).description,
                        "3 of 20")
-    }
-
-    /// The badge comes back wrapped in `AnyView`, so look inside it for the `StadBadge`.
-    private func badgeName(_ count: Int) -> String? {
-        let summary = FanProfileSummary(profile: .default)
-        return findBadge(in: summary.viewEvaluator(numberOfFavs: count, total: stadiumData.count), depth: 0)?.name
-    }
-
-    private func findBadge(in value: Any, depth: Int) -> StadBadge? {
-        if let badge = value as? StadBadge { return badge }
-        guard depth < 5 else { return nil }
-        for child in Mirror(reflecting: value).children {
-            if let badge = findBadge(in: child.value, depth: depth + 1) { return badge }
-        }
-        return nil
     }
 }
 
