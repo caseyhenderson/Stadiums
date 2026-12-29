@@ -180,6 +180,9 @@
 		9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */; };
 		9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D202EFE000100C10D01 /* CheckIn.swift */; };
 		9A5C1D232EFE000100C10D01 /* LogVisitIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */; };
+		9A5C1D392EFE000100C10D01 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */; };
+		9A5C1D3B2EFE000100C10D01 /* WidgetUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */; };
+		9A5C1D3D2EFE000100C10D01 /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D3C2EFE000100C10D01 /* WidgetTests.swift */; };
 		9A5C1D312EFE000100C10D01 /* PastVisits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D302EFE000100C10D01 /* PastVisits.swift */; };
 		9A5C1D352EFE000100C10D01 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D342EFE000100C10D01 /* PhotoLibrary.swift */; };
 		9A5C1D372EFE000100C10D01 /* PastVisitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D362EFE000100C10D01 /* PastVisitsView.swift */; };
@@ -280,6 +283,22 @@
 		9AF3C0DE2F00000100A1B2C3 /* WatchStadiumsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF3C0DE2F00000200A1B2C3 /* WatchStadiumsUITests.swift */; };
 		9AF4C0DE2F00000200A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */; };
 		9AF4C0DE2F00000300A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */; };
+		9AF5C0DE2F00001000A1B2C3 /* StadiumsWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000100A1B2C3 /* StadiumsWidgets.swift */; };
+		9AF5C0DE2F00001100A1B2C3 /* ProgressWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000200A1B2C3 /* ProgressWidget.swift */; };
+		9AF5C0DE2F00001200A1B2C3 /* ProgressWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000300A1B2C3 /* ProgressWidgetView.swift */; };
+		9AF5C0DE2F00001300A1B2C3 /* WidgetLeague.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000400A1B2C3 /* WidgetLeague.swift */; };
+		9AF5C0DE2F00001400A1B2C3 /* WidgetLeague.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000400A1B2C3 /* WidgetLeague.swift */; };
+		9AF5C0DE2F00001500A1B2C3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */; };
+		9AF5C0DE2F00001600A1B2C3 /* StadiumsWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000700A1B2C3 /* StadiumsWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9AF5C0DE2F00001700A1B2C3 /* StadiumsWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000100A1B2C3 /* StadiumsWidgets.swift */; };
+		9AF5C0DE2F00001800A1B2C3 /* ProgressWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000200A1B2C3 /* ProgressWidget.swift */; };
+		9AF5C0DE2F00001900A1B2C3 /* ProgressWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000300A1B2C3 /* ProgressWidgetView.swift */; };
+		9AF5C0DE2F00001A00A1B2C3 /* WidgetLeague.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000400A1B2C3 /* WidgetLeague.swift */; };
+		9AF5C0DE2F00001B00A1B2C3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */; };
+		9AF5C0DE2F00001C00A1B2C3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */; };
+		9AF5C0DE2F00001D00A1B2C3 /* WidgetUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */; };
+		9AF5C0DE2F00001E00A1B2C3 /* WatchStadiumsWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9AF5C0DE2F00001F00A1B2C3 /* OnThisDayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -311,6 +330,20 @@
 			remoteGlobalIDString = 9A5F836424C73E8E009597D3;
 			remoteInfo = WatchStadiums;
 		};
+		9AF5C0DE2F00002000A1B2C3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9A35C4DF2435EB7100580C20 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9AF5C0DE2F00003000A1B2C3;
+			remoteInfo = StadiumsWidgets;
+		};
+		9AF5C0DE2F00004000A1B2C3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9A35C4DF2435EB7100580C20 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9AF5C0DE2F00005000A1B2C3;
+			remoteInfo = WatchStadiumsWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -323,6 +356,28 @@
 				9A5F838924C73E8F009597D3 /* WatchStadiums.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF5C0DE2F00002100A1B2C3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9AF5C0DE2F00001600A1B2C3 /* StadiumsWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF5C0DE2F00004100A1B2C3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9AF5C0DE2F00001E00A1B2C3 /* WatchStadiumsWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -408,6 +463,9 @@
 		9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
 		9A5C1D202EFE000100C10D01 /* CheckIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckIn.swift; sourceTree = "<group>"; };
 		9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogVisitIntent.swift; sourceTree = "<group>"; };
+		9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetUpdater.swift; sourceTree = "<group>"; };
+		9A5C1D3C2EFE000100C10D01 /* WidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTests.swift; sourceTree = "<group>"; };
 		9A5C1D302EFE000100C10D01 /* PastVisits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastVisits.swift; sourceTree = "<group>"; };
 		9A5C1D342EFE000100C10D01 /* PhotoLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibrary.swift; sourceTree = "<group>"; };
 		9A5C1D362EFE000100C10D01 /* PastVisitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastVisitsView.swift; sourceTree = "<group>"; };
@@ -499,6 +557,15 @@
 		9AF3C0DE2F00000200A1B2C3 /* WatchStadiumsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStadiumsUITests.swift; sourceTree = "<group>"; };
 		9AF3C0DE2F00000300A1B2C3 /* WatchStadiumsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WatchStadiumsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AF4C0DE2F00000100A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		9AF5C0DE2F00000100A1B2C3 /* StadiumsWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumsWidgets.swift; sourceTree = "<group>"; };
+		9AF5C0DE2F00000200A1B2C3 /* ProgressWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressWidget.swift; sourceTree = "<group>"; };
+		9AF5C0DE2F00000300A1B2C3 /* ProgressWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressWidgetView.swift; sourceTree = "<group>"; };
+		9AF5C0DE2F00000400A1B2C3 /* WidgetLeague.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLeague.swift; sourceTree = "<group>"; };
+		9AF5C0DE2F00000500A1B2C3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9AF5C0DE2F00000600A1B2C3 /* StadiumsWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StadiumsWidgets.entitlements; sourceTree = "<group>"; };
+		9AF5C0DE2F00000700A1B2C3 /* StadiumsWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StadiumsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WatchStadiumsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnThisDayWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -537,6 +604,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9AF5C0DE2F00002200A1B2C3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF5C0DE2F00004200A1B2C3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -565,6 +646,7 @@
 				9A5F836624C73E8E009597D3 /* WatchStadiums */,
 				9A5F837524C73E8F009597D3 /* WatchStadiums Extension */,
 				9AF3C0DE2F00000600A1B2C3 /* WatchStadiumsUITests */,
+				9AF5C0DE2F00002300A1B2C3 /* StadiumsWidgets */,
 				9A35C4E82435EB7100580C20 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -576,6 +658,8 @@
 				9A35C4FD2435EB7300580C20 /* StadiumsTests.xctest */,
 				9A35C5082435EB7300580C20 /* StadiumsUITests.xctest */,
 				9A5F836524C73E8E009597D3 /* WatchStadiums.app */,
+				9AF5C0DE2F00000700A1B2C3 /* StadiumsWidgets.appex */,
+				9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */,
 				9AF3C0DE2F00000300A1B2C3 /* WatchStadiumsUITests.xctest */,
 			);
 			name = Products;
@@ -617,6 +701,7 @@
 				9A5C1D2A2EFE000100C10D01 /* VisitTextTests.swift */,
 				9A35C5012435EB7300580C20 /* StadiumsTests.swift */,
 				9A5C1D242EFE000100C10D01 /* CheckInTests.swift */,
+				9A5C1D3C2EFE000100C10D01 /* WidgetTests.swift */,
 				9A5C1D322EFE000100C10D01 /* PastVisitTests.swift */,
 				9A35C5032435EB7300580C20 /* Info.plist */,
 			);
@@ -642,6 +727,8 @@
 				9A5C1D072EFE000100C10D01 /* VisitSync.swift */,
 				9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */,
 				9A5C1D202EFE000100C10D01 /* CheckIn.swift */,
+				9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */,
+				9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */,
 				9A5C1D302EFE000100C10D01 /* PastVisits.swift */,
 				9A5C1D342EFE000100C10D01 /* PhotoLibrary.swift */,
 				9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */,
@@ -846,6 +933,20 @@
 			path = WatchStadiumsUITests;
 			sourceTree = "<group>";
 		};
+		9AF5C0DE2F00002300A1B2C3 /* StadiumsWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				9AF5C0DE2F00000100A1B2C3 /* StadiumsWidgets.swift */,
+				9AF5C0DE2F00000200A1B2C3 /* ProgressWidget.swift */,
+				9AF5C0DE2F00000300A1B2C3 /* ProgressWidgetView.swift */,
+				9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */,
+				9AF5C0DE2F00000400A1B2C3 /* WidgetLeague.swift */,
+				9AF5C0DE2F00000500A1B2C3 /* Info.plist */,
+				9AF5C0DE2F00000600A1B2C3 /* StadiumsWidgets.entitlements */,
+			);
+			path = StadiumsWidgets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -857,10 +958,12 @@
 				9A35C4E42435EB7100580C20 /* Frameworks */,
 				9A35C4E52435EB7100580C20 /* Resources */,
 				9A5F838A24C73E8F009597D3 /* Embed Watch Content */,
+				9AF5C0DE2F00002100A1B2C3 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				9AF5C0DE2F00002400A1B2C3 /* PBXTargetDependency */,
 				9A5F838824C73E8F009597D3 /* PBXTargetDependency */,
 			);
 			name = Stadiums;
@@ -911,10 +1014,12 @@
 				9A5F836324C73E8E009597D3 /* Resources */,
 				9A5F836D24C73E8F009597D3 /* Sources */,
 				9A5F836E24C73E8F009597D3 /* Frameworks */,
+				9AF5C0DE2F00004100A1B2C3 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				9AF5C0DE2F00004400A1B2C3 /* PBXTargetDependency */,
 			);
 			name = WatchStadiums;
 			productName = WatchStadiums;
@@ -938,6 +1043,38 @@
 			productName = WatchStadiumsUITests;
 			productReference = 9AF3C0DE2F00000300A1B2C3 /* WatchStadiumsUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		9AF5C0DE2F00003000A1B2C3 /* StadiumsWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9AF5C0DE2F00003100A1B2C3 /* Build configuration list for PBXNativeTarget "StadiumsWidgets" */;
+			buildPhases = (
+				9AF5C0DE2F00002500A1B2C3 /* Sources */,
+				9AF5C0DE2F00002200A1B2C3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StadiumsWidgets;
+			productName = StadiumsWidgets;
+			productReference = 9AF5C0DE2F00000700A1B2C3 /* StadiumsWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9AF5C0DE2F00005000A1B2C3 /* WatchStadiumsWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9AF5C0DE2F00005100A1B2C3 /* Build configuration list for PBXNativeTarget "WatchStadiumsWidgets" */;
+			buildPhases = (
+				9AF5C0DE2F00004500A1B2C3 /* Sources */,
+				9AF5C0DE2F00004200A1B2C3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WatchStadiumsWidgets;
+			productName = WatchStadiumsWidgets;
+			productReference = 9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -968,6 +1105,12 @@
 						CreatedOnToolsVersion = 27.3;
 						TestTargetID = 9A5F836424C73E8E009597D3;
 					};
+					9AF5C0DE2F00003000A1B2C3 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					9AF5C0DE2F00005000A1B2C3 = {
+						CreatedOnToolsVersion = 27.3;
+					};
 				};
 			};
 			buildConfigurationList = 9A35C4E22435EB7100580C20 /* Build configuration list for PBXProject "Stadiums" */;
@@ -988,6 +1131,8 @@
 				9A35C5072435EB7300580C20 /* StadiumsUITests */,
 				9A5F836424C73E8E009597D3 /* WatchStadiums */,
 				9AF3C0DE2F00000700A1B2C3 /* WatchStadiumsUITests */,
+				9AF5C0DE2F00003000A1B2C3 /* StadiumsWidgets */,
+				9AF5C0DE2F00005000A1B2C3 /* WatchStadiumsWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -1260,6 +1405,9 @@
 				9A5C1D082EFE000100C10D01 /* VisitSync.swift in Sources */,
 				9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */,
 				9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */,
+				9A5C1D392EFE000100C10D01 /* WidgetSnapshot.swift in Sources */,
+				9A5C1D3B2EFE000100C10D01 /* WidgetUpdater.swift in Sources */,
+				9AF5C0DE2F00001400A1B2C3 /* WidgetLeague.swift in Sources */,
 				9A5C1D312EFE000100C10D01 /* PastVisits.swift in Sources */,
 				9A5C1D372EFE000100C10D01 /* PastVisitsView.swift in Sources */,
 				9A5C1D352EFE000100C10D01 /* PhotoLibrary.swift in Sources */,
@@ -1296,6 +1444,7 @@
 				9A5C1D2B2EFE000100C10D01 /* VisitTextTests.swift in Sources */,
 				9A35C5022435EB7300580C20 /* StadiumsTests.swift in Sources */,
 				9A5C1D252EFE000100C10D01 /* CheckInTests.swift in Sources */,
+				9A5C1D3D2EFE000100C10D01 /* WidgetTests.swift in Sources */,
 				9A5C1D332EFE000100C10D01 /* PastVisitTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1325,6 +1474,8 @@
 				9A5C1D032EFE000100C10D01 /* StadiumRepository.swift in Sources */,
 				9A5C1D062EFE000100C10D01 /* CloudKitStadiums.swift in Sources */,
 				9A5C1D092EFE000100C10D01 /* VisitSync.swift in Sources */,
+				9AF5C0DE2F00001C00A1B2C3 /* WidgetSnapshot.swift in Sources */,
+				9AF5C0DE2F00001D00A1B2C3 /* WidgetUpdater.swift in Sources */,
 				9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */,
 				9A30351A24D43468007D5086 /* CircleImage.swift in Sources */,
 			);
@@ -1335,6 +1486,31 @@
 			buildActionMask = 2147483647;
 			files = (
 				9AF3C0DE2F00000100A1B2C3 /* WatchStadiumsUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF5C0DE2F00002500A1B2C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9AF5C0DE2F00001000A1B2C3 /* StadiumsWidgets.swift in Sources */,
+				9AF5C0DE2F00001100A1B2C3 /* ProgressWidget.swift in Sources */,
+				9AF5C0DE2F00001200A1B2C3 /* ProgressWidgetView.swift in Sources */,
+				9AF5C0DE2F00001300A1B2C3 /* WidgetLeague.swift in Sources */,
+				9AF5C0DE2F00001F00A1B2C3 /* OnThisDayWidget.swift in Sources */,
+				9AF5C0DE2F00001500A1B2C3 /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF5C0DE2F00004500A1B2C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9AF5C0DE2F00001700A1B2C3 /* StadiumsWidgets.swift in Sources */,
+				9AF5C0DE2F00001800A1B2C3 /* ProgressWidget.swift in Sources */,
+				9AF5C0DE2F00001900A1B2C3 /* ProgressWidgetView.swift in Sources */,
+				9AF5C0DE2F00001A00A1B2C3 /* WidgetLeague.swift in Sources */,
+				9AF5C0DE2F00001B00A1B2C3 /* WidgetSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1360,6 +1536,16 @@
 			isa = PBXTargetDependency;
 			target = 9A5F836424C73E8E009597D3 /* WatchStadiums */;
 			targetProxy = 9AF3C0DE2F00000400A1B2C3 /* PBXContainerItemProxy */;
+		};
+		9AF5C0DE2F00002400A1B2C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9AF5C0DE2F00003000A1B2C3 /* StadiumsWidgets */;
+			targetProxy = 9AF5C0DE2F00002000A1B2C3 /* PBXContainerItemProxy */;
+		};
+		9AF5C0DE2F00004400A1B2C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9AF5C0DE2F00005000A1B2C3 /* WatchStadiumsWidgets */;
+			targetProxy = 9AF5C0DE2F00004000A1B2C3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1705,6 +1891,108 @@
 			};
 			name = Release;
 		};
+		9AF5C0DE2F00003200A1B2C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StadiumsWidgets/StadiumsWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StadiumsWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stadiums;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9AF5C0DE2F00003300A1B2C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StadiumsWidgets/StadiumsWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StadiumsWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stadiums;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9AF5C0DE2F00005200A1B2C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StadiumsWidgets/StadiumsWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StadiumsWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stadiums;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		9AF5C0DE2F00005300A1B2C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StadiumsWidgets/StadiumsWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4VRL73RTDL;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StadiumsWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Stadiums;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = caseyhenderson.Stadiums.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1758,6 +2046,24 @@
 			buildConfigurations = (
 				9AF3C0DE2F00001200A1B2C3 /* Debug */,
 				9AF3C0DE2F00001300A1B2C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9AF5C0DE2F00003100A1B2C3 /* Build configuration list for PBXNativeTarget "StadiumsWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9AF5C0DE2F00003200A1B2C3 /* Debug */,
+				9AF5C0DE2F00003300A1B2C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9AF5C0DE2F00005100A1B2C3 /* Build configuration list for PBXNativeTarget "WatchStadiumsWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9AF5C0DE2F00005200A1B2C3 /* Debug */,
+				9AF5C0DE2F00005300A1B2C3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

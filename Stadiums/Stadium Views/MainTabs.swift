@@ -34,6 +34,14 @@ struct MainTabs: View {
         .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
             if id != nil { tab = .stadiums }
         }
+        // From a widget.
+        .onOpenURL { url in
+            switch url.host() {
+            case "progress": tab = .profile
+            case "journal": tab = .journal
+            default: break
+            }
+        }
     }
 }
 
