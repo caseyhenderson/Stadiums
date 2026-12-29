@@ -8,6 +8,7 @@ struct StadiumsApp: App {
     @State private var stadiumAlerts: StadiumAlerts
     private let repository: StadiumRepository
     private let visitSync: VisitSync
+    private let widgetUpdater: WidgetUpdater
     /// Empty if the log can't be opened. Visited stadiums are still shown, as they're saved separately.
     @State private var visitLog: VisitLog?
     @State private var alertTaps: AlertTaps
@@ -26,6 +27,9 @@ struct StadiumsApp: App {
         _achievements = State(initialValue: visitLog.map {
             Achievements(userData: userData, log: $0, defaults: Self.usesTemporaryVisitLog ? nil : .standard)
         })
+
+        // After the log, which can change what's marked as visited.
+        widgetUpdater = WidgetUpdater(userData: userData) { visitLog?.memories(in: userData.stadiums) ?? [] }
 
         // Also here because the system opens the app in the background when a button on an alert is pressed.
         let checkIn = CheckIn(userData: userData, log: visitLog)
