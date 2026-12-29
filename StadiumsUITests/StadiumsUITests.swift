@@ -572,6 +572,31 @@ class StadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Follow You Anywhere"].waitForExistence(timeout: 5))
     }
 
+    func testSeasonRecap() {
+        launch(favourites: [1002])
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wembley'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Season recap"].exists, "Its only visit has no date")
+
+        app.buttons["Stadiums"].firstMatch.tap()
+        openFullList()
+        app.staticTexts["Anfield (Liverpool F.C.)"].tap()
+        tap(app.buttons["Log a visit"])
+        type("York City", into: "Away team")
+        type("4", into: "Home score")
+        type("1", into: "Away score")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+
+        app.buttons["Journal"].firstMatch.tap()
+        tap(app.buttons["Season recap"])
+        // Each number is read together with its label.
+        let win = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Liverpool 4–1 York City'")).firstMatch
+        XCTAssertTrue(win.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1 visit has no date, so it isn't in any season."].exists)
+        reveal(app.buttons["Share picture"])
+    }
+
     // MARK: - Helpers
 
     /// Scrolls to it first if it's off the screen.
@@ -649,8 +674,8 @@ class StadiumsUITests: XCTestCase {
         }
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
                                "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
-                               "-awayDayMiles", "50",
                                "-pretendPhotos", photos,
+                               "-awayDayMiles", "50",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         app.launch()
