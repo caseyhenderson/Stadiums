@@ -60,7 +60,7 @@ private struct SmallProgress: View {
                     .widgetAccentable()
                 VStack(spacing: 0) {
                     Text(count.visited, format: .number).font(.title.bold())
-                    Text("of \(count.total)").font(.caption).foregroundStyle(.secondary)
+                    Text("of \(count.total)").font(.caption).foregroundStyle(Color.quiet)
                 }
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
@@ -97,7 +97,7 @@ private struct AllLeagues: View {
                         ProgressView(value: league.fraction).tint(league.color).widgetAccentable()
                         Text("\(league.visited) of \(league.total)")
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.quiet)
                             .gridColumnAlignment(.trailing)
                     }
                     .accessibilityElement(children: .ignore)
@@ -173,10 +173,10 @@ extension WidgetSnapshot.Count {
         switch WidgetLeague(rawValue: league ?? "") {
         case .premierLeague: .purple
         case .championship: .blue
-        case .leagueOne: .green
-        case .leagueTwo: .orange
+        case .leagueOne: .pitch
+        case .leagueTwo: .amber
         case .international: .red
-        case .all, nil: .accentColor
+        case .all, nil: .pitch
         }
     }
 }

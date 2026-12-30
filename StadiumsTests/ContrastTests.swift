@@ -13,35 +13,35 @@ class ContrastTests: XCTestCase {
         let front: UIColor
         let back: UIColor
         var minimum = words
-        /// Why it fails today. The test also fails once it's fixed, so this can't be left behind.
-        var knownProblem: String?
     }
 
     /// Words need 4.5:1, or 3:1 when they're large.
     nonisolated private static let words = 4.5
+    /// The app promises more than the rules ask for its quieter words, as they're small.
+    nonisolated private static let quietWords = 6.0
     /// Symbols, and the edges of things that can be tapped.
     nonisolated private static let symbols = 3.0
 
     private let pairs: [Pair] = {
-        let link = UIColor(Color.accentColor)
         let page = UIColor.systemBackground, grouped = UIColor.systemGroupedBackground
         let card = UIColor.secondarySystemGroupedBackground, panel = UIColor.secondarySystemBackground
-        let green = "Pitch green replaces it", grey = "A darker grey replaces it"
-        return [
-            Pair(name: "Words on the page", front: .label, back: page),
-            Pair(name: "Words on a card", front: .label, back: card),
-            Pair(name: "Words on a panel", front: .label, back: panel),
-            Pair(name: "Links on the page", front: link, back: page, knownProblem: green),
-            Pair(name: "Links on a card", front: link, back: card, knownProblem: green),
-            Pair(name: "Links on a grouped page", front: link, back: grouped, knownProblem: green),
-            Pair(name: "Faint words on the page", front: .secondaryLabel, back: page, knownProblem: grey),
-            Pair(name: "Faint words on a card", front: .secondaryLabel, back: card, knownProblem: grey),
-            Pair(name: "Faint words on a grouped page", front: .secondaryLabel, back: grouped, knownProblem: grey),
-            Pair(name: "Faint words on a panel", front: .secondaryLabel, back: panel, knownProblem: grey),
+        var pairs = [("the page", page), ("a card", card), ("a grouped page", grouped), ("a panel", panel)].flatMap { place, back in
+            [
+                Pair(name: "Words on \(place)", front: .label, back: back),
+                Pair(name: "Links on \(place)", front: UIColor(.pitch), back: back),
+                Pair(name: "Quiet words on \(place)", front: UIColor(.quiet), back: back, minimum: quietWords),
+                Pair(name: "Want to visit on \(place)", front: UIColor(.wanted), back: back),
+                Pair(name: "Delete on \(place)", front: UIColor(.danger), back: back),
+                Pair(name: "Amber on \(place)", front: UIColor(.amber), back: back, minimum: symbols)
+            ]
+        }
+        pairs += [
+            Pair(name: "Words on the main button", front: .white, back: UIColor(.pitchFill)),
             Pair(name: "Map pin, visited", front: .white, back: VisitStatus.visited.color, minimum: symbols),
             Pair(name: "Map pin, want to visit", front: .white, back: VisitStatus.wantToVisit.color, minimum: symbols),
             Pair(name: "Map pin, not visited", front: .white, back: VisitStatus.notVisited.color, minimum: symbols)
         ]
+        return pairs
     }()
 
     func testColoursAreEasyToTellApart() {
@@ -57,11 +57,7 @@ class ContrastTests: XCTestCase {
                     }
                 }
             }
-            if let reason = pair.knownProblem {
-                XCTAssertFalse(tooFaint.isEmpty, "\(pair.name) is fixed, so delete its known problem: \(reason)")
-            } else {
-                XCTAssertEqual(tooFaint, [], "\(pair.name) needs at least \(pair.minimum):1")
-            }
+            XCTAssertEqual(tooFaint, [], "\(pair.name) needs at least \(pair.minimum):1")
         }
     }
 

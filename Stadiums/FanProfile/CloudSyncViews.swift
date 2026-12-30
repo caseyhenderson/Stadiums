@@ -19,9 +19,11 @@ struct CloudSyncSection: View {
                 })
                 Text(cloudLog.status.explanation)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quiet)
                 if cloudLog.status == .differentAccount {
                     Button("Use this iCloud account") { isConfirmingAccount = true }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
                         .confirmationDialog("Add this device's visits to this iCloud account?", isPresented: $isConfirmingAccount, titleVisibility: .visible) {
                             Button("Add visits") { cloudLog.useDifferentAccount() }
                         } message: {
@@ -30,6 +32,9 @@ struct CloudSyncSection: View {
                 }
                 if cloudLog.hasCloudCopy {
                     Button("Delete from iCloud", role: .destructive) { isConfirmingDelete = true }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .tint(.danger)
                         .confirmationDialog("Delete your visits from iCloud?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                             Button("Delete from iCloud", role: .destructive) { delete(using: cloudLog) }
                         } message: {
@@ -63,7 +68,7 @@ struct CloudSyncQuestion: View {
                 Text("Keep your visits on all your devices?").font(.headline)
                 Text("Your visits, notes and photos will be saved in your own iCloud, where only you can see them. You can change this in your profile.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quiet)
                 // Side by side if there's room.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) { buttons(for: cloudLog) }
@@ -78,8 +83,8 @@ struct CloudSyncQuestion: View {
     @ViewBuilder
     private func buttons(for cloudLog: CloudKitLog) -> some View {
         // In a list, buttons need a style of their own or a tap anywhere presses them all.
-        Button("Turn on") { cloudLog.turnOn() }.buttonStyle(.borderedProminent)
-        Button("Not now") { cloudLog.turnOff() }.buttonStyle(.bordered)
+        Button("Turn on") { cloudLog.turnOn() }.buttonStyle(.borderedProminent).tint(.pitchFill).controlSize(.large)
+        Button("Not now") { cloudLog.turnOff() }.buttonStyle(.bordered).controlSize(.large)
     }
 }
 

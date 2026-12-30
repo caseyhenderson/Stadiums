@@ -35,7 +35,7 @@ struct FanProfileSummary: View {
                     }
                     if stadiumAlerts.status == .on && userData.wantToVisit.isEmpty {
                         Text("Add stadiums you want to visit")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(Color.quiet)
                     }
                     Text("Favourite club: \(userData.favouriteClub.name)")
                 }
@@ -69,6 +69,7 @@ struct FanProfileSummary: View {
                             Label("All badges, \(achievements.earnedBadges.count) of \(achievements.all.count) earned", systemImage: "medal")
                         }
                         .buttonStyle(.bordered)
+                        .controlSize(.large)
                         .padding(.horizontal)
                     }
                 }
@@ -90,7 +91,7 @@ struct FanProfileSummary: View {
                                     Spacer()
                                     Text(progress.description)
                                         .font(.subheadline)
-                                        .foregroundColor(.secondary)
+                                        .foregroundStyle(Color.quiet)
                                 }
                                 
                                 CustomProgressBar(
@@ -116,9 +117,9 @@ struct FanProfileSummary: View {
         case .championship:
             return .blue
         case .leagueone:
-            return .green
+            return .pitch
         case .leaguetwo:
-            return .orange
+            return .amber
         case .international:
             return .red
         }
@@ -142,7 +143,7 @@ struct LeagueProgress {
 struct CustomProgressBar: View {
     let value: Double
     let total: Double
-    var color: Color = .blue
+    var color: Color = .pitch
     
     private var percentage: Double {
         total > 0 ? min(max(value / total, 0.0), 1.0) : 0

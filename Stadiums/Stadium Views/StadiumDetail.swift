@@ -45,7 +45,7 @@ struct StadiumDetail: View {
                 }
             }
             .buttonStyle(.bordered)
-            .tint(.green)
+            .tint(.pitch)
             .accessibilityLabel(isVisited ? "Mark as not visited" : "Mark as visited")
             .confirmationDialog("Delete all your visits to \(stadium.name)?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                 Button("Delete visits", role: .destructive) { visitLog?.deleteAll(stadiumID: stadium.id) }
@@ -106,6 +106,7 @@ struct StadiumDetail: View {
                         Label { Text("Log a visit").foregroundStyle(Color.primary) } icon: { Image(systemName: "plus") }
                     }
                     .buttonStyle(.bordered)
+                    .controlSize(.large)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -130,6 +131,7 @@ struct StadiumDetail: View {
             //credit for image
                 Text(stadium.credit)
                     .font(.caption)
+                    .padding(.horizontal)
             // another VStack, containing stadium name, club name, county, and visited and want to visit buttons.
                 VStack(alignment: .leading) {
                     // stadium name as title
@@ -149,12 +151,14 @@ struct StadiumDetail: View {
                     HStack { visitButtons }
                     VStack(alignment: .leading) { visitButtons }
                 }
+                .controlSize(.large)
                 .padding(.top, 4)
                 visits.padding(.top, 12)
                 NavigationLink(value: AwayDayLink.near(StartingPlace(stadium))) {
                     Label { Text("Grounds nearby").foregroundStyle(Color.primary) } icon: { Image(systemName: "signpost.right.and.left") }
                 }
                 .buttonStyle(.bordered)
+                .controlSize(.large)
                 .padding(.top, 12)
             }
             .padding()
@@ -168,6 +172,7 @@ struct StadiumDetail: View {
                     }
                     // Easier to tap than plain words, and blue on grey is too faint to read.
                     .buttonStyle(.bordered)
+                    .controlSize(.large)
                     .tint(.primary)
                 }
 
@@ -192,11 +197,11 @@ private struct VisitRow: View {
             VStack(alignment: .leading) {
                 Text(title)
                 if !subtitle.isEmpty {
-                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    Text(subtitle).font(.subheadline).foregroundStyle(Color.quiet).lineLimit(2)
                 }
             }
             Spacer()
-            Image(systemName: symbol).foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName: symbol).foregroundStyle(Color.quiet).accessibilityHidden(true)
         }
         .padding(12)
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 10))

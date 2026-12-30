@@ -61,6 +61,7 @@ struct StadiumsApp: App {
                 .environment(cloudLog)
                 .environment(alertTaps)
                 .environment(achievements)
+                .tint(.pitch)
                 .onAppear {
                     startAlerts()
                     updateStadiums()

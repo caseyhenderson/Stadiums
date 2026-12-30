@@ -64,7 +64,7 @@ private struct OnThisDayView: View {
                 Spacer(minLength: 0)
                 Text(memory.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quiet)
             }
             .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

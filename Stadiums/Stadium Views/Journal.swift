@@ -17,9 +17,11 @@ struct Journal: View {
                         ContentUnavailableView {
                             Label("No visits yet", systemImage: "book")
                         } description: {
-                            Text("Open a stadium and log a visit to start your journal, or look for past visits in your photos.")
+                            Text("Open a stadium and log a visit to start your journal, or look for past visits in your photos.").foregroundStyle(Color.quiet)
                         } actions: {
                             Button("Find past visits") { isFindingPastVisits = true }
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
                             // Here too, as someone with a new device has nothing in their journal until they turn it on.
                             CloudSyncQuestion()
                         }
@@ -28,7 +30,7 @@ struct Journal: View {
                     }
                 } else {
                     ContentUnavailableView("Your journal couldn't be opened", systemImage: "exclamationmark.triangle",
-                                           description: Text("Your visited stadiums are safe. Close the app and open it again."))
+                                           description: Text("Your visited stadiums are safe. Close the app and open it again.").foregroundStyle(Color.quiet))
                 }
             }
             .navigationTitle("Journal")
@@ -56,7 +58,7 @@ struct Journal: View {
                 NavigationLink(value: RecapLink()) { Label("Season recap", systemImage: "chart.bar.fill") }
             }
             ForEach(Visit.seasons(in: shown), id: \.name) { season in
-                Section(season.name) {
+                Section(titled: season.name) {
                     ForEach(season.visits) { visit in
                         NavigationLink(value: VisitLink(id: visit.id)) {
                             JournalRow(visit: visit, stadiumName: names[visit.stadiumID])
@@ -90,17 +92,21 @@ struct Journal: View {
 private struct JournalRow: View {
     let visit: Visit
     let stadiumName: String?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack {
+        // The largest text needs the whole width, so the photo goes underneath and nothing is cut short.
+        let isLarge = textSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
             VStack(alignment: .leading) {
                 Text(stadiumName ?? Visit.formerStadium).font(.headline)
-                if !visit.summary.isEmpty { Text(visit.summary).lineLimit(2) }
+                if !visit.summary.isEmpty { Text(visit.summary).lineLimit(isLarge ? nil : 2) }
                 // The section already says when the date isn't known.
-                if visit.date != nil { Text(visit.dateText).font(.subheadline).foregroundStyle(.secondary) }
+                if visit.date != nil { Text(visit.dateText).font(.subheadline).foregroundStyle(Color.quiet) }
             }
             if let photo = visit.sortedPhotos.first {
-                Spacer()
+                if !isLarge { Spacer() }
                 VisitThumbnail(id: photo.id, data: photo.data, side: 56).accessibilityHidden(true)
             }
         }

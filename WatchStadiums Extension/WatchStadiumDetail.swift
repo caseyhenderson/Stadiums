@@ -56,7 +56,7 @@ struct WatchStadiumDetail: View {
         } label: {
             Label(isVisited ? "Visited" : "Mark as visited", systemImage: isVisited ? "checkmark.circle.fill" : "checkmark.circle")
         }
-        .tint(.green)
+        .tint(.pitch)
         .accessibilityLabel(isVisited ? "Mark as not visited" : "Mark as visited")
         .alert("This visit has details", isPresented: $isShowingDetailsWarning) {
             Button("OK") {}

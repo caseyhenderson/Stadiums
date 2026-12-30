@@ -106,15 +106,27 @@ class AccessibilityTests: StadiumsUITestCase {
         // Lets the screen finish sliding in, or its words are measured while they're still faint.
         Thread.sleep(forTimeInterval: 1)
         let tabBar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
-        var problems: [Problem] = []
+        var problems: [Problem] = [], faint: [(Problem, XCUIElement)] = []
         try app.performAccessibilityAudit(for: checks) { issue in
             // Without an element there's nothing to look at. These are mostly words in photos and on the map, which Apple's
             // check reads from the picture. `ContrastTests` checks the app's own colours exactly.
             guard let element = issue.element else { return true }
             // Words sliding under the tab bar are meant to fade.
             if issue.auditType == .contrast, element.frame.intersects(tabBar) { return true }
-            problems.append(Problem(screen: screen, kind: issue.compactDescription, name: element.label, element: element.elementType))
+            let problem = Problem(screen: screen, kind: issue.compactDescription, name: element.label, element: element.elementType)
+            if issue.auditType == .contrast { faint.append((problem, element)) } else { problems.append(problem) }
             return true
+        }
+        // Apple's check often misjudges words on glass, such as "Save" in a bar, so this measures each one it reports.
+        for (problem, element) in faint {
+            // Disabled buttons are meant to look faint, and WCAG leaves them out.
+            guard element.isEnabled else { continue }
+            let contrast = contrast(of: element)
+            if contrast >= 4.5 {
+                print("Clear enough at \(contrast.formatted(.number.precision(.fractionLength(1)))):1: \(problem)")
+            } else {
+                problems.append(problem)
+            }
         }
         problems += try sharedNames().map { Problem(screen: screen, kind: "Two buttons share a name", name: $0, element: .button) }
         for problem in problems where !Self.notOurs.contains(where: { $0.covers(problem) }) {
@@ -124,6 +136,36 @@ class AccessibilityTests: StadiumsUITestCase {
                 XCTFail("\(problem)")
             }
         }
+    }
+
+    /// The contrast between an element's words and what's behind them, measured from the screen. 0 if it can't be measured.
+    ///
+    /// It takes the most common colour as the background, and the colour that differs most from it as the words. Thin letters
+    /// have soft edges, so the true contrast is usually a little higher.
+    private func contrast(of element: XCUIElement) -> Double {
+        // A button's words, without its symbol.
+        let words = element.staticTexts.allElementsBoundByIndex
+        return (words.isEmpty ? [element] : words).map { word in
+            guard word.exists, app.frame.contains(word.frame), let picture = word.screenshot().image.cgImage else { return 0 }
+            var pixels = [UInt8](repeating: 0, count: picture.width * picture.height * 4)
+            let space = CGColorSpace(name: CGColorSpace.sRGB)!
+            guard let context = CGContext(data: &pixels, width: picture.width, height: picture.height, bitsPerComponent: 8,
+                                          bytesPerRow: picture.width * 4, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return 0 }
+            context.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+            // Groups nearly equal colours, and ignores any that only a few pixels have.
+            var counts: [[UInt8]: Int] = [:]
+            for start in stride(from: 0, to: pixels.count, by: 4) { counts[pixels[start..<start + 3].map { $0 & 0xF8 }, default: 0] += 1 }
+            guard let background = counts.max(by: { $0.value < $1.value })?.key else { return 0 }
+            let back = brightness(background)
+            return counts.filter { $0.value > 3 }.keys.map(brightness).map { (max($0, back) + 0.05) / (min($0, back) + 0.05) }.max() ?? 0
+        }.min() ?? 0
+    }
+
+    /// WCAG's relative luminance.
+    private func brightness(_ colour: [UInt8]) -> Double {
+        let parts = colour.map { Double($0) / 255 }.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
     }
 
     /// Someone using Voice Control says a button's name to tap it, so two with the same name leave them guessing.
@@ -179,15 +221,12 @@ private extension AccessibilityTests {
 
     /// The app's own problems from before these checks existed. Delete each one when it's fixed, and never add to them.
     static let known = [
-        // It measures pixels, so the same colour can fail one time and nearly pass the next. `ContrastTests` has the exact numbers.
-        Exception(kind: "Contrast", reason: "Pitch green and darker greys replace these colours."),
         Exception(screen: "Home", kind: "Contrast failed", reason: "The new Home replaces these photos."),
-        Exception(screen: "Empty journal", kind: "Hit area is too small", names: ["Find past visits"], reason: "It gets a bigger button."),
         Exception(screen: "Map", kind: "Contrast failed", reason: "The new map replaces its key and numbers."),
         Exception(screen: "Map", kind: "Dynamic Type font sizes are unsupported", reason: "The new map's numbers grow."),
         Exception(screen: "Map", kind: "Two buttons share a name", names: ["visited", "more"], reason: "The new map names each group."),
         Exception(screen: "Edit profile", kind: "Text clipped", reason: "Settings replaces this screen."),
-        Exception(screen: "Journal", kind: "Text clipped", reason: "Ticket stubs replace these rows."),
+        Exception(screen: "Journal", kind: "Text clipped", names: ["Season recap"], reason: "It fits, but Apple's check says not. Ticket stubs replace it."),
         Exception(screen: "Log a visit", kind: "Text clipped", names: ["Read a photo of a ticket"], reason: "The new form replaces it.")
     ]
 }

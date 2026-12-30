@@ -33,8 +33,8 @@ enum VisitStatus: CaseIterable {
     /// Dark enough for a white symbol to stand out, which the system's green and grey aren't.
     var color: UIColor {
         switch self {
-        case .visited: UIColor(red: 0.08, green: 0.50, blue: 0.22, alpha: 1)
-        case .wantToVisit: UIColor(red: 0.00, green: 0.40, blue: 0.85, alpha: 1)
+        case .visited: UIColor(red: 0.05, green: 0.42, blue: 0.21, alpha: 1)
+        case .wantToVisit: UIColor(red: 0.04, green: 0.36, blue: 0.77, alpha: 1)
         case .notVisited: UIColor(red: 0.42, green: 0.42, blue: 0.45, alpha: 1)
         }
     }
@@ -97,6 +97,7 @@ struct CountryMap: UIViewRepresentable {
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView(frame: .zero)
         map.delegate = context.coordinator
+        map.tintColor = UIColor(Color.pitch)
         map.register(StadiumGroupView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
         map.addAnnotations(Self.pins(for: grounds))
         if let region = Self.region(for: area) { map.setRegion(region, animated: false) }

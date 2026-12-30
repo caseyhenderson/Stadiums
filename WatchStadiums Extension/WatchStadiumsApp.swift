@@ -22,6 +22,7 @@ struct WatchStadiumsApp: App {
         WindowGroup {
             ContentView()
                 .environment(userData)
+                .tint(.pitch)
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     if phase == .active { updateStadiums() }
                 }

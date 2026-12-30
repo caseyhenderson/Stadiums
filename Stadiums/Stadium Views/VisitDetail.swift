@@ -50,7 +50,7 @@ struct VisitDetail: View {
                 if !visit.note.isEmpty { LabeledContent("Note", value: visit.note) }
             }
             if !photos.isEmpty {
-                Section("Photos") {
+                Section(titled: "Photos") {
                     ScrollView(.horizontal) {
                         HStack(spacing: 12) {
                             ForEach(Array(photos.enumerated()), id: \.element.id) { index, photo in
@@ -66,6 +66,7 @@ struct VisitDetail: View {
             }
             Section {
                 Button("Delete visit", role: .destructive) { isConfirmingDelete = true }
+                    .foregroundStyle(Color.danger)
                     .confirmationDialog("Delete this visit?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                         Button("Delete", role: .destructive) { delete(visit) }
                     } message: {

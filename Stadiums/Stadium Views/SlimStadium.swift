@@ -44,7 +44,7 @@ struct SlimStadium: View {
             if showsCounty {
                 Text(stadium.county)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quiet)
             }
         }
     }

@@ -49,13 +49,13 @@ struct ProfileEditor: View {
                     ForEach(Profile.awayDayChoices, id: \.self) { Text("\($0) miles").tag($0) }
                 }
             } footer: {
-                Text("How far to look when you plan an away day.")
+                Text("How far to look when you plan an away day.").foregroundStyle(Color.quiet)
             }
 
             Section {
                 homeTown
             } footer: {
-                Text("Your miles are counted from here. It stays on this device.")
+                Text("Your miles are counted from here. It stays on this device.").foregroundStyle(Color.quiet)
             }
 
             VStack(alignment: .leading, spacing: 20) {

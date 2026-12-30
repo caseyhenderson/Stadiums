@@ -20,9 +20,19 @@ class StadiumsUITestCase: XCTestCase {
     /// `swipes` is how far down to look, as a long list needs more with the largest text.
     func reveal(_ element: XCUIElement, within swipes: Int = 8) {
         _ = element.waitForExistence(timeout: 3)
-        for _ in 0..<swipes where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
-        for _ in 0..<12 where !(element.exists && element.isHittable) { scroll(from: 0.45, to: 0.75) }
-        XCTAssertTrue(element.exists && element.isHittable, "Couldn't find \(element)")
+        for _ in 0..<swipes where !canTap(element) { scroll(from: 0.6, to: 0.3) }
+        for _ in 0..<12 where !canTap(element) { scroll(from: 0.45, to: 0.75) }
+        XCTAssertTrue(canTap(element), "Couldn't find \(element)")
+    }
+
+    /// The tab bar floats over the page. A row beneath it still counts as hittable, but the bar takes the tap.
+    func canTap(_ element: XCUIElement) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        let bar = app.tabBars.firstMatch, frame = element.frame
+        // Behind an open sheet the bar is still there, but can't be tapped.
+        guard bar.exists, bar.frame.contains(CGPoint(x: frame.midX, y: frame.midY)), bar.buttons.firstMatch.isHittable else { return true }
+        print("Under the tab bar, so not tapped yet: \(element) at \(frame)")
+        return false
     }
 
     /// Starts near the middle, clear of the tab bar, the keyboard and a stadium's map, which all take swipes themselves.
@@ -50,15 +60,23 @@ class StadiumsUITestCase: XCTestCase {
         // The new visit form fixes that. Then this can tap the middle again.
         let place = field.frame.height > 100 ? 0.8 : 0.5
         let target = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: place))
-        // Clear of the keyboard, and of the bottom of the form, which is a smaller window on an iPad.
-        for _ in 0..<4 where place > 0.5 && target.screenPoint.y > app.frame.height * 0.55 { scroll(from: 0.45, to: 0.25) }
+        // Clear of the keyboard, and of the bottom of the form, which is a smaller window on an iPad. A field can count as
+        // hittable while it's past that edge, and a tap there closes an empty form.
+        let lowest = app.frame.height * (place > 0.5 ? 0.55 : 0.7)
+        for _ in 0..<4 where target.screenPoint.y > lowest { scroll(from: 0.45, to: 0.25) }
         target.tap()
         // An iPad loses a tap while its keyboard slides back up.
-        for _ in 0..<4 where field.value(forKey: "hasKeyboardFocus") as? Bool != true {
-            Thread.sleep(forTimeInterval: 1)
-            target.tap()
-        }
+        for _ in 0..<4 where !hasFocus(field) { target.tap() }
         field.typeText(text)
+    }
+
+    /// Waits a moment, as the form moves while the keyboard appears. A second tap then could land on something else.
+    private func hasFocus(_ field: XCUIElement) -> Bool {
+        for _ in 0..<10 {
+            if field.exists, field.value(forKey: "hasKeyboardFocus") as? Bool == true { return true }
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        return false
     }
 
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
@@ -83,7 +101,7 @@ class StadiumsUITestCase: XCTestCase {
 
     func openFullList() {
         let link = app.staticTexts["See All"]
-        for _ in 0..<12 where !(link.exists && link.isHittable) { app.swipeUp() }
+        for _ in 0..<12 where !canTap(link) { app.swipeUp() }
         link.tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
         // With the largest text, it's further down than the list has loaded.

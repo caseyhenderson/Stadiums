@@ -34,7 +34,7 @@ struct SeasonRecapView: View {
                     }
                 }
                 numbers(recap, undated: visits.count { $0.date == nil })
-                Section("Visits by month") { MonthChart(months: recap.months).padding(.vertical, 8) }
+                Section(titled: "Visits by month") { MonthChart(months: recap.months).padding(.vertical, 8) }
                 if !photos.isEmpty { choice(of: photos) }
                 share(recap)
             }
@@ -42,7 +42,7 @@ struct SeasonRecapView: View {
         .overlay {
             if recap == nil {
                 ContentUnavailableView("No visits with a date", systemImage: "calendar",
-                                       description: Text("Add a date to a visit to see your season."))
+                                       description: Text("Add a date to a visit to see your season.").foregroundStyle(Color.quiet))
             }
         }
         .navigationTitle("Season recap")
@@ -66,11 +66,14 @@ struct SeasonRecapView: View {
             if let win = recap.biggestWin { LabeledContent("Biggest win", value: win) }
             if let team = recap.mostSeenText { LabeledContent("Most seen", value: team) }
         } header: {
-            Text(recap.season)
+            Text(recap.season).foregroundStyle(Color.quiet)
         } footer: {
-            if undated > 0 {
-                Text("\(SeasonRecap.count(undated, "visit has", "visits have")) no date, so \(undated == 1 ? "it isn't" : "they aren't") in any season.")
+            Group {
+                if undated > 0 {
+                    Text("\(SeasonRecap.count(undated, "visit has", "visits have")) no date, so \(undated == 1 ? "it isn't" : "they aren't") in any season.")
+                }
             }
+            .foregroundStyle(Color.quiet)
         }
     }
 
@@ -82,12 +85,12 @@ struct SeasonRecapView: View {
                         let isChosen = photo.id == photoID
                         Button { photoID = isChosen ? nil : photo.id } label: {
                             VisitThumbnail(id: photo.id, data: photo.data, side: 88)
-                                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor, lineWidth: isChosen ? 4 : 0) }
+                                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.pitch, lineWidth: isChosen ? 4 : 0) }
                                 .overlay(alignment: .bottomTrailing) {
                                     if isChosen {
                                         Image(systemName: "checkmark.circle.fill")
                                             .symbolRenderingMode(.palette)
-                                            .foregroundStyle(.white, Color.accentColor)
+                                            .foregroundStyle(.white, Color.pitchFill)
                                             .padding(6)
                                     }
                                 }
@@ -99,9 +102,9 @@ struct SeasonRecapView: View {
                 }
             }
         } header: {
-            Text("Photo for your picture")
+            Text("Photo for your picture").foregroundStyle(Color.quiet)
         } footer: {
-            Text("Optional. Tap one to add it, or tap it again to leave it out.")
+            Text("Optional. Tap one to add it, or tap it again to leave it out.").foregroundStyle(Color.quiet)
         }
     }
 
@@ -120,9 +123,9 @@ struct SeasonRecapView: View {
                 }
             }
         } header: {
-            Text("Share")
+            Text("Share").foregroundStyle(Color.quiet)
         } footer: {
-            Text("Your notes and the people you went with are never included.")
+            Text("Your notes and the people you went with are never included.").foregroundStyle(Color.quiet)
         }
     }
 }

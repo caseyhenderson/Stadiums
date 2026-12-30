@@ -84,7 +84,7 @@ struct VisitThumbnail: View {
             if let image = VisitPhotoStore.image(id, data: data, longestSide: Int(side * 5)) {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else {
-                Image(systemName: "photo").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: "photo").foregroundStyle(Color.quiet).accessibilityHidden(true)
             }
         }
         .frame(width: side, height: side)
@@ -138,9 +138,12 @@ struct VisitPhotosSection: View {
                 }
             }
         } header: {
-            Text("Photos")
+            Text("Photos").foregroundStyle(Color.quiet)
         } footer: {
-            if failures > 0 { Text(failures == 1 ? "One photo couldn't be added." : "\(failures) photos couldn't be added.") }
+            Group {
+                if failures > 0 { Text(failures == 1 ? "One photo couldn't be added." : "\(failures) photos couldn't be added.") }
+            }
+            .foregroundStyle(Color.quiet)
         }
         .onChange(of: picked) { _, items in
             guard !items.isEmpty else { return }

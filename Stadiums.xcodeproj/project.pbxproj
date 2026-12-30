@@ -317,6 +317,10 @@
 		9A5C1D532EFE000100C10D01 /* AccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */; };
 		9A5C1D552EFE000100C10D01 /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D542EFE000100C10D01 /* ContrastTests.swift */; };
 		9A5C1D572EFE000100C10D01 /* ShieldAndAxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D562EFE000100C10D01 /* ShieldAndAxes.swift */; };
+		9A5C1D592EFE000100C10D01 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D582EFE000100C10D01 /* Palette.swift */; };
+		9A5C1D5A2EFE000100C10D01 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D582EFE000100C10D01 /* Palette.swift */; };
+		9A5C1D5B2EFE000100C10D01 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D582EFE000100C10D01 /* Palette.swift */; };
+		9A5C1D5C2EFE000100C10D01 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D582EFE000100C10D01 /* Palette.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -602,6 +606,7 @@
 		9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityTests.swift; sourceTree = "<group>"; };
 		9A5C1D542EFE000100C10D01 /* ContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastTests.swift; sourceTree = "<group>"; };
 		9A5C1D562EFE000100C10D01 /* ShieldAndAxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldAndAxes.swift; sourceTree = "<group>"; };
+		9A5C1D582EFE000100C10D01 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -775,6 +780,7 @@
 				9A5C1D1C2EFE000100C10D01 /* CloudKitLog.swift */,
 				9A5C1D202EFE000100C10D01 /* CheckIn.swift */,
 				9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */,
+				9A5C1D582EFE000100C10D01 /* Palette.swift */,
 				9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */,
 				9A5C1D302EFE000100C10D01 /* PastVisits.swift */,
 				9A5C1D342EFE000100C10D01 /* PhotoLibrary.swift */,
@@ -1464,6 +1470,7 @@
 				9A5C1D1D2EFE000100C10D01 /* CloudKitLog.swift in Sources */,
 				9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */,
 				9A5C1D392EFE000100C10D01 /* WidgetSnapshot.swift in Sources */,
+				9A5C1D592EFE000100C10D01 /* Palette.swift in Sources */,
 				9A5C1D3B2EFE000100C10D01 /* WidgetUpdater.swift in Sources */,
 				9AF5C0DE2F00001400A1B2C3 /* WidgetLeague.swift in Sources */,
 				9A5C1D312EFE000100C10D01 /* PastVisits.swift in Sources */,
@@ -1547,6 +1554,7 @@
 				9A5C1D062EFE000100C10D01 /* CloudKitStadiums.swift in Sources */,
 				9A5C1D092EFE000100C10D01 /* VisitSync.swift in Sources */,
 				9AF5C0DE2F00001C00A1B2C3 /* WidgetSnapshot.swift in Sources */,
+				9A5C1D5C2EFE000100C10D01 /* Palette.swift in Sources */,
 				9AF5C0DE2F00001D00A1B2C3 /* WidgetUpdater.swift in Sources */,
 				9A30357F24D4352C007D5086 /* WatchStadiumDetail.swift in Sources */,
 				9A30351A24D43468007D5086 /* CircleImage.swift in Sources */,
@@ -1571,6 +1579,7 @@
 				9AF5C0DE2F00001300A1B2C3 /* WidgetLeague.swift in Sources */,
 				9AF5C0DE2F00001F00A1B2C3 /* OnThisDayWidget.swift in Sources */,
 				9AF5C0DE2F00001500A1B2C3 /* WidgetSnapshot.swift in Sources */,
+				9A5C1D5A2EFE000100C10D01 /* Palette.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1583,6 +1592,7 @@
 				9AF5C0DE2F00001900A1B2C3 /* ProgressWidgetView.swift in Sources */,
 				9AF5C0DE2F00001A00A1B2C3 /* WidgetLeague.swift in Sources */,
 				9AF5C0DE2F00001B00A1B2C3 /* WidgetSnapshot.swift in Sources */,
+				9A5C1D5B2EFE000100C10D01 /* Palette.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

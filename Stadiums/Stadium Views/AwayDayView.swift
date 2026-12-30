@@ -47,7 +47,7 @@ private struct PlaceLabel: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(place.name)
-            if !place.detail.isEmpty { Text(place.detail).font(.subheadline).foregroundStyle(.secondary) }
+            if !place.detail.isEmpty { Text(place.detail).font(.subheadline).foregroundStyle(Color.quiet) }
         }
     }
 }
@@ -69,7 +69,7 @@ private struct PlaceList<Row: View>: View {
         let known = StartingPlace.matching(text, in: userData.stadiums)
         List {
             if !known.isEmpty {
-                Section("In the app") { places(known) }
+                Section(titled: "In the app") { places(known) }
             }
             if !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 Section {
@@ -86,16 +86,16 @@ private struct PlaceList<Row: View>: View {
                         places(found)
                     }
                 } header: {
-                    Text("Other places")
+                    Text("Other places").foregroundStyle(Color.quiet)
                 } footer: {
-                    Text("What you type is sent to Apple Maps only when you search.")
+                    Text("What you type is sent to Apple Maps only when you search.").foregroundStyle(Color.quiet)
                 }
             }
         }
         .overlay {
             if text.isEmpty {
                 ContentUnavailableView(question, systemImage: "mappin.and.ellipse",
-                                       description: Text("Search for a town, a club or a ground."))
+                                       description: Text("Search for a town, a club or a ground.").foregroundStyle(Color.quiet))
             }
         }
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Town, club or ground")
@@ -138,9 +138,9 @@ struct NearbyGroundsView: View {
                 if day.grounds.isEmpty { Text(start.stadiumID == nil ? "You've visited every ground." : "You've visited every other ground.") }
                 ForEach(day.grounds) { NearbyGroundRow(ground: $0) }
             } header: {
-                Text(day.isBeyondLimit ? "Nothing within \(miles) miles. The nearest are:" : "Within \(miles) miles of \(start.name)")
+                Text(day.isBeyondLimit ? "Nothing within \(miles) miles. The nearest are:" : "Within \(miles) miles of \(start.name)").foregroundStyle(Color.quiet)
             } footer: {
-                Text("Distances are in a straight line. You can change the \(miles) miles in your profile. The app doesn't have fixtures, so check there's a match before you travel.")
+                Text("Distances are in a straight line. You can change the \(miles) miles in your profile. The app doesn't have fixtures, so check there's a match before you travel.").foregroundStyle(Color.quiet)
             }
         }
         .navigationTitle("Grounds nearby")
@@ -169,7 +169,7 @@ private struct NearbyGroundRow: View {
                 VStack(alignment: .leading) {
                     Text(stadium.name).font(.headline)
                     Text(stadium.club).font(.subheadline)
-                    Text(userData.isFavourite(stadium) ? "\(distance), visited" : distance).font(.subheadline).foregroundStyle(.secondary)
+                    Text(userData.isFavourite(stadium) ? "\(distance), visited" : distance).font(.subheadline).foregroundStyle(Color.quiet)
                 }
                 // Otherwise a long name can be cut off at the largest text sizes.
                 .fixedSize(horizontal: false, vertical: true)
@@ -182,6 +182,7 @@ private struct NearbyGroundRow: View {
             }
             // Without a style of their own, a tap anywhere on the row would press them all.
             .buttonStyle(.bordered)
+            .controlSize(.large)
             .font(.subheadline)
         }
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }

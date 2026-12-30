@@ -110,7 +110,7 @@ struct StadiumList: View {
 
     private var sections: some View {
         ForEach(sectionedStadiums, id: \.0) { section in
-            Section(header: Text(section.0.rawValue)) {
+            Section(titled: section.0.rawValue) {
                 ForEach(section.1, id: \.id) { stadium in
                     NavigationLink(value: stadium) {
                         // Without the county, sorting by it looks random.
@@ -124,10 +124,10 @@ struct StadiumList: View {
     @ViewBuilder private var emptyMessage: some View {
         if viewIndex == 1 {
             ContentUnavailableView("No visits yet", systemImage: "checkmark.circle",
-                                   description: Text("Open a stadium and mark it as visited to see it here."))
+                                   description: Text("Open a stadium and mark it as visited to see it here.").foregroundStyle(Color.quiet))
         } else {
             ContentUnavailableView("Nothing on your list yet", systemImage: "bookmark",
-                                   description: Text("Open a stadium and add it to Want to visit to see it here."))
+                                   description: Text("Open a stadium and add it to Want to visit to see it here.").foregroundStyle(Color.quiet))
         }
     }
 }

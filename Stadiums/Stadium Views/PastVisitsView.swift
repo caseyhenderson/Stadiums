@@ -45,7 +45,7 @@ struct PastVisitsView: View {
             ContentUnavailableView {
                 Label("Stadiums can't see your photos", systemImage: "photo.on.rectangle.angled")
             } description: {
-                Text("To find past visits, allow access to your photos in Settings. You can still log visits yourself, and add photos to them, without it.")
+                Text("To find past visits, allow access to your photos in Settings. You can still log visits yourself, and add photos to them, without it.").foregroundStyle(Color.quiet)
             } actions: {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -56,7 +56,7 @@ struct PastVisitsView: View {
                 Label("No past visits found", systemImage: "photo.on.rectangle.angled")
             } description: {
                 Text(search.isLimited ? "Only the photos you've chosen to share were searched."
-                     : "Visits you've already logged, and photos without a location, aren't shown.")
+                     : "Visits you've already logged, and photos without a location, aren't shown.").foregroundStyle(Color.quiet)
             } actions: {
                 if search.isLimited { choosePhotosButton }
             }
@@ -80,18 +80,18 @@ struct PastVisitsView: View {
                 Section {
                     rows(likely, names: names)
                 } header: {
-                    Text("Photos near a ground")
+                    Text("Photos near a ground").foregroundStyle(Color.quiet)
                 } footer: {
-                    Text("Choose the days you visited. \(ProcessInfo.isOnMac ? "Right-click" : "Swipe left on") any that weren't visits to hide them.")
+                    Text("Choose the days you visited. \(ProcessInfo.isOnMac ? "Right-click" : "Swipe left on") any that weren't visits to hide them.").foregroundStyle(Color.quiet)
                 }
             }
             if !nearby.isEmpty {
                 Section {
                     rows(nearby, names: names)
                 } header: {
-                    Text("You're often near here")
+                    Text("You're often near here").foregroundStyle(Color.quiet)
                 } footer: {
-                    Text("You've taken photos near these grounds on many days, so some may not be visits.")
+                    Text("You've taken photos near these grounds on many days, so some may not be visits.").foregroundStyle(Color.quiet)
                 }
             }
         }
@@ -172,7 +172,7 @@ private struct PastVisitRow: View {
         HStack {
             Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
-                .foregroundStyle(isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .foregroundStyle(isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.quiet))
                 .accessibilityHidden(true)
             VStack(alignment: .leading) {
                 Text(name).font(.headline)
@@ -211,7 +211,7 @@ private struct LibraryThumbnail: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 // The box doesn't grow with the text, so the icon mustn't either.
-                Image(systemName: "photo").font(.system(size: 20)).foregroundStyle(.secondary)
+                Image(systemName: "photo").font(.system(size: 20)).foregroundStyle(Color.quiet)
             }
         }
         .frame(width: side, height: side)

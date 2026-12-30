@@ -30,7 +30,7 @@ struct Country: View {
     private var noStadiums: some View {
         VStack(spacing: 12) {
             Text("No stadiums to show").font(.headline)
-            Button("Clear filter") { filter = MapFilter() }.buttonStyle(.borderedProminent)
+            Button("Clear filter") { filter = MapFilter() }.buttonStyle(.borderedProminent).tint(.pitchFill).controlSize(.large)
         }
         .padding()
         .background(.regularMaterial, in: .rect(cornerRadius: 16))

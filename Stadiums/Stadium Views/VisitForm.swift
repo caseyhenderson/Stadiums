@@ -74,13 +74,17 @@ struct VisitForm: View {
                     ScoreField(title: "Home score", score: $details.homeScore).marked(isFilledIn(\.homeScore))
                     ScoreField(title: "Away score", score: $details.awayScore).marked(isFilledIn(\.awayScore))
                 } header: {
-                    Text("Match")
+                    Text("Match").foregroundStyle(Color.quiet)
                 } footer: {
-                    if hasOneScore { Text("Add both scores, or leave both empty.") }
+                    Group {
+                        if hasOneScore { Text("Add both scores, or leave both empty.") }
+                    }
+                    .foregroundStyle(Color.quiet)
                 }
-                Section("Your day") {
-                    TextField("Who you went with", text: $details.companions).marked(isFilledIn(\.companions))
-                    TextField("Note", text: $details.note).marked(isFilledIn(\.note))
+                Section(titled: "Your day") {
+                    // The system's own hints are too pale to read.
+                    TextField("Who you went with", text: $details.companions, prompt: Text("Who you went with").foregroundStyle(Color.quiet)).marked(isFilledIn(\.companions))
+                    TextField("Note", text: $details.note, prompt: Text("Note").foregroundStyle(Color.quiet)).marked(isFilledIn(\.note))
                 }
                 VisitPhotosSection(photos: $details.photos, isLoading: $isLoadingPhotos)
             }
@@ -111,7 +115,8 @@ struct VisitForm: View {
 
     private var descriptionSection: some View {
         Section {
-            TextField("Describe your day", text: $description, prompt: Text("Beat Everton 2–1 with Dad, freezing"), axis: .vertical)
+            TextField("Describe your day", text: $description, prompt: Text("Beat Everton 2–1 with Dad, freezing").foregroundStyle(Color.quiet),
+                      axis: .vertical)
                 .lineLimit(2...6)
                 .focused($isDescribing)
                 .accessibilityLabel("Describe your day")
@@ -134,9 +139,9 @@ struct VisitForm: View {
             }
             .disabled(isReading)
         } header: {
-            Text("Describe your day")
+            Text("Describe your day").foregroundStyle(Color.quiet)
         } footer: {
-            Text(readingResult ?? "Your words and tickets are read on this device and never sent anywhere. The picture of a ticket isn't kept.")
+            Text(readingResult ?? "Your words and tickets are read on this device and never sent anywhere. The picture of a ticket isn't kept.").foregroundStyle(Color.quiet)
         }
         .onChange(of: pickedTicket) { _, item in
             guard let item else { return }
@@ -248,8 +253,8 @@ private extension View {
 private struct FilledInBackground: View {
     var body: some View {
         Color(.secondarySystemGroupedBackground)
-            .overlay(Color.accentColor.opacity(0.12))
-            .overlay(alignment: .leading) { Color.accentColor.frame(width: 4) }
+            .overlay(Color.pitch.opacity(0.12))
+            .overlay(alignment: .leading) { Color.pitch.frame(width: 4) }
     }
 }
 
@@ -262,7 +267,7 @@ private struct TeamField: View {
     var body: some View {
         LabeledContent(title) {
             HStack {
-                TextField(title, text: $name, prompt: Text("Any team"))
+                TextField(title, text: $name, prompt: Text("Any team").foregroundStyle(Color.quiet))
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.words)
                 Menu {
@@ -289,7 +294,7 @@ private struct ScoreField: View {
 
     var body: some View {
         LabeledContent(title) {
-            TextField(title, text: text, prompt: Text("–"))
+            TextField(title, text: text, prompt: Text("–").foregroundStyle(Color.quiet))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
         }

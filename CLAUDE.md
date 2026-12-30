@@ -21,7 +21,9 @@ The app aims beyond WCAG 2.2 AA, and these checks hold it there:
 - `scripts/check-accessibility.sh iphone` and `ipad` run `AccessibilityTests`: Apple's audit of every main screen in light mode, dark mode and the largest text, plus a search for buttons that share a name.
 - GitHub runs all three on every pull request.
 
-Add each new screen to `AccessibilityTests`, and each new colour pair to `ContrastTests`. Both list the problems from before the checks existed. Remove those as they're fixed, and never add to them. The checks can't replace trying VoiceOver and Voice Control by hand.
+Add each new screen to `AccessibilityTests`, and each new colour pair to `ContrastTests`. The first lists the problems from before the checks existed. Remove those as they're fixed, and never add to them. The checks can't replace trying VoiceOver and Voice Control by hand.
+
+The app's colours are in `Palette.swift`. Use `Color.quiet` instead of `.secondary`, `Color.pitch` instead of `Color.accentColor`, and `Color.pitchFill` behind white words.
 
 ## Working here
 - Refactor in small steps, and don't mix refactoring with new features.

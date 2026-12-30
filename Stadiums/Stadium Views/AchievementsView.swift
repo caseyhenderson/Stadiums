@@ -167,6 +167,8 @@ struct AchievementDetail: View {
                                 Label("Share badge", systemImage: "square.and.arrow.up")
                             }
                             .buttonStyle(.borderedProminent)
+                            .tint(.pitchFill)
+                            .controlSize(.large)
                         }
                     } else {
                         ProgressView(value: Double(min(badge.progress, badge.target)), total: Double(badge.target)).frame(maxWidth: 240)
