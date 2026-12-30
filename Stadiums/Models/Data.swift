@@ -26,8 +26,8 @@ enum PhotoSize: Int {
     case small = 150
     /// For the home screen's rows, and anywhere on the watch.
     case medium = 465
-    /// For the stadium screen.
-    case large = 750
+    /// For the stadium screen. Uses the photo in `LargePhotos`, if there is one.
+    case large = 1600
 }
 
 /// Loads the stadium photos and keeps recent ones for reuse. All photos are .jpg.

@@ -31,6 +31,7 @@ The app's colours are in `Palette.swift`. Use `Color.quiet` instead of `.seconda
 
 ## Gotchas
 - Every `imageName` in `stadiumData.json` needs a matching `.jpg` in both the iPhone and watch app targets. A missing one shows a grey square, and a test fails.
+- `Resources/LargePhotos` holds larger copies of 71 photos, for the ground page on iPhone and iPad only. They use the same names and credits. When a ground's photo changes, change or remove its larger copy too.
 - Use traditional stadium names, not sponsor names, where there is one.
 - The app says "visited", but the code still says `favourite`. Visits are saved in `UserDefaults` as stadium IDs under `favouriteStadiumIDs`, so don't rename that key. "Want to visit" is saved the same way under `wantToVisitStadiumIDs`. Never change a stadium's ID or give an old one to a different ground.
 - A visited stadium can also be on "Want to visit", for a return trip. Marking or logging a visit takes it off.

@@ -56,6 +56,21 @@ class StadiumDataTests: XCTestCase {
         XCTAssertEqual(try missingPhotos(in: watchApp), [])
     }
 
+    func testLargerPhotosBelongToAStadiumAndAreLargerOnlyOnTheiPhone() throws {
+        let folder = try XCTUnwrap(Bundle.main.url(forResource: "LargePhotos", withExtension: nil))
+        let larger = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        XCTAssertEqual(larger.count, 71)
+        let names = Set(stadiumData.map(\.imageName))
+        for file in larger {
+            let name = file.deletingPathExtension().lastPathComponent
+            XCTAssertTrue(names.contains(name), "\(name) isn't a stadium's photo")
+            let photo = try XCTUnwrap(ImageStore.loadImage(at: file, size: .large), name)
+            XCTAssertGreaterThan(photo.width, 1000, name)
+        }
+        let watchApp = Bundle.main.bundleURL.appendingPathComponent("Watch/WatchStadiums.app/LargePhotos")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: watchApp.path))
+    }
+
     func testMissingPhotoShowsAPlaceholderInsteadOfCrashing() {
         let missing = URL(filePath: "/no such photo.jpg")
         XCTAssertNil(ImageStore.loadImage(at: missing, size: .large))
@@ -1487,6 +1502,20 @@ class StadiumRepositoryTests: XCTestCase {
         await photos.download(for: stadiumData, from: source)
         XCTAssertEqual(source.photosAskedFor, [])
         XCTAssertEqual(photos.file(for: try anfield())?.lastPathComponent, "anfield.jpg")
+    }
+
+    func testTheLargerPhotoIsUsedUntilANewerOneIsDownloaded() async throws {
+        let source = FakeSource(summary(6, count: 1), [])
+        source.photo = try realPhoto()
+        var changed = try anfield()
+        let photos = StadiumPhotos(folder: folder)
+        XCTAssertEqual(photos.file(for: changed, size: .large)?.pathComponents.suffix(2), ["LargePhotos", "anfield.jpg"])
+        let valePark = try XCTUnwrap(stadiumData.first { $0.imageName == "vale" })
+        XCTAssertEqual(photos.file(for: valePark, size: .large)?.lastPathComponent, "vale.jpg", "It has no larger photo")
+
+        changed.photoVersion = 2
+        await photos.download(for: [changed], from: source)
+        XCTAssertEqual(photos.file(for: changed, size: .large)?.lastPathComponent, "1083-2.jpg")
     }
 
     func testChangedAndNewPhotosAreDownloadedOnceAndSurviveARelaunch() async throws {

@@ -196,9 +196,11 @@ final class StadiumPhotos {
     }
 
     /// Returns nil if there's no photo yet. Until a changed photo arrives, this is the older one.
-    func file(for stadium: Stadium) -> URL? {
+    /// - Parameter size: `.large` looks for a larger copy in the app first. Not every ground has one, and the watch has none.
+    func file(for stadium: Stadium, size: PhotoSize = .medium) -> URL? {
         if let version = downloaded[stadium.id] { return file(stadium.id, version) }
         guard let name = supplied[stadium.id]?.imageName else { return nil }
+        if size == .large, let large = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "LargePhotos") { return large }
         return Bundle.main.url(forResource: name, withExtension: "jpg")
     }
 

@@ -330,6 +330,7 @@
 		9A5C1D692EFE000100C10D01 /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D682EFE000100C10D01 /* Cards.swift */; };
 		9A5C1D6B2EFE000100C10D01 /* BeenBefore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D6A2EFE000100C10D01 /* BeenBefore.swift */; };
 		9A5C1D6D2EFE000100C10D01 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D6C2EFE000100C10D01 /* WelcomeView.swift */; };
+		9A5C1D6F2EFE000100C10D01 /* LargePhotos in Resources */ = {isa = PBXBuildFile; fileRef = 9A5C1D6E2EFE000100C10D01 /* LargePhotos */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -624,6 +625,7 @@
 		9A5C1D682EFE000100C10D01 /* Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cards.swift; sourceTree = "<group>"; };
 		9A5C1D6A2EFE000100C10D01 /* BeenBefore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeenBefore.swift; sourceTree = "<group>"; };
 		9A5C1D6C2EFE000100C10D01 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		9A5C1D6E2EFE000100C10D01 /* LargePhotos */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LargePhotos; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -900,6 +902,7 @@
 				9A2A75602493D63800EA286E /* valley.jpg */,
 				9A2A755A2493D63700EA286E /* wba.jpg */,
 				9A2A75812497B47E00EA286E /* amex.jpg */,
+				9A5C1D6E2EFE000100C10D01 /* LargePhotos */,
 				9A2A758B2497B47E00EA286E /* anfield.jpg */,
 				9A2A758D2497B47E00EA286E /* bramall.jpg */,
 				9A2A757C2497B47D00EA286E /* carrow.jpg */,
@@ -1309,6 +1312,7 @@
 				9AF2C0DE2F00001400A1B2C3 /* brentfordcommunity.jpg in Resources */,
 				9AF2C0DE2F00001700A1B2C3 /* thehive.jpg in Resources */,
 				9AF2C0DE2F00001A00A1B2C3 /* yorkcommunity.jpg in Resources */,
+				9A5C1D6F2EFE000100C10D01 /* LargePhotos in Resources */,
 				9A2A759E2497B47F00EA286E /* anfield.jpg in Resources */,
 				9AB2021224742703008A81F1 /* ccs.jpg in Resources */,
 				9AB2020F24742703008A81F1 /* abbey.jpg in Resources */,
