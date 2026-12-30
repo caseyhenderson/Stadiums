@@ -25,18 +25,24 @@ class AccessibilityTests: StadiumsUITestCase {
     func testHomeAndLists() throws {
         open(favourites: [1002, 1076], wantToVisit: [1003])
         try check("Home")
+        reveal(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'EFL League Two'")).firstMatch, within: 20)
+        try check("Home, further down")
         openFullList()
         try check("All stadiums")
-        app.buttons["Visited"].firstMatch.tap()
+        list("Visited").tap()
         try check("Visited")
-        app.buttons["Want to visit"].firstMatch.tap()
+        list("Want").tap()
         try check("Want to visit")
+        list("All").tap()
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("united")
+        waitForKeyboardToSettle()
+        try check("Search")
     }
 
     func testStadiumAndVisit() throws {
         open(favourites: [])
-        openFullList()
-        tap(app.staticTexts["Anfield (Liverpool F.C.)"])
+        openGround("Anfield")
         XCTAssertTrue(app.images["Photo of Anfield"].waitForExistence(timeout: 5))
         try check("Stadium")
         tap(app.buttons["Log a visit"])
@@ -47,6 +53,17 @@ class AccessibilityTests: StadiumsUITestCase {
         type("1", into: "Away score")
         app.buttons["Save"].tap()
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+        // The first visit earns badges. Their message goes by itself, so it can't be measured here.
+        if app.staticTexts["Well done"].waitForExistence(timeout: 5) {
+            XCTAssertTrue(app.staticTexts["Well done"].waitForNonExistence(timeout: 15))
+        }
+        try check("Visited stadium")
+        // An iPad stops at the search and at the list on the way.
+        for _ in 0..<4 where !app.buttons["See all grounds"].firstMatch.waitForExistence(timeout: 2) {
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        XCTAssertTrue(app.buttons["See all grounds"].firstMatch.exists)
+        try check("Home with a visit")
 
         app.buttons["Journal"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Season recap"].waitForExistence(timeout: 5))
@@ -71,9 +88,9 @@ class AccessibilityTests: StadiumsUITestCase {
     func testMapAndPlanner() throws {
         open(favourites: [1002, 1076], wantToVisit: [1003])
         app.buttons["Map"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Plan an away day"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Plan a trip"].waitForExistence(timeout: 10))
         try check("Map")
-        tap(app.buttons["Plan an away day"])
+        tap(app.buttons["Plan a trip"])
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
         try check("Away-day planner")
     }
@@ -131,11 +148,19 @@ class AccessibilityTests: StadiumsUITestCase {
         let topBars = checks.contains(.contrast) ? app.navigationBars.allElementsBoundByIndex.map { bar in
             (frame: CGRect(x: bar.frame.minX, y: 0, width: bar.frame.width, height: bar.frame.maxY), contents: bar.descendants(matching: .any).allElementsBoundByIndex.map(\.frame))
         } : []
+        let keyboard = keyboardArea
         var problems: [Problem] = [], faint: [(Problem, XCUIElement)] = []
         try app.performAccessibilityAudit(for: checks) { issue in
             // Without an element there's nothing to look at. These are mostly words in photos and on the map, which Apple's
             // check reads from the picture. `ContrastTests` checks the app's own colours exactly.
             guard let element = issue.element else { return true }
+            // A list can replace a row while the check changes the text size.
+            guard element.exists else {
+                print("Gone before it could be looked at: \(screen), \(issue.compactDescription)")
+                return true
+            }
+            // The empty slots for suggestions above an iPad's keyboard.
+            if element.label.isEmpty && keyboard.contains(element.frame) { return true }
             // Words sliding under a bar are meant to fade.
             if issue.auditType == .contrast {
                 let place = element.frame
@@ -148,7 +173,13 @@ class AccessibilityTests: StadiumsUITestCase {
         // Apple's check often misjudges words on glass, such as "Save" in a bar, so this measures each one it reports.
         for (problem, element) in faint {
             // Disabled buttons are meant to look faint, and WCAG leaves them out.
-            guard element.isEnabled else { continue }
+            guard element.exists, element.isEnabled else { continue }
+            // Words that run off the bottom of the screen, or of a form, can't be measured. The same row is checked where it shows in full.
+            let list = app.collectionViews.containing(NSPredicate(format: "label == %@", element.label)).firstMatch
+            if element.frame.maxY > (list.exists ? min(list.frame.maxY, app.frame.maxY) : app.frame.maxY) {
+                print("Not measured, as it runs off the bottom: \(problem)")
+                continue
+            }
             let contrast = contrast(of: element)
             if contrast >= 4.5 {
                 print("Clear enough at \(contrast.formatted(.number.precision(.fractionLength(1)))):1: \(problem)")
@@ -157,13 +188,22 @@ class AccessibilityTests: StadiumsUITestCase {
             }
         }
         problems += try sharedNames().map { Problem(screen: screen, kind: "Two buttons share a name", name: $0, element: .button) }
-        for problem in problems where !Self.notOurs.contains(where: { $0.covers(problem) }) {
+        let allowed = Self.notOurs + (checks.contains(.dynamicType) ? Self.swapped : [])
+        for problem in problems where !allowed.contains(where: { $0.covers(problem) }) {
             if let known = Self.known.first(where: { $0.covers(problem) }) {
                 print("Known problem: \(problem). \(known.reason)")
             } else {
                 XCTFail("\(problem)")
             }
         }
+    }
+
+    /// The keyboard and the bar above it, or `.null`. The app can't draw there.
+    private var keyboardArea: CGRect {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return .null }
+        let top = keyboard.frame.minY - 64
+        return CGRect(x: 0, y: top, width: app.frame.width, height: app.frame.maxY - top)
     }
 
     /// The contrast between an element's words and what's behind them, measured from the screen. 0 if it can't be measured.
@@ -199,8 +239,9 @@ class AccessibilityTests: StadiumsUITestCase {
     /// Someone using Voice Control says a button's name to tap it, so two with the same name leave them guessing.
     private func sharedNames() throws -> [String] {
         var names: [String: Int] = [:]
+        let keyboard = keyboardArea
         func visit(_ element: any XCUIElementSnapshot) {
-            if element.elementType == .keyboard { return }
+            if element.elementType == .keyboard || (element.elementType == .button && keyboard.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))) { return }
             // A row can hold another button that does the same thing, so this looks no further.
             if element.elementType == .button {
                 names[element.label, default: 0] += 1
@@ -239,6 +280,14 @@ private struct Exception {
 }
 
 private extension AccessibilityTests {
+    /// Home's headings and leagues, which change from a row to a column when the text needs it. Apple's check calls them cut off
+    /// while it makes the text larger. This never applies in `LargestTextAccessibilityTests`, which checks them for real.
+    static let swapped = ["Home", "Home, further down", "Home with a visit"].map { screen in
+        Exception(screen: screen, kind: "Text clipped",
+                  names: ["Want to visit", "By league", "International", "Premier League", "EFL Championship", "EFL League One", "EFL League Two"],
+                  reason: "They fit at every size.")
+    }
+
     /// Things the app can't change.
     static let notOurs = [
         Exception(kind: "Hit area is too small", names: ["Legal"], reason: "Apple's link on every map."),
@@ -252,7 +301,6 @@ private extension AccessibilityTests {
 
     /// The app's own problems from before these checks existed. Delete each one when it's fixed, and never add to them.
     static let known = [
-        Exception(screen: "Home", kind: "Contrast failed", reason: "The new Home replaces these photos."),
         Exception(screen: "Map", kind: "Contrast failed", reason: "The new map replaces its key and numbers."),
         Exception(screen: "Map", kind: "Dynamic Type font sizes are unsupported", reason: "The new map's numbers grow."),
         Exception(screen: "Map", kind: "Two buttons share a name", names: ["visited", "more"], reason: "The new map names each group."),

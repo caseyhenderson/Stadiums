@@ -95,9 +95,26 @@ enum PlaceSearch {
 
 extension Stadium {
     /// Opens Apple Maps with directions from wherever the person is.
+    /// What someone gets when a ground is shared: its place on Apple Maps, with its name.
+    var mapLink: URL {
+        // The place never needs changing to fit in a link, and an unusual name is made safe.
+        URL(string: "https://maps.apple.com/")!.appending(queryItems: [
+            URLQueryItem(name: "ll", value: "\(coordinates.latitude),\(coordinates.longitude)"),
+            URLQueryItem(name: "q", value: name)
+        ])
+    }
+
     @MainActor func openDirections(by transport: Transport) {
         let item = MKMapItem(placemark: MKPlacemark(coordinate: locationCoordinate))
         item.name = name
         item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: transport == .car ? MKLaunchOptionsDirectionsModeDriving : MKLaunchOptionsDirectionsModeTransit])
+    }
+}
+
+extension Coordinates {
+    /// In a straight line.
+    func distance(to other: Coordinates) -> Measurement<UnitLength> {
+        let here = CLLocation(latitude: latitude, longitude: longitude)
+        return Measurement(value: here.distance(from: CLLocation(latitude: other.latitude, longitude: other.longitude)), unit: .meters)
     }
 }

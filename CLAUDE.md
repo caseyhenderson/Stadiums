@@ -61,7 +61,8 @@ The app's colours are in `Palette.swift`. Use `Color.quiet` instead of `.seconda
 - Add touch feedback with `feel(_:from:trigger:)`, which follows the choice in Settings.
 - `StadiumList` uses a small title on purpose. A large one slides over the pickers on iPad and watch, and they miss taps. Run the UI tests on an iPad simulator after changing that screen.
 - Give `.searchable` the placement `.navigationBarDrawer(displayMode: .always)`. Otherwise an iPad hides the search field, because of the tabs.
-- A map takes swipes itself. `StadiumDetail` limits its map to 40% of the height, so there's always room to scroll the page.
+- A map takes swipes itself, so the one in `StadiumDetail` is only a picture. "Directions" opens Apple Maps.
+- In `Stand`, every ground keeps the same seat, in alphabetical order by league. Never sort visited grounds first.
 - IDs 1007, 1013, 1016, 1018, 1020, 1047, 1054, 1078, 1081, 1094 and 2001 to 2003 belong to grounds no longer in the data, and may be in people's saved favourites.
 - Version 2.0 and earlier saved full copies of `Stadium` under `favourites`. `FavouritesStorage` converts them once. Keep that code, the old data and the `SavedFavourites` test fixture.
 - The favourite club is saved as its `clubID`, so never change one. A club keeps its `clubID` when it moves ground. `FavouriteClubStorage` converts the short names saved by version 2.0 and earlier.

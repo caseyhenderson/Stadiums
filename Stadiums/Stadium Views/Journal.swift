@@ -17,7 +17,7 @@ struct Journal: View {
                         ContentUnavailableView {
                             Label("No visits yet", systemImage: "book")
                         } description: {
-                            Text("Open a stadium and log a visit to start your journal, or look for past visits in your photos.").foregroundStyle(Color.quiet)
+                            Text("Open a ground and log a visit to start your journal, or look for past visits in your photos.").foregroundStyle(Color.quiet)
                         } actions: {
                             Button("Find past visits") { isFindingPastVisits = true }
                                 .buttonStyle(.bordered)

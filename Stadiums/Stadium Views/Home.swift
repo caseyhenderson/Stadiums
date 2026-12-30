@@ -1,53 +1,47 @@
 /* Home.swift, CH 2020*/
 
 import SwiftUI
-import CoreLocation
-import MapKit
-//standard imports
-// stadiums by category.
+
+/// The first screen: your stand, what you want to visit, your last visit, and every league.
 struct CategoryHome: View {
     /// The screens opened from here, as values so that every link in the stack works the same way.
     private enum Screen: Hashable {
-        case allStadiums
+        case list(StadiumList.Start)
     }
 
     @Environment(UserData.self) private var userData
+    @Environment(VisitLog.self) private var visitLog: VisitLog?
     @Environment(AlertTaps.self) private var alertTaps: AlertTaps?
-    /// The screens open now. Adding a stadium opens it.
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.dynamicTypeSize) private var textSize
+    /// The screens open now.
     @State private var path = NavigationPath()
-
-    // sorts the stadiums into their categories
-    var categories: [Stadium.Category: [Stadium]] {
-        Dictionary(grouping: userData.stadiums, by: \.category)
-    }
-    // featured
-    var featured: [Stadium] {
-        userData.stadiums.filter { $0.isFeatured }
-    }
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                // Featured Stadiums.
-                if let stadium = featured.first {
-                    FeaturedStadium(stadium: stadium) { path.append(stadium) }
-                        .listRowInsets(EdgeInsets())
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    stand
+                    wantToVisit
+                    lastVisit
+                    leagues
                 }
-                // sorts categories
-                // In the same order as the full list and the profile.
-                ForEach(Stadium.Category.allCases, id: \.self) { category in
-                    if let stadiums = categories[category] {
-                        CategoryRow(categoryName: category.rawValue, items: stadiums)
-                    }
-                }
-                .listRowInsets(EdgeInsets())
-                // gateway to the full list
-                NavigationLink("See All", value: Screen.allStadiums)
+                .padding(16)
+                // Lines of text get hard to follow when they're too long.
+                .frame(maxWidth: 1000)
+                .frame(maxWidth: .infinity)
             }
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Stadiums")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: Screen.list(.search)) { Image(systemName: "magnifyingglass") }
+                        .accessibilityLabel("Search grounds")
+                }
+            }
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {
-                case .allStadiums: StadiumList()
+                case .list(let start): StadiumList(start: start)
                 }
             }
             .opensStadiumsAndVisits()
@@ -60,37 +54,113 @@ struct CategoryHome: View {
             path = NavigationPath([stadium])
         }
     }
+
+    private var stand: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                BigNumber(value: userData.favourites.count)
+                Text("of \(userData.stadiums.count) grounds").font(.title3)
+            }
+            .accessibilityElement(children: .combine)
+            Stand().frame(maxWidth: 640).frame(maxWidth: .infinity)
+            Text(userData.wantToVisit.isEmpty ? "Nothing on your list yet" : "\(userData.wantToVisit.count) more on your list")
+                .font(.subheadline)
+                .foregroundStyle(Color.quiet)
+        }
+        .card()
+    }
+
+    @ViewBuilder private var wantToVisit: some View {
+        if !userData.wantToVisit.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                CardHeading(text: "Want to visit") { seeAll(.wantToVisit, spoken: "See all you want to visit") }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    // "Lazy" makes only the photos that are on the screen.
+                    LazyHStack(alignment: .top, spacing: 12) {
+                        ForEach(userData.wantToVisit) { stadium in
+                            NavigationLink(value: stadium) { WantedCard(stadium: stadium) }
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder private var lastVisit: some View {
+        if let visit = visitLog?.visits.first(where: { $0.date != nil }) {
+            VStack(alignment: .leading, spacing: 4) {
+                CardHeading(text: "Last visit") {}
+                NavigationLink(value: VisitLink(id: visit.id)) {
+                    LastVisit(visit: visit, stadium: userData.stadiums.first { $0.id == visit.stadiumID })
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var leagues: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            CardHeading(text: "By league") { seeAll(.all, spoken: "See all grounds") }
+            // One column on an iPhone, two on an iPad unless the text is very large.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: width == .regular && !textSize.isAccessibilitySize ? 2 : 1), spacing: 12) {
+                // In the same order as the full list and the profile.
+                ForEach(Stadium.Category.allCases, id: \.self) { league in
+                    NavigationLink(value: Screen.list(.league(league))) { LeagueRow(league: league) }
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func seeAll(_ start: StadiumList.Start, spoken: String) -> some View {
+        NavigationLink(value: Screen.list(start)) { Text("See all").fontWeight(.semibold).frame(minHeight: 44).contentShape(Rectangle()) }
+            .accessibilityLabel(spoken)
+            // What someone using Voice Control can say. They see "See all".
+            .accessibilityInputLabels([spoken, "See all"])
+    }
 }
 
-/// A button rather than a link, as a list would add an arrow beside the photo.
-struct FeaturedStadium: View {
-    var stadium: Stadium
-    var open: () -> Void
+private struct WantedCard: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    let stadium: Stadium
 
     var body: some View {
-        Button(action: open) {
-            stadium.image(.large)
-                .resizable()
-                .scaledToFill()
-                .frame(minWidth: 0, maxWidth: .infinity)
-                .frame(height: 200)
-                .clipped()
-                .overlay(alignment: .bottomLeading) {
-                    Text(stadium.name)
-                        .font(.title2.bold())
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 15)
-                        .padding(.top, 30)
-                        .padding(.bottom, 10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        // Keeps the name readable over any photo.
-                        .background(LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom))
-                }
-                // The parts of the photo that are cut off still take taps otherwise.
-                .contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: 4) {
+            Color.clear
+                .frame(height: 124)
+                .overlay { stadium.image(.medium).resizable().scaledToFill() }
+                .clipShape(.rect(cornerRadius: 14))
+                // The name says the same thing.
+                .accessibilityHidden(true)
+            Text(stadium.name).font(.headline)
+            Text(Club.shortName(stadium.club)).font(.subheadline).foregroundStyle(Color.quiet)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Featured stadium: \(stadium.name)")
+        .frame(width: textSize.isAccessibilitySize ? 300 : 220, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct LastVisit: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    let visit: Visit
+    let stadium: Stadium?
+
+    var body: some View {
+        // The largest text needs the whole width.
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            if let stadium { GroundPhoto(stadium: stadium, side: 64) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(stadium?.name ?? Visit.formerStadium).font(.headline)
+                if !visit.summary.isEmpty { Text(visit.summary) }
+                Text(visit.dateText).font(.subheadline).foregroundStyle(Color.quiet)
+            }
+        }
+        .card()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

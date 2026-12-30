@@ -1153,6 +1153,25 @@ class FavouriteClubTests: XCTestCase {
         XCTAssertEqual(saved.distanceUnit, .kilometres)
     }
 
+    func testEveryGroundHasOneSeatThatNeverMoves() {
+        let rows = Stand.rows(of: stadiumData)
+        XCTAssertEqual(rows.map(\.count), [1, 20, 24, 24, 24])
+        XCTAssertEqual(rows, Stand.rows(of: stadiumData.shuffled()), "The order of the data doesn't matter")
+        let seats = Stand.seats(in: rows, size: CGSize(width: 320, height: 90))
+        XCTAssertEqual(Set(seats.map(\.id)), Set(stadiumData.map(\.id)))
+        XCTAssertEqual(seats.count, stadiumData.count)
+        for (place, seat) in seats.enumerated() {
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 320, height: 90).contains(seat.frame))
+            XCTAssertFalse(seats[(place + 1)...].contains { $0.frame.intersects(seat.frame) }, "Two seats overlap")
+        }
+    }
+
+    func testSharingAGroundSendsItsPlaceOnTheMap() throws {
+        let ground = try XCTUnwrap(stadiumData.first { $0.name == "St Andrew's" })
+        let link = ground.mapLink.absoluteString
+        XCTAssertTrue(link.hasPrefix("https://maps.apple.com/?ll=\(ground.coordinates.latitude),\(ground.coordinates.longitude)&q=St%20Andrew"), link)
+    }
+
     func testDistancesInEitherUnit() {
         XCTAssertEqual(DistanceUnit.miles.text(miles: 50), "50 miles")
         XCTAssertTrue(DistanceUnit.kilometres.text(miles: 50).hasPrefix("80 kilomet"))

@@ -111,12 +111,42 @@ class StadiumsUITestCase: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Your name"].firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// A ground in a list. Its row is read as "Anfield, Liverpool, visited".
+    func ground(_ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch
+    }
+
+    /// One part of the choice at the top of the full list, such as "Visited 2".
+    func list(_ name: String) -> XCUIElement {
+        app.segmentedControls.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    /// Opens a ground's menu and chooses from it.
+    func chooseFromMenu(_ name: String) {
+        let more = app.buttons["More"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        let choice = app.buttons[name].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
+    }
+
     func openFullList() {
-        let link = app.staticTexts["See All"]
-        for _ in 0..<12 where !canTap(link) { app.swipeUp() }
-        link.tap()
+        tap(app.buttons["See all grounds"].firstMatch)
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
-        // With the largest text, it's further down than the list has loaded.
-        _ = app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5)
+        XCTAssertTrue(list("All").waitForExistence(timeout: 5))
+    }
+
+    /// Finds a ground by searching, as the full list is long.
+    func openGround(_ name: String) {
+        openFullList()
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText(name)
+        waitForKeyboardToSettle()
+        XCTAssertTrue(ground(name).waitForExistence(timeout: 5))
+        ground(name).tap()
+        XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Log a visit"].waitForExistence(timeout: 5))
     }
 }

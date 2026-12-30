@@ -83,8 +83,8 @@ private struct MapTab: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        NavigationLink(value: AwayDayLink.choosePlace) { Image(systemName: "signpost.right.and.left") }
-                            .accessibilityLabel("Plan an away day")
+                        // Words, as the symbol alone was easy to miss.
+                        NavigationLink("Plan a trip", value: AwayDayLink.choosePlace)
                     }
                 }
                 .opensStadiumsAndVisits()

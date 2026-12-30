@@ -12,7 +12,7 @@ struct ChoosePlaceView: View {
         PlaceList(question: "Where are you starting?") { place in
             NavigationLink(value: AwayDayLink.near(place)) { PlaceLabel(place: place) }
         }
-        .navigationTitle("Plan an away day")
+        .navigationTitle("Plan a trip")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
