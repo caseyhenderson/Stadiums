@@ -1,0 +1,8 @@
+# Only the two accessibility rules, so SwiftLint doesn't comment on code style.
+only_rules:
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
+included:
+  - Stadiums
+  - StadiumsWidgets
+  - WatchStadiums Extension

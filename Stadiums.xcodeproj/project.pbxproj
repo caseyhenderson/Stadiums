@@ -314,6 +314,8 @@
 		9AF5C0DE2F00001E00A1B2C3 /* WatchStadiumsWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9AF5C0DE2F00001F00A1B2C3 /* OnThisDayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */; };
 		9A5C1D512EFE000100C10D01 /* StadiumsUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */; };
+		9A5C1D532EFE000100C10D01 /* AccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */; };
+		9A5C1D552EFE000100C10D01 /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D542EFE000100C10D01 /* ContrastTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -596,6 +598,8 @@
 		9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WatchStadiumsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnThisDayWidget.swift; sourceTree = "<group>"; };
 		9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumsUITestCase.swift; sourceTree = "<group>"; };
+		9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityTests.swift; sourceTree = "<group>"; };
+		9A5C1D542EFE000100C10D01 /* ContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -737,6 +741,7 @@
 				9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */,
 				9A5C1D4E2EFE000100C10D01 /* AchievementsTests.swift */,
 				9A5C1D482EFE000100C10D01 /* SeasonRecapTests.swift */,
+				9A5C1D542EFE000100C10D01 /* ContrastTests.swift */,
 				9A35C5032435EB7300580C20 /* Info.plist */,
 			);
 			path = StadiumsTests;
@@ -746,6 +751,7 @@
 			isa = PBXGroup;
 			children = (
 				9A35C50C2435EB7300580C20 /* StadiumsUITests.swift */,
+				9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */,
 				9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */,
 				9A35C50E2435EB7300580C20 /* Info.plist */,
 			);
@@ -1505,6 +1511,7 @@
 				9A5C1D432EFE000100C10D01 /* AwayDayTests.swift in Sources */,
 				9A5C1D4F2EFE000100C10D01 /* AchievementsTests.swift in Sources */,
 				9A5C1D492EFE000100C10D01 /* SeasonRecapTests.swift in Sources */,
+				9A5C1D552EFE000100C10D01 /* ContrastTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1513,6 +1520,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9A35C50D2435EB7300580C20 /* StadiumsUITests.swift in Sources */,
+				9A5C1D532EFE000100C10D01 /* AccessibilityTests.swift in Sources */,
 				9A5C1D512EFE000100C10D01 /* StadiumsUITestCase.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

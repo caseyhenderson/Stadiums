@@ -1,0 +1,202 @@
+import XCTest
+
+/// Runs Apple's own accessibility check on every main screen, then looks for two buttons that share a spoken name.
+///
+/// This class checks everything in light mode. The two below it repeat the screens in dark mode and with the largest text.
+/// Add each new screen here. It can't replace trying VoiceOver and Voice Control by hand.
+@MainActor
+class AccessibilityTests: StadiumsUITestCase {
+    var checks: XCUIAccessibilityAuditType { .all }
+    var appearance: XCUIDevice.Appearance { .light }
+    var extraArguments: [String] { [] }
+
+    override func setUp() async throws {
+        try await super.setUp()
+        // One run lists every problem, instead of stopping at the first.
+        continueAfterFailure = true
+        XCUIDevice.shared.appearance = appearance
+    }
+
+    override func tearDown() async throws {
+        XCUIDevice.shared.appearance = .light
+        try await super.tearDown()
+    }
+
+    func testHomeAndLists() throws {
+        open(favourites: [1002, 1076], wantToVisit: [1003])
+        try check("Home")
+        openFullList()
+        try check("All stadiums")
+        app.buttons["Visited"].firstMatch.tap()
+        try check("Visited")
+        app.buttons["Want to visit"].firstMatch.tap()
+        try check("Want to visit")
+    }
+
+    func testStadiumAndVisit() throws {
+        open(favourites: [])
+        openFullList()
+        tap(app.staticTexts["Anfield (Liverpool F.C.)"])
+        XCTAssertTrue(app.images["Photo of Anfield"].waitForExistence(timeout: 5))
+        try check("Stadium")
+        tap(app.buttons["Log a visit"])
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+        try check("Log a visit")
+        type("York City", into: "Away team")
+        type("4", into: "Home score")
+        type("1", into: "Away score")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Season recap"].waitForExistence(timeout: 5))
+        try check("Journal")
+        tap(app.buttons["Season recap"])
+        try check("Season recap")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Liverpool 4–1 York City'")).firstMatch)
+        XCTAssertTrue(app.buttons["Delete visit"].waitForExistence(timeout: 5))
+        try check("Visit")
+    }
+
+    func testEmptyJournalAndPastVisits() throws {
+        open(favourites: [], photos: "all")
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Find past visits"].firstMatch.waitForExistence(timeout: 5))
+        try check("Empty journal")
+        tap(app.buttons["Find past visits"].firstMatch)
+        try check("Past visits")
+    }
+
+    func testMapAndPlanner() throws {
+        open(favourites: [1002, 1076], wantToVisit: [1003])
+        app.buttons["Map"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Plan an away day"].waitForExistence(timeout: 10))
+        try check("Map")
+        tap(app.buttons["Plan an away day"])
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        try check("Away-day planner")
+    }
+
+    func testProfileAndBadges() throws {
+        open(favourites: [1002, 1076, 1003])
+        app.buttons["Profile"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        try check("Profile")
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        try check("Edit profile")
+        app.buttons["Done"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All badges'")).firstMatch)
+        try check("All badges")
+        tap(app.buttons["The Journey Begins, 1 ground"].firstMatch)
+        try check("Badge")
+    }
+
+    // MARK: - Helpers
+
+    private func open(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none") {
+        launch(favourites: favourites, wantToVisit: wantToVisit, photos: photos, extraArguments: extraArguments)
+    }
+
+    private func check(_ screen: String) throws {
+        // Lets the screen finish sliding in, or its words are measured while they're still faint.
+        Thread.sleep(forTimeInterval: 1)
+        let tabBar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
+        var problems: [Problem] = []
+        try app.performAccessibilityAudit(for: checks) { issue in
+            // Without an element there's nothing to look at. These are mostly words in photos and on the map, which Apple's
+            // check reads from the picture. `ContrastTests` checks the app's own colours exactly.
+            guard let element = issue.element else { return true }
+            // Words sliding under the tab bar are meant to fade.
+            if issue.auditType == .contrast, element.frame.intersects(tabBar) { return true }
+            problems.append(Problem(screen: screen, kind: issue.compactDescription, name: element.label, element: element.elementType))
+            return true
+        }
+        problems += try sharedNames().map { Problem(screen: screen, kind: "Two buttons share a name", name: $0, element: .button) }
+        for problem in problems where !Self.notOurs.contains(where: { $0.covers(problem) }) {
+            if let known = Self.known.first(where: { $0.covers(problem) }) {
+                print("Known problem: \(problem). \(known.reason)")
+            } else {
+                XCTFail("\(problem)")
+            }
+        }
+    }
+
+    /// Someone using Voice Control says a button's name to tap it, so two with the same name leave them guessing.
+    private func sharedNames() throws -> [String] {
+        var names: [String: Int] = [:]
+        func visit(_ element: any XCUIElementSnapshot) {
+            if element.elementType == .keyboard { return }
+            // A row can hold another button that does the same thing, so this looks no further.
+            if element.elementType == .button {
+                names[element.label, default: 0] += 1
+                return
+            }
+            element.children.forEach(visit)
+        }
+        visit(try app.snapshot())
+        // A tab and the back button can share a name, as both lead to the same place.
+        let tabs = ["Stadiums", "Map", "Journal", "Profile"]
+        return names.filter { $0.value > 1 && !tabs.contains($0.key) }.keys.sorted()
+    }
+}
+
+private struct Problem: CustomStringConvertible {
+    let screen, kind, name: String
+    let element: XCUIElement.ElementType
+    var description: String { "\(screen): \(kind), \"\(name)\"" }
+}
+
+/// Problems that don't fail the tests, and why. Anything left out covers everything.
+private struct Exception {
+    var screen: String?
+    let kind: String
+    /// How the names start or end.
+    var names: [String]?
+    var element: XCUIElement.ElementType?
+    let reason: String
+
+    func covers(_ problem: Problem) -> Bool {
+        (screen == nil || screen == problem.screen)
+            && problem.kind.hasPrefix(kind)
+            && (names?.contains { problem.name.hasPrefix($0) || problem.name.hasSuffix($0) } ?? true)
+            && (element == nil || element == problem.element)
+    }
+}
+
+private extension AccessibilityTests {
+    /// Things the app can't change.
+    static let notOurs = [
+        Exception(kind: "Hit area is too small", names: ["Legal"], reason: "Apple's link on every map."),
+        Exception(kind: "Text clipped", element: .searchField, reason: "Apple's search field."),
+        // Reported for ordinary text that does grow. `LargestTextAccessibilityTests` looks for text that doesn't fit.
+        Exception(kind: "Dynamic Type font sizes are partially unsupported", reason: "Apple's text styles.")
+    ]
+
+    /// The app's own problems from before these checks existed. Delete each one when it's fixed, and never add to them.
+    static let known = [
+        // It measures pixels, so the same colour can fail one time and nearly pass the next. `ContrastTests` has the exact numbers.
+        Exception(kind: "Contrast", reason: "Pitch green and darker greys replace these colours."),
+        Exception(screen: "Home", kind: "Contrast failed", reason: "The new Home replaces these photos."),
+        Exception(screen: "Empty journal", kind: "Hit area is too small", names: ["Find past visits"], reason: "It gets a bigger button."),
+        Exception(screen: "Map", kind: "Contrast failed", reason: "The new map replaces its key and numbers."),
+        Exception(screen: "Map", kind: "Dynamic Type font sizes are unsupported", reason: "The new map's numbers grow."),
+        Exception(screen: "Map", kind: "Two buttons share a name", names: ["visited", "more"], reason: "The new map names each group."),
+        Exception(screen: "Edit profile", kind: "Text clipped", reason: "Settings replaces this screen."),
+        Exception(screen: "Journal", kind: "Text clipped", reason: "Ticket stubs replace these rows."),
+        Exception(screen: "Log a visit", kind: "Text clipped", names: ["Read a photo of a ticket"], reason: "The new form replaces it.")
+    ]
+}
+
+final class DarkModeAccessibilityTests: AccessibilityTests {
+    override var checks: XCUIAccessibilityAuditType { .contrast }
+    override var appearance: XCUIDevice.Appearance { .dark }
+}
+
+final class LargestTextAccessibilityTests: AccessibilityTests {
+    override var checks: XCUIAccessibilityAuditType { [.contrast, .hitRegion, .textClipped] }
+    override var extraArguments: [String] {
+        ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    }
+}

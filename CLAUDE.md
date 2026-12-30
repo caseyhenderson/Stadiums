@@ -15,6 +15,14 @@ The UI tests change the profile and permissions of the app they run on, so use a
 
 The watch app has its own UI tests. Run them on a watch simulator with `-scheme WatchStadiums -only-testing:WatchStadiumsUITests`. Without the second part, the iPhone UI tests run too. The watch tests need a pair with no saved visits, as synced visits come back.
 
+### Accessibility
+The app aims beyond WCAG 2.2 AA, and these checks hold it there:
+- `scripts/check-accessibility.sh quick` runs SwiftLint's two accessibility rules and `ContrastTests`. With `git config core.hooksPath .githooks`, it runs before each push.
+- `scripts/check-accessibility.sh iphone` and `ipad` run `AccessibilityTests`: Apple's audit of every main screen in light mode, dark mode and the largest text, plus a search for buttons that share a name.
+- GitHub runs all three on every pull request.
+
+Add each new screen to `AccessibilityTests`, and each new colour pair to `ContrastTests`. Both list the problems from before the checks existed. Remove those as they're fixed, and never add to them. The checks can't replace trying VoiceOver and Voice Control by hand.
+
 ## Working here
 - Refactor in small steps, and don't mix refactoring with new features.
 - Branch from `main`, which is GitHub's default branch.
