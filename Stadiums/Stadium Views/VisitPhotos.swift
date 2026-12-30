@@ -84,7 +84,7 @@ struct VisitThumbnail: View {
             if let image = VisitPhotoStore.image(id, data: data, longestSide: Int(side * 5)) {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else {
-                Image(systemName: "photo").foregroundStyle(.secondary)
+                Image(systemName: "photo").foregroundStyle(.secondary).accessibilityHidden(true)
             }
         }
         .frame(width: side, height: side)

@@ -173,6 +173,7 @@ private struct PastVisitRow: View {
             Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
                 .foregroundStyle(isChosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .accessibilityHidden(true)
             VStack(alignment: .leading) {
                 Text(name).font(.headline)
                 Text("\(visit.date.formatted(date: .long, time: .omitted)) · \(visit.photoIDs.count == 1 ? "1 photo" : "\(visit.photoIDs.count) photos")")

@@ -131,6 +131,7 @@ struct BadgePictureView: View {
                         .background(Color(red: 0.05, green: 0.35, blue: 0.22), in: .circle)
                         // Shows it against the green of a shared picture.
                         .overlay { Circle().strokeBorder(.white, lineWidth: side * 0.015) }
+                        .accessibilityHidden(true)
                 }
         }
         .grayscale(isEarned ? 0 : 1)
