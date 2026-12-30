@@ -23,6 +23,13 @@ struct Profile {
     var awayDayMiles: Int
     /// Nil to use the favourite club's ground.
     var homeTown: HomeTown?
+    /// What the person chose in Settings. Each starts as the app behaved before there was a choice.
+    var distanceUnit = DistanceUnit.usual
+    var transport = Transport.train
+    var hasRoomierText = false
+    var touch = Touch.standard
+    /// Whether a new badge shows a message.
+    var celebrates = true
     static let awayDayChoices = [10, 25, 50, 75, 100, 150]
 //    var badge: Badge
     

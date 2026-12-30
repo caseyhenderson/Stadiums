@@ -1133,6 +1133,32 @@ class FavouriteClubTests: XCTestCase {
         XCTAssertEqual(relaunch().favouriteClub, everton)
     }
 
+    func testSettingsAreSavedAndStartAsBefore() {
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+        XCTAssertEqual(relaunch().profile.touch, .standard)
+        XCTAssertEqual(relaunch().profile.transport, .train)
+        XCTAssertTrue(relaunch().profile.celebrates)
+        XCTAssertFalse(relaunch().profile.hasRoomierText, "Off until someone chooses it")
+        let userData = relaunch()
+        userData.profile.touch = .off
+        userData.profile.transport = .car
+        userData.profile.celebrates = false
+        userData.profile.hasRoomierText = true
+        userData.profile.distanceUnit = .kilometres
+        let saved = relaunch().profile
+        XCTAssertEqual(saved.touch, .off)
+        XCTAssertEqual(saved.transport, .car)
+        XCTAssertFalse(saved.celebrates)
+        XCTAssertTrue(saved.hasRoomierText)
+        XCTAssertEqual(saved.distanceUnit, .kilometres)
+    }
+
+    func testDistancesInEitherUnit() {
+        XCTAssertEqual(DistanceUnit.miles.text(miles: 50), "50 miles")
+        XCTAssertTrue(DistanceUnit.kilometres.text(miles: 50).hasPrefix("80 kilomet"))
+        XCTAssertTrue(DistanceUnit.kilometres.text(Measurement(value: 1.5, unit: .kilometers), decimals: 1).hasPrefix("1.5 "))
+    }
+
     /// Its fans must be able to choose the club that everyone sees at first.
     func testTheClubShownAtFirstCanBeChosen() throws {
         func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }

@@ -18,6 +18,11 @@ final class UserData {
             storage.defaults.set(profile.notificationPreference, forKey: Self.notificationsKey)
             storage.defaults.set(profile.usesAppleIntelligence, forKey: Self.appleIntelligenceKey)
             storage.defaults.set(profile.awayDayMiles, forKey: Self.awayDayMilesKey)
+            storage.defaults.set(profile.distanceUnit.rawValue, forKey: Self.distanceUnitKey)
+            storage.defaults.set(profile.transport.rawValue, forKey: Self.transportKey)
+            storage.defaults.set(profile.hasRoomierText, forKey: Self.roomierTextKey)
+            storage.defaults.set(profile.touch.rawValue, forKey: Self.touchKey)
+            storage.defaults.set(profile.celebrates, forKey: Self.celebratesKey)
             storage.defaults.set(profile.homeTown.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.homeTownKey)
         }
     }
@@ -43,6 +48,11 @@ final class UserData {
     static let appleIntelligenceKey = "usesAppleIntelligence"
     static let awayDayMilesKey = "awayDayMiles"
     static let homeTownKey = "homeTown"
+    static let distanceUnitKey = "distanceUnit"
+    static let transportKey = "usualTransport"
+    static let roomierTextKey = "hasRoomierText"
+    static let touchKey = "touch"
+    static let celebratesKey = "celebratesBadges"
     static let changedKey = "visitChangeDates"
     static let wantToVisitChangedKey = "wantToVisitChangeDates"
     static let detailedKey = "detailedStadiumIDs"
@@ -63,7 +73,8 @@ final class UserData {
         detailedIDs = Set(storage.defaults.array(forKey: Self.detailedKey) as? [Int] ?? [])
         favouriteClub = clubStorage.load(from: stadiums)
         hasChosenClub = clubStorage.hasChoice
-        profile = Profile(
+        // Filled in here first: changing `self.profile` saves every setting, over the ones not read yet.
+        var profile = Profile(
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
             // Off until the user turns it on.
             notificationPreference: storage.defaults.bool(forKey: Self.notificationsKey),
@@ -71,6 +82,13 @@ final class UserData {
             usesAppleIntelligence: storage.defaults.object(forKey: Self.appleIntelligenceKey) == nil || storage.defaults.bool(forKey: Self.appleIntelligenceKey),
             awayDayMiles: Self.savedAwayDayMiles(in: storage.defaults),
             homeTown: storage.defaults.data(forKey: Self.homeTownKey).flatMap { try? JSONDecoder().decode(HomeTown.self, from: $0) })
+        let defaults = storage.defaults
+        profile.distanceUnit = defaults.string(forKey: Self.distanceUnitKey).flatMap(DistanceUnit.init) ?? .usual
+        profile.transport = defaults.string(forKey: Self.transportKey).flatMap(Transport.init) ?? .train
+        profile.hasRoomierText = defaults.bool(forKey: Self.roomierTextKey)
+        profile.touch = (defaults.object(forKey: Self.touchKey) as? Int).flatMap(Touch.init) ?? .standard
+        profile.celebrates = defaults.object(forKey: Self.celebratesKey) as? Bool ?? true
+        self.profile = profile
     }
 
     /// Uses a newly downloaded set. What the user has saved doesn't change, but the club's name might.

@@ -2,7 +2,6 @@ import SwiftUI
 
 struct FanProfileSummary: View {
     @Environment(UserData.self) var userData
-    @Environment(StadiumAlerts.self) var stadiumAlerts
     @Environment(Achievements.self) private var achievements: Achievements?
     var profile: Profile
     
@@ -26,22 +25,13 @@ struct FanProfileSummary: View {
             VStack(alignment: .leading, spacing: 20) {
                 // Profile Header
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(profile.fanname)
+                    Text(profile.fanname.isEmpty ? Profile.default.fanname : profile.fanname)
                         .bold()
                         .font(.title)
                     
-                    if stadiumAlerts.isAvailable {
-                        Text("Notifications: \(stadiumAlerts.status.rawValue)")
-                    }
-                    if stadiumAlerts.status == .on && userData.wantToVisit.isEmpty {
-                        Text("Add stadiums you want to visit")
-                            .foregroundStyle(Color.quiet)
-                    }
                     Text("Favourite club: \(userData.favouriteClub.name)")
                 }
                 .padding(.horizontal)
-
-                CloudSyncSection()
 
                 // Achievements Section
                 if let achievements {
@@ -172,6 +162,5 @@ struct FanProfileSummary_Previews: PreviewProvider {
     static var previews: some View {
         FanProfileSummary(profile: Profile.default)
             .environment(UserData())
-            .environment(StadiumAlerts())
     }
 }

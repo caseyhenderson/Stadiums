@@ -291,22 +291,19 @@ class StadiumsUITests: StadiumsUITestCase {
     func testFillingInTheFormWithoutAppleIntelligence() {
         launch(favourites: [])
         checkFillingIn(expectedPerson: "Dad")
-        app.buttons["Profile"].firstMatch.tap()
-        app.buttons["Edit"].firstMatch.tap()
-        XCTAssertTrue(app.switches["Enable Notifications"].firstMatch.waitForExistence(timeout: 5))
+        openSettings()
+        XCTAssertTrue(arrivalAlerts.waitForExistence(timeout: 5))
         XCTAssertEqual(app.switches.matching(appleIntelligence).count, 0, "There's nothing to choose without it")
     }
 
     func testTurningAppleIntelligenceOff() {
         launch(favourites: [], reader: "pretend")
-        app.buttons["Profile"].firstMatch.tap()
-        app.buttons["Edit"].firstMatch.tap()
+        openSettings()
         let toggle = app.switches.matching(appleIntelligence).firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        reveal(toggle)
         XCTAssertEqual(toggle.value as? String, "1", "On unless someone turns it off")
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         XCTAssertEqual(toggle.value as? String, "0")
-        app.buttons["Done"].firstMatch.tap()
         app.buttons["Stadiums"].firstMatch.tap()
         checkFillingIn(expectedPerson: "Dad")
     }
@@ -431,7 +428,7 @@ class StadiumsUITests: StadiumsUITestCase {
     }
 
     /// This never reaches a real iCloud account.
-    func testTurningOnICloudFromTheJournalAndOffInTheProfile() {
+    func testTurningOnICloudFromTheJournalAndOffInSettings() {
         launch(favourites: [1083], asksAboutICloud: true)
         app.buttons["Journal"].firstMatch.tap()
         let question = app.staticTexts["Keep your visits on all your devices?"]
@@ -439,9 +436,9 @@ class StadiumsUITests: StadiumsUITestCase {
         app.buttons["Turn on"].tap()
         XCTAssertTrue(question.waitForNonExistence(timeout: 5), "It's only asked once")
 
-        app.buttons["Profile"].firstMatch.tap()
+        openSettings()
         let toggle = app.switches["Sync visits with iCloud"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        reveal(toggle)
         XCTAssertEqual(toggle.value as? String, "1")
         let signIn = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sign in to iCloud'")).firstMatch
         XCTAssertTrue(signIn.waitForExistence(timeout: 5))
@@ -450,32 +447,47 @@ class StadiumsUITests: StadiumsUITestCase {
         XCTAssertTrue(app.staticTexts["Your visits are only on this device."].waitForExistence(timeout: 5))
     }
 
-    func testProfileEditsAreSavedByDoneAndDroppedByCancel() {
-        launch(favourites: [])
-        app.buttons["Profile"].firstMatch.tap()
+    func testSettingsAreSavedAsTheyChange() {
+        launch(favourites: [1083])
+        openSettings()
+        let name = app.textFields["Your name"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        // Tap the end of the field, so deleting clears all of the old name.
+        name.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Hopper\n")
+        chooseClub("Everton")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Distances in'")).firstMatch)
+        tap(app.buttons["Kilometres"].firstMatch)
+        // Set in kilometres, but the app still works in miles.
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label MATCHES 'Grounds nearby, 80 kilomet(re|er)s'")).firstMatch.waitForExistence(timeout: 5))
+        let roomier = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Roomier text'")).firstMatch
+        flip(roomier)
+        XCTAssertEqual(roomier.value as? String, "1")
 
-        editProfile(name: "Hopper", club: "Everton", finishWith: "Done")
-        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Hopper"].exists)
-
-        editProfile(name: "Someone", club: "Fulham", finishWith: "Cancel")
-        XCTAssertTrue(app.staticTexts["Favourite club: Everton"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Hopper"].exists)
-
-        // There's no way back while editing except Cancel or Done.
-        app.buttons["Edit"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.navigationBars.buttons.count, 2)
-        app.buttons["Cancel"].tap()
-
-        launch(favourites: [])
+        launch(favourites: [1083], extraArguments: [])
         app.buttons["Profile"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Hopper"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Favourite club: Everton"].exists)
-
+        openSettings()
+        flip(roomier)
+        XCTAssertEqual(roomier.value as? String, "0")
         // Changing only the club must still update the profile.
-        editProfile(name: "Hopper", club: "Fulham", finishWith: "Done")
+        chooseClub("Fulham")
+        app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Favourite club: Fulham"].waitForExistence(timeout: 5))
+    }
+
+    func testAboutPrivacyAndCredits() {
+        launch(favourites: [])
+        openSettings()
+        tap(app.buttons["About Stadiums"].firstMatch)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Version [0-9.]+ .[0-9]+.'")).firstMatch.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons["Privacy"].firstMatch)
+        XCTAssertTrue(app.staticTexts["There's no account, no adverts and no tracking."].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons["Photo and data credits"].firstMatch)
+        reveal(app.links["Original photo of Anfield"].exists ? app.links["Original photo of Anfield"] : app.buttons["Original photo of Anfield"])
     }
 
     /// Turns notifications on, travels to Anfield with the app closed and logs the visit from the alert. Then opens
@@ -485,10 +497,10 @@ class StadiumsUITests: StadiumsUITestCase {
         app.resetAuthorizationStatus(for: .location)
         travel(to: CLLocationCoordinate2D(latitude: 53.36, longitude: -2.90)) // About 9 km from Anfield
         launch(favourites: [], wantToVisit: [1083])
-        app.buttons["Profile"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
+        openSettings()
+        XCTAssertTrue(app.staticTexts["Alerts are off."].waitForExistence(timeout: 5))
 
-        toggleNotifications()
+        flip(arrivalAlerts)
         // iOS asks about notifications only the first time.
         let allowNotifications = springboard.buttons["Allow"]
         if allowNotifications.waitForExistence(timeout: 5) { allowNotifications.tap() }
@@ -496,8 +508,7 @@ class StadiumsUITests: StadiumsUITestCase {
         XCTAssertTrue(allowLocation.waitForExistence(timeout: 10))
         XCTAssertTrue(springboard.staticTexts["Stadiums uses your location to alert you when you're near a football stadium you want to visit."].exists)
         allowLocation.tap()
-        XCTAssertTrue(app.staticTexts["Notifications: On"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.staticTexts["Add stadiums you want to visit"].exists)
+        XCTAssertTrue(app.staticTexts["Alerts are on."].waitForExistence(timeout: 10))
         sleep(5) // Time to get the location and set up the alerts
 
         XCUIDevice.shared.press(.home)
@@ -517,22 +528,19 @@ class StadiumsUITests: StadiumsUITestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
         app.buttons["Journal"].firstMatch.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Anfield'")).firstMatch.waitForExistence(timeout: 5))
-        // The banner would cover the Edit button.
+        // The banner would cover the screen. Settings is still open in its tab.
         XCTAssertTrue(reply.waitForNonExistence(timeout: 20))
         app.buttons["Profile"].firstMatch.tap()
-        toggleNotifications()
-        XCTAssertTrue(app.staticTexts["Notifications: Off"].waitForExistence(timeout: 5))
+        flip(arrivalAlerts)
+        XCTAssertTrue(app.staticTexts["Alerts are off."].waitForExistence(timeout: 5))
     }
 
     func testAMacDoesNotOfferArrivalAlerts() {
         launch(favourites: [], isOnMac: true)
-        app.buttons["Profile"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Favourite club'")).firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Notifications: Off"].exists)
-        app.buttons["Edit"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.switches["Enable Notifications"].exists)
-        app.buttons["Cancel"].firstMatch.tap()
+        openSettings()
+        XCTAssertTrue(app.textFields["Your name"].firstMatch.waitForExistence(timeout: 5))
+        reveal(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grounds nearby'")).firstMatch)
+        XCTAssertFalse(arrivalAlerts.exists)
     }
 
     /// The map takes swipes itself, so it must leave room to scroll the page.
@@ -569,11 +577,9 @@ class StadiumsUITests: StadiumsUITestCase {
         app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Within 50 miles of Plymouth"].waitForExistence(timeout: 5))
 
-        app.buttons["Profile"].firstMatch.tap()
-        app.buttons["Edit"].firstMatch.tap()
+        openSettings()
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grounds nearby'")).firstMatch)
         tap(app.buttons["100 miles"].firstMatch)
-        app.buttons["Done"].firstMatch.tap()
         app.buttons["Map"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Within 100 miles of Plymouth"].waitForExistence(timeout: 5))
     }
@@ -592,7 +598,7 @@ class StadiumsUITests: StadiumsUITestCase {
         XCTAssertFalse(message.exists)
         app.navigationBars.buttons.firstMatch.tap()
 
-        app.buttons["Edit"].firstMatch.tap()
+        tap(app.buttons["Settings"].firstMatch)
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Home town'")).firstMatch)
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
@@ -601,7 +607,7 @@ class StadiumsUITests: StadiumsUITestCase {
         waitForKeyboardToSettle()
         app.buttons.matching(NSPredicate(format: "label == 'Plymouth, 1 ground'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Use my club's ground instead"].waitForExistence(timeout: 5))
-        app.buttons["Done"].firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All badges'")).firstMatch)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'straight line from Plymouth'")).firstMatch.waitForExistence(timeout: 5))
         tap(app.buttons["Follow You Anywhere, 1,000 miles"])
@@ -639,27 +645,31 @@ class StadiumsUITests: StadiumsUITestCase {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))
     }
 
-    private func editProfile(name: String, club: String, finishWith button: String) {
-        app.buttons["Edit"].firstMatch.tap()
-        let field = app.textFields["Username"].firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        // Tap the end of the field, so deleting clears all of the old name.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + name + "\n")
-        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: club)
-        app.buttons[button].firstMatch.tap()
+    private func chooseClub(_ name: String) {
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My club'")).firstMatch)
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText(name)
+        waitForKeyboardToSettle()
+        let club = app.buttons[name].firstMatch
+        club.tap()
+        XCTAssertTrue(club.isSelected)
+        // While searching, the first button in the bar can close the search instead of going back.
+        for _ in 0..<2 where !app.navigationBars["Settings"].exists {
+            app.navigationBars.buttons.firstMatch.tap()
+            _ = app.navigationBars["Settings"].waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(app.navigationBars["Settings"].exists)
     }
 
-    private func toggleNotifications() {
-        let edit = app.buttons["Edit"].firstMatch
-        // Just after the app is reopened the button exists but is still moving, and a tap would miss it.
-        let ready = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: edit)
-        wait(for: [ready], timeout: 10)
-        edit.tap()
-        let toggle = app.switches["Enable Notifications"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        // The label is part of the switch, so tap the control at its right-hand end.
+    /// The label is part of the switch, so this taps the control at its right-hand end.
+    private func flip(_ toggle: XCUIElement) {
+        reveal(toggle)
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        app.buttons["Done"].firstMatch.tap()
+    }
+
+    private var arrivalAlerts: XCUIElement {
+        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'When I arrive at a ground'")).firstMatch
     }
 }

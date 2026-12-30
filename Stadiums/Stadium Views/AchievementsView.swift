@@ -34,14 +34,17 @@ struct AchievementsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Your journey").font(.headline).accessibilityAddTraits(.isHeader)
             total("Grounds", journey.grounds)
-            if let miles = journey.miles { total("Miles, estimated", miles) }
+            if let miles = journey.miles {
+                let unit = userData.profile.distanceUnit
+                total("\(unit.name), estimated", Int(unit.value(of: Measurement(value: Double(miles), unit: .miles))))
+            }
             if journey.goals > 0 { total("Goals seen", journey.goals) }
             if journey.seasons > 0 { total("Seasons", journey.seasons) }
             Group {
                 if let home = userData.home {
-                    Text("Miles are there and back in a straight line from \(home.name). You can change your home town in your profile.")
+                    Text("Distances are there and back in a straight line from \(home.name). You can change your home town in Settings.")
                 } else {
-                    Text("To count your miles, choose a home town or favourite club in your profile.")
+                    Text("To count your miles, choose a home town or club in Settings.")
                 }
             }
             .font(.footnote)
@@ -148,6 +151,7 @@ struct BadgePictureView: View {
 
 /// One badge, with a picture to share once it's earned.
 struct AchievementDetail: View {
+    @Environment(UserData.self) private var userData
     @Environment(Achievements.self) private var achievements: Achievements?
     let id: String
     @State private var picture: BadgePicture?
@@ -179,7 +183,7 @@ struct AchievementDetail: View {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .task(id: earned) {
-                    picture = earned.flatMap { BadgePicture(badge, earned: $0, journey: achievements.journey) }
+                    picture = earned.flatMap { BadgePicture(badge, earned: $0, journey: achievements.journey, unit: userData.profile.distanceUnit) }
                 }
             }
         }
@@ -194,8 +198,8 @@ struct BadgePicture: Transferable {
     let png: Data
 
     /// Draws the card at 1080 by 1350, a size that social apps show in full.
-    @MainActor init?(_ badge: Achievement, earned: Date, journey: Journey) {
-        let renderer = ImageRenderer(content: BadgeCard(badge: badge, earned: earned, journey: journey))
+    @MainActor init?(_ badge: Achievement, earned: Date, journey: Journey, unit: DistanceUnit = .miles) {
+        let renderer = ImageRenderer(content: BadgeCard(badge: badge, earned: earned, journey: journey, unit: unit))
         renderer.scale = 3
         guard let drawn = renderer.uiImage, let png = drawn.pngData() else { return nil }
         image = Image(uiImage: drawn)
@@ -213,6 +217,7 @@ private struct BadgeCard: View {
     let badge: Achievement
     let earned: Date
     let journey: Journey
+    let unit: DistanceUnit
 
     var body: some View {
         VStack(spacing: 12) {
@@ -237,7 +242,7 @@ private struct BadgeCard: View {
     private var totals: String {
         let grounds = "\(journey.grounds.formatted()) \(journey.grounds == 1 ? "ground" : "grounds")"
         guard let miles = journey.miles, miles > 0 else { return grounds }
-        return "\(grounds), about \(miles.formatted()) miles"
+        return "\(grounds), about \(unit.text(miles: miles))"
     }
 }
 
@@ -265,7 +270,7 @@ struct BadgeBanner: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("New badge: \(title)")
-        .sensoryFeedback(.success, trigger: badges.map(\.id), condition: { _, _ in true })
+        .feel(.success, from: .standard, trigger: badges.map(\.id))
         .task(id: badges.map(\.id)) {
             AccessibilityNotification.Announcement("New badge: \(title)").post()
             guard (try? await Task.sleep(for: .seconds(5))) != nil else { return }

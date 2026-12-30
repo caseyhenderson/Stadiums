@@ -11,55 +11,32 @@ import SwiftUI
 
 struct ProfileHost: View {
     @Environment(UserData.self) private var userData
-    @State private var isEditing = false
-    @State private var draftProfile = Profile.default
-    /// Nil until someone has chosen one.
-    @State private var draftClub: Club?
 
     var body: some View {
-        Group {
-            if isEditing {
-                ProfileEditor(profile: $draftProfile, club: $draftClub)
-            } else {
-                FanProfileSummary(profile: userData.profile)
-            }
-        }
-        .navigationDestination(for: AchievementLink.self) { link in
-            switch link {
-            case .all: AchievementsView()
-            case .badge(let id): AchievementDetail(id: id)
-            }
-        }
-        .navigationTitle("Profile")
-        .navigationBarTitleDisplayMode(.inline)
-        // Cancel takes the place of the back button, so leaving always means choosing whether to save.
-        .navigationBarBackButtonHidden(isEditing)
-        .toolbar {
-            if isEditing {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { isEditing = false }
+        FanProfileSummary(profile: userData.profile)
+            .navigationDestination(for: AchievementLink.self) { link in
+                switch link {
+                case .all: AchievementsView()
+                case .badge(let id): AchievementDetail(id: id)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: save)
+            }
+            .navigationDestination(for: SettingsLink.self) { link in
+                switch link {
+                case .settings: SettingsView()
+                case .club: ClubPicker()
+                case .about: AboutView()
+                case .privacy: PrivacyView()
+                case .credits: CreditsView()
                 }
-            } else {
+            }
+            .navigationTitle("Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Edit", action: edit)
+                    NavigationLink(value: SettingsLink.settings) { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
                 }
             }
-        }
-    }
-
-    private func edit() {
-        draftProfile = userData.profile
-        draftClub = userData.hasChosenClub ? userData.favouriteClub : nil
-        isEditing = true
-    }
-
-    private func save() {
-        if let draftClub { userData.setFavouriteClub(draftClub) }
-        userData.profile = draftProfile
-        isEditing = false
     }
 }
 

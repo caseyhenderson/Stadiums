@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The iCloud part of the profile: the switch, how syncing is going, and a way to delete the iCloud copy.
+/// The iCloud part of Settings: the switch, how syncing is going, and a way to delete the iCloud copy.
 struct CloudSyncSection: View {
     @Environment(CloudKitLog.self) private var cloudLog: CloudKitLog?
     @State private var isConfirmingDelete = false
@@ -10,20 +10,12 @@ struct CloudSyncSection: View {
     var body: some View {
         // Missing if the visit log couldn't be opened.
         if let cloudLog {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("iCloud")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
+            Section {
                 Toggle("Sync visits with iCloud", isOn: Binding { cloudLog.isOn == true } set: { isOn in
                     if isOn { cloudLog.turnOn() } else { cloudLog.turnOff() }
                 })
-                Text(cloudLog.status.explanation)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.quiet)
                 if cloudLog.status == .differentAccount {
                     Button("Use this iCloud account") { isConfirmingAccount = true }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
                         .confirmationDialog("Add this device's visits to this iCloud account?", isPresented: $isConfirmingAccount, titleVisibility: .visible) {
                             Button("Add visits") { cloudLog.useDifferentAccount() }
                         } message: {
@@ -32,17 +24,18 @@ struct CloudSyncSection: View {
                 }
                 if cloudLog.hasCloudCopy {
                     Button("Delete from iCloud", role: .destructive) { isConfirmingDelete = true }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                        .tint(.danger)
+                        .foregroundStyle(Color.danger)
                         .confirmationDialog("Delete your visits from iCloud?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                             Button("Delete from iCloud", role: .destructive) { delete(using: cloudLog) }
                         } message: {
                             Text("They'll stay on this device and any others that already have them. Syncing will be turned off.")
                         }
                 }
+            } header: {
+                Text("Your data").foregroundStyle(Color.quiet)
+            } footer: {
+                Text(cloudLog.status.explanation).foregroundStyle(Color.quiet)
             }
-            .padding(.horizontal)
             .alert("Your visits couldn't be deleted from iCloud", isPresented: $isShowingError) {
                 Button("OK") {}
             } message: {
@@ -66,7 +59,7 @@ struct CloudSyncQuestion: View {
         if let cloudLog, cloudLog.isOn == nil {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Keep your visits on all your devices?").font(.headline)
-                Text("Your visits, notes and photos will be saved in your own iCloud, where only you can see them. You can change this in your profile.")
+                Text("Your visits, notes and photos will be saved in your own iCloud, where only you can see them. You can change this in Settings.")
                     .font(.subheadline)
                     .foregroundStyle(Color.quiet)
                 // Side by side if there's room.

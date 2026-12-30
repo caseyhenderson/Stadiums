@@ -81,12 +81,8 @@ class AccessibilityTests: StadiumsUITestCase {
     func testProfileAndBadges() throws {
         open(favourites: [1001, 1002, 1076, 1003])
         app.buttons["Profile"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 5))
         try check("Profile")
-        app.buttons["Edit"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
-        try check("Edit profile")
-        app.buttons["Done"].firstMatch.tap()
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All badges'")).firstMatch)
         try check("All badges")
         tap(app.buttons["The Journey Begins, 1 ground"].firstMatch)
@@ -94,6 +90,31 @@ class AccessibilityTests: StadiumsUITestCase {
         app.navigationBars.buttons.firstMatch.tap()
         tap(app.buttons["The Mighty Rovers, A visit to Doncaster Rovers"].firstMatch, within: 40)
         try check("The Mighty Rovers")
+    }
+
+    func testSettings() throws {
+        open(favourites: [1002])
+        openSettings()
+        try check("Settings")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My club'")).firstMatch)
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        try check("My club")
+        app.navigationBars.buttons.firstMatch.tap()
+        let more = [("About Stadiums", "About"), ("Privacy", "Privacy"), ("Photo and data credits", "Credits")]
+        reveal(app.buttons[more[2].0].firstMatch, within: 40)
+        try check("Settings, further down")
+        for (button, screen) in more {
+            tap(app.buttons[button].firstMatch, within: 40)
+            XCTAssertTrue(app.navigationBars[screen].waitForExistence(timeout: 5))
+            try check(screen)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        // Apple's check can't tell that the last line grows, so this does. Its one line is about 16 points high at the usual size.
+        if !extraArguments.isEmpty {
+            let lastLine = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Text size, dark mode'")).firstMatch
+            reveal(lastLine, within: 40)
+            XCTAssertGreaterThan(lastLine.frame.height, 80)
+        }
     }
 
     // MARK: - Helpers
@@ -106,13 +127,20 @@ class AccessibilityTests: StadiumsUITestCase {
         // Lets the screen finish sliding in, or its words are measured while they're still faint.
         Thread.sleep(forTimeInterval: 1)
         let tabBar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
+        // What each top bar covers, up to the top of the screen, and the bar's own words and buttons.
+        let topBars = checks.contains(.contrast) ? app.navigationBars.allElementsBoundByIndex.map { bar in
+            (frame: CGRect(x: bar.frame.minX, y: 0, width: bar.frame.width, height: bar.frame.maxY), contents: bar.descendants(matching: .any).allElementsBoundByIndex.map(\.frame))
+        } : []
         var problems: [Problem] = [], faint: [(Problem, XCUIElement)] = []
         try app.performAccessibilityAudit(for: checks) { issue in
             // Without an element there's nothing to look at. These are mostly words in photos and on the map, which Apple's
             // check reads from the picture. `ContrastTests` checks the app's own colours exactly.
             guard let element = issue.element else { return true }
-            // Words sliding under the tab bar are meant to fade.
-            if issue.auditType == .contrast, element.frame.intersects(tabBar) { return true }
+            // Words sliding under a bar are meant to fade.
+            if issue.auditType == .contrast {
+                let place = element.frame
+                if place.intersects(tabBar) || topBars.contains(where: { $0.frame.intersects(place) && !$0.contents.contains(place) }) { return true }
+            }
             let problem = Problem(screen: screen, kind: issue.compactDescription, name: element.label, element: element.elementType)
             if issue.auditType == .contrast { faint.append((problem, element)) } else { problems.append(problem) }
             return true
@@ -215,6 +243,9 @@ private extension AccessibilityTests {
     static let notOurs = [
         Exception(kind: "Hit area is too small", names: ["Legal"], reason: "Apple's link on every map."),
         Exception(kind: "Text clipped", element: .searchField, reason: "Apple's search field."),
+        // The last line in Settings. The check makes the text larger, which pushes the line off an iPad's screen.
+        Exception(screen: "Settings, further down", kind: "Dynamic Type font sizes are unsupported", names: ["Text size, dark mode"], reason: "It does grow: `testSettings` measures it."),
+        Exception(screen: "Settings, further down", kind: "Text clipped", names: ["Text size, dark mode"], reason: "It wraps: `testSettings` measures it."),
         // Reported for ordinary text that does grow. `LargestTextAccessibilityTests` looks for text that doesn't fit.
         Exception(kind: "Dynamic Type font sizes are partially unsupported", reason: "Apple's text styles.")
     ]
@@ -225,7 +256,6 @@ private extension AccessibilityTests {
         Exception(screen: "Map", kind: "Contrast failed", reason: "The new map replaces its key and numbers."),
         Exception(screen: "Map", kind: "Dynamic Type font sizes are unsupported", reason: "The new map's numbers grow."),
         Exception(screen: "Map", kind: "Two buttons share a name", names: ["visited", "more"], reason: "The new map names each group."),
-        Exception(screen: "Edit profile", kind: "Text clipped", reason: "Settings replaces this screen."),
         Exception(screen: "Journal", kind: "Text clipped", names: ["Season recap"], reason: "It fits, but Apple's check says not. Ticket stubs replace it."),
         Exception(screen: "Log a visit", kind: "Text clipped", names: ["Read a photo of a ticket"], reason: "The new form replaces it.")
     ]

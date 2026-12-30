@@ -128,6 +128,7 @@ struct NearbyGroundsView: View {
 
     var body: some View {
         let miles = userData.profile.awayDayMiles
+        let limit = userData.profile.distanceUnit.text(miles: miles)
         let day = AwayDay(from: start, stadiums: userData.stadiums, visited: userData.favouriteIDs,
                           includesVisited: includesVisited, miles: miles)
         List {
@@ -138,9 +139,9 @@ struct NearbyGroundsView: View {
                 if day.grounds.isEmpty { Text(start.stadiumID == nil ? "You've visited every ground." : "You've visited every other ground.") }
                 ForEach(day.grounds) { NearbyGroundRow(ground: $0) }
             } header: {
-                Text(day.isBeyondLimit ? "Nothing within \(miles) miles. The nearest are:" : "Within \(miles) miles of \(start.name)").foregroundStyle(Color.quiet)
+                Text(day.isBeyondLimit ? "Nothing within \(limit). The nearest are:" : "Within \(limit) of \(start.name)").foregroundStyle(Color.quiet)
             } footer: {
-                Text("Distances are in a straight line. You can change the \(miles) miles in your profile. The app doesn't have fixtures, so check there's a match before you travel.").foregroundStyle(Color.quiet)
+                Text("Distances are in a straight line. You can change the \(limit) in Settings. The app doesn't have fixtures, so check there's a match before you travel.").foregroundStyle(Color.quiet)
             }
         }
         .navigationTitle("Grounds nearby")
@@ -154,13 +155,12 @@ private struct NearbyGroundRow: View {
 
     private var stadium: Stadium { ground.stadium }
     private var distance: String {
-        let miles = ground.distance.converted(to: .miles)
+        let unit = userData.profile.distanceUnit
+        let distance = unit.value(of: ground.distance)
         // A town with one ground starts from that ground, so this would say "0 miles".
-        if miles.value < 1 { return "Less than a mile" }
+        if distance < 1 { return unit == .miles ? "Less than a mile" : "Less than a kilometre" }
         // Tenths matter only between grounds that are close together.
-        let decimals = miles.value < 10 ? 1 : 0
-        return miles.formatted(.measurement(width: .wide, usage: .asProvided,
-                                            numberFormatStyle: .number.precision(.fractionLength(0...decimals))))
+        return unit.text(ground.distance, decimals: distance < 10 ? 1 : 0)
     }
 
     var body: some View {
@@ -198,7 +198,7 @@ private struct NearbyGroundRow: View {
             }
         }
         .accessibilityLabel(isWanted ? "Remove \(stadium.name) from Want to visit" : "Add \(stadium.name) to Want to visit")
-        Button { stadium.openDirections() } label: {
+        Button { stadium.openDirections(by: userData.profile.transport) } label: {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.triangle.turn.up.right.diamond")
                 Text("Directions").foregroundStyle(Color.primary)

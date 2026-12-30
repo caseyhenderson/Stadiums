@@ -95,9 +95,9 @@ enum PlaceSearch {
 
 extension Stadium {
     /// Opens Apple Maps with directions from wherever the person is.
-    @MainActor func openDirections() {
+    @MainActor func openDirections(by transport: Transport) {
         let item = MKMapItem(placemark: MKPlacemark(coordinate: locationCoordinate))
         item.name = name
-        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
+        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: transport == .car ? MKLaunchOptionsDirectionsModeDriving : MKLaunchOptionsDirectionsModeTransit])
     }
 }

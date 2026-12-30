@@ -89,7 +89,8 @@ class StadiumsUITestCase: XCTestCase {
         app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
                                "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
                                "-pretendPhotos", photos,
-                               "-awayDayMiles", "50",
+                               // An earlier test may have chosen kilometres.
+                               "-awayDayMiles", "50", "-distanceUnit", "miles",
                                // Already checked today, so the tests never use the real database.
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         // Not now, so the question only appears in its own test.
@@ -97,6 +98,17 @@ class StadiumsUITestCase: XCTestCase {
         if isOnMac { app.launchArguments += ["-pretendMac", "YES"] }
         app.launchArguments += extraArguments
         app.launch()
+    }
+
+    func openSettings() {
+        app.buttons["Profile"].firstMatch.tap()
+        let gear = app.buttons["Settings"].firstMatch
+        XCTAssertTrue(gear.waitForExistence(timeout: 5))
+        // Just after the app is reopened the button exists but is still moving, and a tap would miss it.
+        wait(for: [expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: gear)], timeout: 10)
+        gear.tap()
+        // With the largest text the name can take several lines, which makes it a different kind of field.
+        XCTAssertTrue(app.descendants(matching: .any)["Your name"].firstMatch.waitForExistence(timeout: 5))
     }
 
     func openFullList() {

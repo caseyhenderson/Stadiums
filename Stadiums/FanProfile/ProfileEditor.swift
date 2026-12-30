@@ -8,89 +8,102 @@
 
 import SwiftUI
 
+/// The part of Settings about the person: their name, club and home town.
 struct ProfileEditor: View {
     @Binding var profile: Profile
-    @Binding var club: Club?
     @Environment(UserData.self) private var userData
-    @Environment(StadiumAlerts.self) private var stadiumAlerts
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var isChoosingHome = false
 
-    /// Includes the saved club even if it has left the data, so opening the editor can't change it.
-    private var clubs: [Club] {
-        let clubs = Club.all(in: userData.stadiums)
-        let saved = userData.favouriteClub
-        return clubs.contains(saved) ? clubs : clubs + [saved]
+    var body: some View {
+        Section {
+            // The name of a field sits above it with the largest text, so neither is cut short.
+            let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            layout {
+                Text("Your name").accessibilityHidden(true)
+                TextField("Your name", text: $profile.fanname, prompt: Text("Your name").foregroundStyle(Color.quiet),
+                          axis: textSize.isAccessibilitySize ? .vertical : .horizontal)
+                    .multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+                    .textContentType(.name)
+                    .submitLabel(.done)
+            }
+            NavigationLink(value: SettingsLink.club) {
+                SettingRow("My club", value: userData.hasChosenClub ? userData.favouriteClub.name : "Not chosen")
+            }
+            Button { isChoosingHome = true } label: {
+                SettingRow("Home town", value: profile.homeTown?.name ?? clubHome?.name ?? "Not chosen")
+            }
+            .foregroundStyle(Color.primary)
+            // On the button, as a sheet on the section goes to every row and never opens.
+            .sheet(isPresented: $isChoosingHome) { HomeTownPicker(homeTown: $profile.homeTown) }
+            if profile.homeTown != nil {
+                Button("Use my club's ground instead") { profile.homeTown = nil }
+            }
+        } header: {
+            Text("You").foregroundStyle(Color.quiet)
+        } footer: {
+            Text("Distances are counted from your home town, or your club's ground if you haven't chosen one. It stays on this device.")
+                .foregroundStyle(Color.quiet)
+        }
+    }
+
+    private var clubHome: HomeTown? {
+        userData.hasChosenClub ? userData.clubHome(userData.favouriteClub) : nil
+    }
+}
+
+/// A name with its value beside it, or underneath when the text is too large. Darker than the system's own grey.
+struct SettingRow: View {
+    let name: String
+    let value: String
+
+    init(_ name: String, value: String) {
+        self.name = name
+        self.value = value
     }
 
     var body: some View {
-        List {
-            HStack {
-                Text("Username").bold()
-                Divider()
-                TextField("Username", text: $profile.fanname)
-            }
+        LabeledContent(name) { Text(value).foregroundStyle(Color.quiet) }
+    }
+}
 
-            if stadiumAlerts.isAvailable {
-                Toggle(isOn: $profile.notificationPreference) {
-                    Text("Enable Notifications")
-                }
-            }
+/// Every club, with a search. Choosing one saves it straight away.
+struct ClubPicker: View {
+    @Environment(UserData.self) private var userData
+    @State private var searchText = ""
 
-            // Without Apple Intelligence there's nothing to choose.
-            if VisitReader.appleIntelligence != nil {
-                Toggle(isOn: $profile.usesAppleIntelligence) {
-                    Text("Use Apple Intelligence")
-                    Text("Fills in a visit from your description. When it's off, a simpler method is used, which misses more names. Both stay on this device.")
-                }
-            }
-
-            Section {
-                Picker("Grounds nearby", selection: $profile.awayDayMiles) {
-                    ForEach(Profile.awayDayChoices, id: \.self) { Text("\($0) miles").tag($0) }
-                }
-            } footer: {
-                Text("How far to look when you plan an away day.").foregroundStyle(Color.quiet)
-            }
-
-            Section {
-                homeTown
-            } footer: {
-                Text("Your miles are counted from here. It stays on this device.").foregroundStyle(Color.quiet)
-            }
-
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Favourite Club").bold()
-
-                Picker("Favourite Club", selection: $club) {
-                    // Only until they choose. A picker needs a row for every value it can hold.
-                    if !userData.hasChosenClub { Text("Not chosen").tag(Club?.none) }
-                    ForEach(clubs) { club in
-                        Text(club.name).tag(Club?.some(club))
-                    }
-                }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-            }
-            .padding(.top)
-        }
-        .sheet(isPresented: $isChoosingHome) { HomeTownPicker(homeTown: $profile.homeTown) }
+    /// Includes the saved club even if it has left the data.
+    private var clubs: [Club] {
+        let clubs = Club.all(in: userData.stadiums)
+        let saved = userData.favouriteClub
+        let all = clubs.contains(saved) ? clubs : clubs + [saved]
+        return searchText.isEmpty ? all : all.filter { $0.name.localizedStandardContains(searchText) }
     }
 
-    /// The club's ground, unless they've chosen somewhere else.
-    @ViewBuilder private var homeTown: some View {
-        let clubHome = club.flatMap { userData.clubHome($0) }
-        Button { isChoosingHome = true } label: {
-            LabeledContent("Home town", value: profile.homeTown?.name ?? clubHome?.name ?? "Not chosen")
+    var body: some View {
+        List(clubs) { club in
+            let isChosen = userData.hasChosenClub && club == userData.favouriteClub
+            Button { userData.setFavouriteClub(club) } label: {
+                HStack {
+                    Text(club.name).foregroundStyle(Color.primary)
+                    Spacer()
+                    if isChosen { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
         }
-        .foregroundStyle(Color.primary)
-        if profile.homeTown != nil {
-            Button("Use my club's ground instead") { profile.homeTown = nil }
+        .overlay {
+            if clubs.isEmpty { ContentUnavailableView.search(text: searchText) }
         }
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Club")
+        .navigationTitle("My club")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct ProfileEditor_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileEditor(profile: .constant(.default), club: .constant(nil)).environment(UserData()).environment(StadiumAlerts())
+        NavigationStack { Form { ProfileEditor(profile: .constant(.default)) } }.environment(UserData())
     }
 }

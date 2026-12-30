@@ -13,6 +13,7 @@ struct MainTabs: View {
     }
 
     @Environment(AlertTaps.self) private var alertTaps: AlertTaps?
+    @Environment(UserData.self) private var userData
     @Environment(Achievements.self) private var achievements: Achievements?
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.stadiums
@@ -33,7 +34,12 @@ struct MainTabs: View {
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
                 .tag(Tab.profile)
         }
+        .roomierText(userData.profile.hasRoomierText)
         .overlay(alignment: .bottom) { banner }
+        // Otherwise the messages would all wait for someone to turn them back on.
+        .onChange(of: achievements?.toCelebrate, initial: true) {
+            if !userData.profile.celebrates { achievements?.finishCelebrating() }
+        }
         .animation(.default, value: achievements?.toCelebrate)
         // `CategoryHome` opens the stadium.
         .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
@@ -51,7 +57,7 @@ struct MainTabs: View {
 
     /// Waits until the app is on the screen, as a visit can be logged from an alert or Siri.
     @ViewBuilder private var banner: some View {
-        if let achievements, !achievements.toCelebrate.isEmpty, scenePhase == .active {
+        if userData.profile.celebrates, let achievements, !achievements.toCelebrate.isEmpty, scenePhase == .active {
             let badges = achievements.toCelebrate
             BadgeBanner(badges: badges) {
                 tab = .profile

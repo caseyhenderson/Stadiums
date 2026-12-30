@@ -32,6 +32,8 @@ struct StadiumDetail: View {
             ScrollView { details }
                 .ignoresSafeArea(edges: .top)
                 .sheet(item: $form) { VisitForm($0) }
+                .feel(.success, from: .more, trigger: visitLog?.visits(to: stadium.id).count ?? 0) { $1 > $0 }
+                .feel(.impact(weight: .light), from: .more, trigger: userData.wantsToVisit(stadium)) { $1 }
         }
 
         @ViewBuilder private var visitButtons: some View {
