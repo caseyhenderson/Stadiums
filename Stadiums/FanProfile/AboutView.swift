@@ -38,6 +38,9 @@ struct AboutView: View {
                 Link("The code on GitHub", destination: URL(staticString: "https://github.com/caseyhenderson/Stadiums"))
             }
             Section(titled: "What's new") {
+                Text("Your stand: every ground is a seat, and it fills when you visit.")
+                Text("A new map that groups nearby grounds and shows how many you've visited.")
+                Text("Add years of past visits at once, from the welcome or Settings.")
                 Text("Log each visit with its score, people, notes and photos.")
                 Text("Badges for grounds, leagues and miles, and a recap of every season.")
                 Text("Your visits can sync through your own iCloud.")
@@ -62,6 +65,7 @@ struct PrivacyView: View {
                 Text("Your location is used only for alerts when you arrive at a ground. The app never keeps where you've been.")
                 Text("Your home town stays on this device.")
                 Text("A place you search for is sent to Apple Maps, only when you tap Search.")
+                Text("\"Find past visits\" checks when and where your photos were taken, on this device, and only if you allow it. It never changes your photos.")
                 Text("Descriptions and tickets are read on this device. The picture of a ticket isn't kept.")
             }
         }
