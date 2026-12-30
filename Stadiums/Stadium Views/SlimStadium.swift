@@ -17,12 +17,15 @@ struct SlimStadium: View {
     var body: some View {
         #if os(watchOS)
         HStack {
-            GroundPhoto(stadium: stadium, side: 50)
             VStack(alignment: .leading) {
-                Text(stadium.name + " (" + stadium.club + ")").font(.subheadline)
+                Text(stadium.name).font(.headline)
+                Text(Club.shortName(stadium.club)).font(.caption).foregroundStyle(Color.quiet)
                 if showsCounty { county }
             }
+            Spacer(minLength: 0)
+            mark
         }
+        .accessibilityElement(children: .combine)
         #else
         Group {
             if textSize.isAccessibilitySize {
@@ -57,6 +60,7 @@ struct SlimStadium: View {
             if showsCounty { county }
         }
     }
+    #endif
 
     /// Two shapes as well as two colours.
     @ViewBuilder private var mark: some View {
@@ -67,7 +71,6 @@ struct SlimStadium: View {
             Image(systemName: "bookmark.fill").imageScale(.large).foregroundStyle(Color.wanted).accessibilityLabel("want to visit")
         }
     }
-    #endif
 }
 
 /// A small square photo. It says nothing aloud, as the name is always beside it.

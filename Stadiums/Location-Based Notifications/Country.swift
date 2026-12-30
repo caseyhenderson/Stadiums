@@ -8,94 +8,173 @@
 
 import SwiftUI
 
-/// The map with its key and filters.
+/// The map, with its filters above and the chosen ground's card beneath.
+///
+/// Neither covers the map, so no ground and never Apple's "Legal" link is hidden.
 struct Country: View {
     @Environment(UserData.self) private var userData
+    /// Low on an iPhone on its side.
+    @Environment(\.verticalSizeClass) private var height
     @State private var filter = MapFilter()
+    @State private var chosenID: Int?
+    @State private var zoom = CountryMap.Zoom()
+    @State private var form: VisitForm.Subject?
+    @AccessibilityFocusState private var isCardFocused: Bool
     var open: (Stadium) -> Void
 
     var body: some View {
         let inLeague = userData.mapGrounds.filter(filter.isInLeague)
         let shown = inLeague.filter(filter.includes)
-        CountryMap(grounds: shown, league: filter.league, area: inLeague.map(\.stadium), open: open)
-            // It stops at the key, which would otherwise cover some grounds and Apple's "Legal" link.
-            .ignoresSafeArea(edges: [.top, .horizontal])
-            .overlay {
-                if shown.isEmpty { noStadiums }
+        let chosen = shown.first { $0.stadium.id == chosenID }
+        VStack(spacing: 0) {
+            MapFilters(filter: $filter, grounds: userData.mapGrounds)
+            // Beside the map when there's little height. `AnyLayout` moves the card without starting the map again.
+            let layout = height == .compact ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+            layout {
+                CountryMap(grounds: shown, league: filter.league, area: inLeague.map(\.stadium), zoom: zoom, chosenID: $chosenID)
+                    .overlay { if shown.isEmpty { noStadiums } }
+                    .overlay(alignment: .topTrailing) { zoomButtons }
+                if let chosen {
+                    MapCard(ground: chosen, open: { open(chosen.stadium) }, log: { form = .new(chosen.stadium) }, close: { chosenID = nil })
+                        .frame(maxWidth: height == .compact ? 300 : .infinity)
+                        .accessibilityFocused($isCardFocused)
+                }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { MapKey(grounds: inLeague) }
-            .toolbar { filterMenu }
+        }
+        .sheet(item: $form) { VisitForm($0) }
+        // Takes VoiceOver to the card, which appears away from the pin.
+        .onChange(of: chosenID) { _, id in
+            if id != nil { isCardFocused = true }
+        }
     }
 
     private var noStadiums: some View {
         VStack(spacing: 12) {
-            Text("No stadiums to show").font(.headline)
-            Button("Clear filter") { filter = MapFilter() }.buttonStyle(.borderedProminent).tint(.pitchFill).controlSize(.large)
+            Text("No grounds to show").font(.headline)
+            Button("Show them all") { filter = MapFilter() }.buttonStyle(MainButtonStyle())
         }
+        .fixedSize()
         .padding()
         .background(.regularMaterial, in: .rect(cornerRadius: 16))
         .padding()
     }
 
-    private var filterMenu: some View {
-        Menu {
-            Picker("League", selection: $filter.league) {
-                Text("All leagues").tag(Stadium.Category?.none)
-                ForEach(Stadium.Category.allCases, id: \.self) { Text($0.rawValue).tag(Optional($0)) }
-            }
-            Picker("Visits", selection: $filter.status) {
-                Text("Everything").tag(VisitStatus?.none)
-                ForEach(VisitStatus.allCases, id: \.self) { Label($0.name, systemImage: $0.symbol).tag(Optional($0)) }
-            }
-            if filter.isOn {
-                Button("Clear filter", systemImage: "xmark") { filter = MapFilter() }
-            }
-        } label: {
-            Image(systemName: filter.isOn ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+    /// For anyone who can't pinch.
+    private var zoomButtons: some View {
+        VStack(spacing: 8) {
+            Button { zoom.closer() } label: { symbol("plus") }.accessibilityLabel("Zoom in")
+            Button { zoom.further() } label: { symbol("minus") }.accessibilityLabel("Zoom out")
         }
-        .accessibilityLabel("Filter the map")
-        .accessibilityValue(filter.summary)
+        .padding(12)
+    }
+
+    private func symbol(_ name: String) -> some View {
+        RoundSymbol(name: name, front: .pitch, back: Color(uiColor: .secondarySystemGroupedBackground))
+            .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
     }
 }
 
-/// What the pins mean, and how many of each there are in the chosen league.
-private struct MapKey: View {
-    let grounds: [MapGround]
-    @Environment(\.verticalSizeClass) private var height
-    @ScaledMetric(relativeTo: .footnote) private var side = 22
+/// A symbol in a circle. Both grow with the text size, but not so far that they cover the map.
+private struct RoundSymbol: View {
+    @ScaledMetric(relativeTo: .body) private var size = 17.0
+    let name: String
+    let front: Color
+    let back: Color
 
     var body: some View {
-        // Side by side if there's room. Large text is stacked, or scrolls on a phone on its side, which has little height.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { items }
-            if height == .compact {
-                ScrollView(.horizontal) { HStack(spacing: 16) { items } }
-            } else {
-                VStack(alignment: .leading, spacing: 4) { items }
+        let size = min(size, 30)
+        Image(systemName: name)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(front)
+            .frame(width: max(44, size * 2.4), height: max(44, size * 2.4))
+            .background(back, in: .circle)
+            .contentShape(Circle())
+    }
+}
+
+/// One choice at a time, with how many grounds each shows.
+private struct MapFilters: View {
+    @Binding var filter: MapFilter
+    let grounds: [MapGround]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip("All \(grounds.count)", MapFilter())
+                chip("Visited \(count(.visited))", MapFilter(status: .visited))
+                chip("Want to visit \(count(.wantToVisit))", MapFilter(status: .wantToVisit))
+                chip("Not visited \(count(.notVisited))", MapFilter(status: .notVisited))
+                ForEach(Stadium.Category.allCases, id: \.self) { chip($0.rawValue, MapFilter(league: $0)) }
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
         }
-        .font(.footnote)
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
+        .background(Color(uiColor: .systemGroupedBackground))
     }
 
-    private var items: some View {
-        ForEach(VisitStatus.allCases, id: \.self) { status in
-            HStack(spacing: 6) {
-                Image(systemName: status.symbol)
-                    .font(.caption2.bold())
-                    .foregroundStyle(.white)
-                    .frame(width: side, height: side)
-                    .background(Color(uiColor: status.color), in: .circle)
-                    .accessibilityHidden(true)
-                Text("\(status.name) \(grounds.filter { $0.status == status }.count)")
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize()
+    /// Counts the same grounds that the filter shows, so someone returning to a ground is in both lists.
+    private func count(_ status: VisitStatus) -> Int {
+        grounds.filter(MapFilter(status: status).includes).count
+    }
+
+    private func chip(_ name: String, _ choice: MapFilter) -> some View {
+        let isChosen = filter == choice
+        return Button { filter = choice } label: {
+            Text(name)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(isChosen ? .white : .primary)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(isChosen ? Color.pitchFill : Color(uiColor: .secondarySystemGroupedBackground), in: .capsule)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+}
+
+/// The chosen ground, with a button to log a visit.
+private struct MapCard: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(UserData.self) private var userData
+    let ground: MapGround
+    let open: () -> Void
+    let log: () -> Void
+    let close: () -> Void
+
+    var body: some View {
+        // The largest text needs the whole width.
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            Button(action: open) {
+                HStack(spacing: 12) {
+                    if !textSize.isAccessibilitySize { GroundPhoto(stadium: ground.stadium, side: 56) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(ground.stadium.name).font(.headline)
+                            if userData.isTheirClub(ground.stadium) { ClubHeart() }
+                        }
+                        Text(Club.shortName(ground.stadium.club)).font(.subheadline).foregroundStyle(Color.quiet)
+                        Text(ground.statusText).font(.subheadline).foregroundStyle(Color.quiet)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens its page")
+            HStack(spacing: 8) {
+                Button(action: log) { RoundSymbol(name: "plus", front: .white, back: .pitchFill) }
+                    .accessibilityLabel("Log a visit to \(ground.stadium.name)")
+                    .accessibilityInputLabels(["Log a visit", "Log a visit to \(ground.stadium.name)"])
+                Button(action: close) { RoundSymbol(name: "xmark", front: .primary, back: Color(uiColor: .tertiarySystemFill)) }
+                    .accessibilityLabel("Close")
             }
         }
+        .padding(12)
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
     }
 }
 

@@ -107,50 +107,72 @@ class StadiumsUITests: StadiumsUITestCase {
         XCTAssertLessThan(ground("Anfield").frame.minY, ground("City Ground").frame.minY)
     }
 
-    func testMapPinOpensItsStadium() {
+    /// Anything on the map whose spoken name starts with this.
+    private func onMap(_ name: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    func testMapPinOpensItsCardAndItsStadium() {
         launch(favourites: [])
         app.buttons["Map"].firstMatch.tap()
-        // Plymouth, as no other pin is close enough to hide it.
-        let pin = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Home Park'")).firstMatch
-        XCTAssertTrue(pin.waitForExistence(timeout: 10))
-        pin.tap()
-        let open = app.buttons["Open Home Park"]
-        XCTAssertTrue(open.waitForExistence(timeout: 5))
-        open.tap()
+        XCTAssertTrue(onMap("Home Park, not visited").waitForExistence(timeout: 10))
+        tapPlymouthPin()
+        let card = app.buttons["Home Park, Plymouth Argyle, Not visited"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(app.maps.firstMatch.frame.maxY, card.frame.minY + 1, "The card would cover some grounds and Apple's Legal link")
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 5))
+
+        tapPlymouthPin()
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
         XCTAssertTrue(app.images["Photo of Home Park"].waitForExistence(timeout: 5))
         chooseFromMenu("Mark as visited")
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(pin.waitForExistence(timeout: 5), "Going back returns to the map")
-        XCTAssertEqual(pin.label, "Home Park, visited")
+        XCTAssertTrue(onMap("Home Park, visited").waitForExistence(timeout: 5), "Going back returns to the map")
     }
 
-    func testMapFilterAndKey() {
+    func testLoggingAVisitFromTheMap() {
         launch(favourites: [])
         app.buttons["Map"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Visited 0"].waitForExistence(timeout: 10))
-        XCTAssertLessThanOrEqual(app.maps.firstMatch.frame.maxY, app.staticTexts["Visited 0"].frame.minY,
-                                 "The key would cover some grounds and Apple's Legal link")
-        let filter = app.buttons["Filter the map"]
-        filter.tap()
-        app.buttons["EFL League Two"].tap()
-        XCTAssertTrue(app.staticTexts["Not visited 24"].waitForExistence(timeout: 5), "The key follows the league")
-        filter.tap()
-        app.buttons["Visited"].tap()
-        XCTAssertTrue(app.staticTexts["No stadiums to show"].waitForExistence(timeout: 5))
-        XCTAssertEqual(filter.value as? String, "EFL League Two, visited")
-        app.buttons["Clear filter"].tap()
-        XCTAssertTrue(app.staticTexts["No stadiums to show"].waitForNonExistence(timeout: 5))
-        XCTAssertEqual(filter.value as? String, "All leagues")
+        tapPlymouthPin()
+        let log = app.buttons["Log a visit to Home Park"].firstMatch
+        XCTAssertTrue(log.waitForExistence(timeout: 5))
+        log.tap()
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Home Park, Plymouth Argyle, Visited"].firstMatch.waitForExistence(timeout: 5))
     }
 
-    func testMapGroupZoomsIn() {
+    func testMapFilters() {
+        launch(favourites: [], wantToVisit: [1083])
+        app.buttons["Map"].firstMatch.tap()
+        let all = app.buttons["All 93"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 10))
+        XCTAssertTrue(all.isSelected)
+        XCTAssertLessThanOrEqual(all.frame.maxY, app.maps.firstMatch.frame.minY + 1, "The filters would cover some grounds")
+        app.buttons["Want to visit 1"].firstMatch.tap()
+        XCTAssertTrue(onMap("Anfield, want to visit").waitForExistence(timeout: 5))
+        XCTAssertFalse(onMap("Home Park").exists)
+        app.buttons["Visited 0"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No grounds to show"].waitForExistence(timeout: 5))
+        app.buttons["Show them all"].tap()
+        XCTAssertTrue(app.staticTexts["No grounds to show"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(all.isSelected)
+    }
+
+    func testMapGroupsAndButtonsZoomIn() {
         launch(favourites: [])
         app.buttons["Map"].firstMatch.tap()
-        let groups = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'stadiums, 0 visited'"))
+        let groups = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ' grounds around '"))
         XCTAssertTrue(groups.firstMatch.waitForExistence(timeout: 10))
-        let label = groups.firstMatch.label
+        let first = groups.firstMatch.label
         groups.firstMatch.tap()
-        XCTAssertTrue(app.descendants(matching: .any)[label].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)[first].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Zoom out"].firstMatch.exists)
+        app.buttons["Zoom out"].firstMatch.tap()
+        app.buttons["Zoom in"].firstMatch.tap()
+        XCTAssertTrue(app.maps.firstMatch.exists)
     }
 
     func testOpeningAStadiumAndGoingBackTakesOneStepEachWay() {

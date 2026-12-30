@@ -11,16 +11,21 @@ final class WatchStadiumsUITests: XCTestCase {
         app.launchArguments = ["-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
     }
 
+    /// Its row also says whether it's visited or on Want to visit.
+    private var wembley: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wembley, England National Football Team'")).firstMatch
+    }
+
     func testOpeningAStadiumMarkingItVisitedAndGoingBack() {
         // Always starts with nothing visited.
         app.launchArguments += ["-favouriteStadiumIDs", "<array></array>"]
         app.launch()
-        let wembley = app.buttons["Wembley (England National Football Team)"].firstMatch
         XCTAssertTrue(wembley.waitForExistence(timeout: 10))
         wembley.tap()
 
         let markVisited = app.buttons["Mark as visited"]
         XCTAssertTrue(markVisited.waitForExistence(timeout: 5))
+        XCTAssertTrue(markVisited.isHittable, "It's on the screen without scrolling")
         markVisited.tap()
         let markNotVisited = app.buttons["Mark as not visited"]
         XCTAssertTrue(markNotVisited.waitForExistence(timeout: 5))
@@ -40,7 +45,6 @@ final class WatchStadiumsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Nothing on your list yet"].waitForExistence(timeout: 5))
         choose("Stadiums")
 
-        let wembley = app.buttons["Wembley (England National Football Team)"].firstMatch
         XCTAssertTrue(wembley.waitForExistence(timeout: 10))
         wembley.tap()
         let add = app.buttons["Add to Want to visit"]
@@ -53,7 +57,7 @@ final class WatchStadiumsUITests: XCTestCase {
 
         choose("Want to visit")
         XCTAssertTrue(wembley.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Anfield (Liverpool F.C.)"].exists)
+        XCTAssertFalse(app.buttons["Anfield, Liverpool"].exists)
         // Leaves nothing on the list on the simulator.
         wembley.tap()
         XCTAssertTrue(remove.waitForExistence(timeout: 5))
@@ -74,7 +78,6 @@ final class WatchStadiumsUITests: XCTestCase {
 
     func testTappingTheMapOpensMaps() {
         app.launch()
-        let wembley = app.buttons["Wembley (England National Football Team)"]
         XCTAssertTrue(wembley.waitForExistence(timeout: 10))
         wembley.tap()
 

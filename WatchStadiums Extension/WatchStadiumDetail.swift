@@ -14,34 +14,31 @@ struct WatchStadiumDetail: View {
     @State private var isShowingDetailsWarning = false
            
     var body: some View {
+            // The buttons come first, so they're on the screen without scrolling.
             ScrollView {
-                VStack {
-                    CircleImage(image: self.stadium.image(.medium).resizable())
-                        .scaledToFit()
-                    
-                    Text(self.stadium.name)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(stadium.name)
                         .font(.headline)
-                    
+                        .accessibilityAddTraits(.isHeader)
+                    Text(Club.shortName(stadium.club))
+                        .font(.caption)
+                        .foregroundStyle(Color.quiet)
+
                     visitButtons
 
-                    Divider()
-                    
-                    Text(self.stadium.county)
-                        .font(.caption)
-                        .bold()
-                    
-                    Text(self.stadium.club)
-                        .font(.caption)
-                    
-                    Divider()
-                    
-                    WatchMapView(stadium: self.stadium)
+                    stadium.image(.medium)
+                        .resizable()
                         .scaledToFit()
-                        .padding()
+                        .clipShape(.rect(cornerRadius: 12))
+                    Text(stadium.county)
+                        .font(.caption)
+                    WatchMapView(stadium: stadium)
+                        .scaledToFit()
                 }
-                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Long names wrap instead of ending in dots.
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .navigationTitle(stadium.name)
         }
 
     @ViewBuilder private var visitButtons: some View {

@@ -131,6 +131,18 @@ class StadiumsUITestCase: XCTestCase {
         choice.tap()
     }
 
+    /// On an iPhone, Plymouth starts in a group with Exeter. Tapping the group splits it up.
+    func tapPlymouthPin() {
+        let pin = app.buttons.matching(NSPredicate(format: "label MATCHES 'Home Park, (not )?visited'")).firstMatch
+        XCTAssertTrue(pin.waitForExistence(timeout: 10))
+        let group = app.buttons.matching(NSPredicate(format: "label MATCHES '.*grounds around (Home Park|St. James Park),.*'")).firstMatch
+        for _ in 0..<3 where group.exists && group.isHittable {
+            group.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        pin.tap()
+    }
+
     func openFullList() {
         tap(app.buttons["See all grounds"].firstMatch)
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))

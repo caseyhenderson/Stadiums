@@ -98,20 +98,21 @@ class StadiumDataTests: XCTestCase {
         let visited = MapGround(stadium: stadiumData[0], status: .visited)
         let wanted = MapGround(stadium: stadiumData[1], status: .wantToVisit)
         XCTAssertEqual(GroupSummary([visited, wanted]).text, "1/2")
-        XCTAssertEqual(GroupSummary([visited, wanted]).spokenText, "2 stadiums, 1 visited")
+        XCTAssertTrue(GroupSummary([visited, wanted]).isWanted, "It gets a blue dot")
+        XCTAssertTrue(GroupSummary([visited, wanted]).spokenText.hasSuffix(", 1 visited, one or more on your list"))
         XCTAssertFalse(GroupSummary([visited, wanted]).isComplete)
-        XCTAssertEqual(GroupSummary([visited, visited]).spokenText, "2 stadiums, all visited")
+        XCTAssertEqual(GroupSummary([visited, visited]).spokenText, "2 grounds around \(stadiumData[0].name), all visited")
+        XCTAssertFalse(GroupSummary([visited, visited]).isWanted)
     }
 
     func testMapFilterChoosesByLeagueAndVisit() throws {
         let premier = try XCTUnwrap(stadiumData.first { $0.category == .premierleague })
         let visited = MapGround(stadium: premier, status: .visited, wantsToReturn: true)
-        XCTAssertFalse(MapFilter().isOn)
         XCTAssertTrue(MapFilter().includes(visited))
         XCTAssertTrue(MapFilter(league: .premierleague, status: .visited).includes(visited))
         XCTAssertFalse(MapFilter(league: .leagueone).includes(visited))
         XCTAssertFalse(MapFilter(status: .notVisited).includes(visited))
-        XCTAssertEqual(MapFilter(league: .premierleague, status: .visited).summary, "Premier League, visited")
+        XCTAssertTrue(MapFilter(status: .wantToVisit).includes(visited), "They want to go back")
     }
 
     func testWhiteSymbolsStandOutOnEveryPin() {

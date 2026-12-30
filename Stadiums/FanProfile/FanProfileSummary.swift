@@ -42,7 +42,7 @@ struct FanProfileSummary: View {
                             .padding(.horizontal)
 
                         if achievements.earnedBadges.isEmpty {
-                            Text("Mark a ground as visited to earn your first badge.").padding(.horizontal)
+                            Text("Log a visit to earn your first badge.").padding(.horizontal)
                         } else {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(alignment: .top, spacing: 15) {

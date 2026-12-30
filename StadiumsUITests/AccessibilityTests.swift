@@ -90,6 +90,9 @@ class AccessibilityTests: StadiumsUITestCase {
         app.buttons["Map"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Plan a trip"].waitForExistence(timeout: 10))
         try check("Map")
+        tapPlymouthPin()
+        XCTAssertTrue(app.buttons["Log a visit to Home Park"].firstMatch.waitForExistence(timeout: 5))
+        try check("Map with a card")
         tap(app.buttons["Plan a trip"])
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
         try check("Away-day planner")
@@ -150,25 +153,30 @@ class AccessibilityTests: StadiumsUITestCase {
         } : []
         let keyboard = keyboardArea
         var problems: [Problem] = [], faint: [(Problem, XCUIElement)] = []
+        // Looking at an element takes time, and the check has a time limit. So this only notes them, and looks afterwards.
+        var issues: [XCUIAccessibilityAuditIssue] = []
         try app.performAccessibilityAudit(for: checks) { issue in
+            issues.append(issue)
+            return true
+        }
+        for issue in issues {
             // Without an element there's nothing to look at. These are mostly words in photos and on the map, which Apple's
             // check reads from the picture. `ContrastTests` checks the app's own colours exactly.
-            guard let element = issue.element else { return true }
+            guard let element = issue.element else { continue }
             // A list can replace a row while the check changes the text size.
             guard element.exists else {
                 print("Gone before it could be looked at: \(screen), \(issue.compactDescription)")
-                return true
+                continue
             }
             // The empty slots for suggestions above an iPad's keyboard.
-            if element.label.isEmpty && keyboard.contains(element.frame) { return true }
+            if element.label.isEmpty && keyboard.contains(element.frame) { continue }
             // Words sliding under a bar are meant to fade.
             if issue.auditType == .contrast {
                 let place = element.frame
-                if place.intersects(tabBar) || topBars.contains(where: { $0.frame.intersects(place) && !$0.contents.contains(place) }) { return true }
+                if place.intersects(tabBar) || topBars.contains(where: { $0.frame.intersects(place) && !$0.contents.contains(place) }) { continue }
             }
             let problem = Problem(screen: screen, kind: issue.compactDescription, name: element.label, element: element.elementType)
             if issue.auditType == .contrast { faint.append((problem, element)) } else { problems.append(problem) }
-            return true
         }
         // Apple's check often misjudges words on glass, such as "Save" in a bar, so this measures each one it reports.
         for (problem, element) in faint {
@@ -176,8 +184,9 @@ class AccessibilityTests: StadiumsUITestCase {
             guard element.exists, element.isEnabled else { continue }
             // Words that run off the bottom of the screen, or of a form, can't be measured. The same row is checked where it shows in full.
             let list = app.collectionViews.containing(NSPredicate(format: "label == %@", element.label)).firstMatch
-            if element.frame.maxY > (list.exists ? min(list.frame.maxY, app.frame.maxY) : app.frame.maxY) {
-                print("Not measured, as it runs off the bottom: \(problem)")
+            // So can the map's filters, which run off the side.
+            if element.frame.maxX > app.frame.maxX || element.frame.maxY > (list.exists ? min(list.frame.maxY, app.frame.maxY) : app.frame.maxY) {
+                print("Not measured, as it runs off the edge: \(problem)")
                 continue
             }
             let contrast = contrast(of: element)
@@ -238,13 +247,16 @@ class AccessibilityTests: StadiumsUITestCase {
 
     /// Someone using Voice Control says a button's name to tap it, so two with the same name leave them guessing.
     private func sharedNames() throws -> [String] {
-        var names: [String: Int] = [:]
+        // Where each name is. A map lists every pin twice in the same place, which is still one button.
+        var names: [String: Set<[Int]>] = [:]
         let keyboard = keyboardArea
         func visit(_ element: any XCUIElementSnapshot) {
             if element.elementType == .keyboard || (element.elementType == .button && keyboard.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))) { return }
             // A row can hold another button that does the same thing, so this looks no further.
             if element.elementType == .button {
-                names[element.label, default: 0] += 1
+                // A map also lists groups it has just replaced. Two on screen can't share a name, as each is named after one of its own grounds.
+                if element.label.contains(" grounds around ") { return }
+                names[element.label, default: []].insert([element.frame.midX, element.frame.midY].map { Int($0.rounded()) })
                 return
             }
             element.children.forEach(visit)
@@ -252,7 +264,7 @@ class AccessibilityTests: StadiumsUITestCase {
         visit(try app.snapshot())
         // A tab and the back button can share a name, as both lead to the same place.
         let tabs = ["Stadiums", "Map", "Journal", "Profile"]
-        return names.filter { $0.value > 1 && !tabs.contains($0.key) }.keys.sorted()
+        return names.filter { $0.value.count > 1 && !tabs.contains($0.key) }.keys.sorted()
     }
 }
 
@@ -301,9 +313,6 @@ private extension AccessibilityTests {
 
     /// The app's own problems from before these checks existed. Delete each one when it's fixed, and never add to them.
     static let known = [
-        Exception(screen: "Map", kind: "Contrast failed", reason: "The new map replaces its key and numbers."),
-        Exception(screen: "Map", kind: "Dynamic Type font sizes are unsupported", reason: "The new map's numbers grow."),
-        Exception(screen: "Map", kind: "Two buttons share a name", names: ["visited", "more"], reason: "The new map names each group."),
         Exception(screen: "Journal", kind: "Text clipped", names: ["Season recap"], reason: "It fits, but Apple's check says not. Ticket stubs replace it."),
         Exception(screen: "Log a visit", kind: "Text clipped", names: ["Read a photo of a ticket"], reason: "The new form replaces it.")
     ]
