@@ -15,7 +15,7 @@ struct StadBadge: View {
 
     var body: some View {
         VStack(alignment: .center) {
-            BadgePictureView(group: badge.group)
+            BadgePictureView(badge: badge)
                 .frame(width: 100, height: 100)
             VStack {
                 Text(badge.name).bold()

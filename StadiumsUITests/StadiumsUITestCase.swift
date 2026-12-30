@@ -11,15 +11,16 @@ class StadiumsUITestCase: XCTestCase {
     }
 
     /// Scrolls to it first if it's off the screen.
-    func tap(_ element: XCUIElement) {
-        reveal(element)
+    func tap(_ element: XCUIElement, within swipes: Int = 8) {
+        reveal(element, within: swipes)
         element.tap()
     }
 
     /// Forms only create the rows near the screen, so this looks further down, then back up.
-    func reveal(_ element: XCUIElement) {
+    /// `swipes` is how far down to look, as a long list needs more with the largest text.
+    func reveal(_ element: XCUIElement, within swipes: Int = 8) {
         _ = element.waitForExistence(timeout: 3)
-        for _ in 0..<8 where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
+        for _ in 0..<swipes where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
         for _ in 0..<12 where !(element.exists && element.isHittable) { scroll(from: 0.45, to: 0.75) }
         XCTAssertTrue(element.exists && element.isHittable, "Couldn't find \(element)")
     }

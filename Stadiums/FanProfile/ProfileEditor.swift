@@ -10,7 +10,7 @@ import SwiftUI
 
 struct ProfileEditor: View {
     @Binding var profile: Profile
-    @Binding var club: Club
+    @Binding var club: Club?
     @Environment(UserData.self) private var userData
     @Environment(StadiumAlerts.self) private var stadiumAlerts
     @State private var isChoosingHome = false
@@ -62,8 +62,10 @@ struct ProfileEditor: View {
                 Text("Favourite Club").bold()
 
                 Picker("Favourite Club", selection: $club) {
+                    // Only until they choose. A picker needs a row for every value it can hold.
+                    if !userData.hasChosenClub { Text("Not chosen").tag(Club?.none) }
                     ForEach(clubs) { club in
-                        Text(club.name).tag(club)
+                        Text(club.name).tag(Club?.some(club))
                     }
                 }
                 .pickerStyle(.wheel)
@@ -76,8 +78,7 @@ struct ProfileEditor: View {
 
     /// The club's ground, unless they've chosen somewhere else.
     @ViewBuilder private var homeTown: some View {
-        // The club shown is only a default until someone chooses one.
-        let clubHome = !userData.hasChosenClub && club == .default ? nil : userData.clubHome(club)
+        let clubHome = club.flatMap { userData.clubHome($0) }
         Button { isChoosingHome = true } label: {
             LabeledContent("Home town", value: profile.homeTown?.name ?? clubHome?.name ?? "Not chosen")
         }
@@ -90,6 +91,6 @@ struct ProfileEditor: View {
 
 struct ProfileEditor_Previews: PreviewProvider {
     static var previews: some View {
-        ProfileEditor(profile: .constant(.default), club: .constant(.default)).environment(UserData()).environment(StadiumAlerts())
+        ProfileEditor(profile: .constant(.default), club: .constant(nil)).environment(UserData()).environment(StadiumAlerts())
     }
 }

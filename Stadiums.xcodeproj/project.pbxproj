@@ -316,6 +316,7 @@
 		9A5C1D512EFE000100C10D01 /* StadiumsUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */; };
 		9A5C1D532EFE000100C10D01 /* AccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */; };
 		9A5C1D552EFE000100C10D01 /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D542EFE000100C10D01 /* ContrastTests.swift */; };
+		9A5C1D572EFE000100C10D01 /* ShieldAndAxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D562EFE000100C10D01 /* ShieldAndAxes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -600,6 +601,7 @@
 		9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumsUITestCase.swift; sourceTree = "<group>"; };
 		9A5C1D522EFE000100C10D01 /* AccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityTests.swift; sourceTree = "<group>"; };
 		9A5C1D542EFE000100C10D01 /* ContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastTests.swift; sourceTree = "<group>"; };
+		9A5C1D562EFE000100C10D01 /* ShieldAndAxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldAndAxes.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -662,6 +664,7 @@
 				9A35C51C2435EF4900580C20 /* MapView.swift */,
 				9AA4845F24C1BB7F00C9245F /* StadiumAlerts.swift */,
 				9A5F839224C73F0B009597D3 /* VisitedBadge.swift */,
+				9A5C1D562EFE000100C10D01 /* ShieldAndAxes.swift */,
 				9A5F839C24C83AAB009597D3 /* StadBadge.swift */,
 				9A5F839624C74003009597D3 /* VisitedBadgeBackground.swift */,
 				9A5F839424C73F2D009597D3 /* ShapeParameters.swift */,
@@ -1443,6 +1446,7 @@
 				9A5C1D292EFE000100C10D01 /* VisitReader.swift in Sources */,
 				9A5C1D2D2EFE000100C10D01 /* VisitTicket.swift in Sources */,
 				9A5F839324C73F0B009597D3 /* VisitedBadge.swift in Sources */,
+				9A5C1D572EFE000100C10D01 /* ShieldAndAxes.swift in Sources */,
 				9AA4846024C1BB7F00C9245F /* StadiumAlerts.swift in Sources */,
 				9A8476F324C708FC00EB824F /* ProfileEditor.swift in Sources */,
 				9A5F839924C74078009597D3 /* VisitedBadgeSymbol.swift in Sources */,

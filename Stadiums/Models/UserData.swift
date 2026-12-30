@@ -24,6 +24,8 @@ final class UserData {
     private(set) var favouriteIDs: Set<Int>
     private(set) var wantToVisitIDs: Set<Int>
     private(set) var favouriteClub: Club
+    /// Whether the club was chosen, instead of being the one shown to everyone at first.
+    private(set) var hasChosenClub: Bool
     /// When each stadium was last marked or unmarked, so the iPhone and watch can agree on the latest choice.
     @ObservationIgnored private(set) var changed: [Int: Date]
     @ObservationIgnored private(set) var wantToVisitChanged: [Int: Date]
@@ -60,6 +62,7 @@ final class UserData {
         wantToVisitChanged = Self.loadDates(forKey: Self.wantToVisitChangedKey, from: storage.defaults)
         detailedIDs = Set(storage.defaults.array(forKey: Self.detailedKey) as? [Int] ?? [])
         favouriteClub = clubStorage.load(from: stadiums)
+        hasChosenClub = clubStorage.hasChoice
         profile = Profile(
             fanname: storage.defaults.string(forKey: Self.nameKey) ?? Profile.default.fanname,
             // Off until the user turns it on.
@@ -76,19 +79,19 @@ final class UserData {
         favouriteClub = clubStorage.load(from: new)
     }
 
-    /// Only saves a change, so a club this version doesn't know isn't replaced by the default.
+    /// Choosing the club that's shown at first counts too. Otherwise it only saves a change, so a club this version doesn't
+    /// know isn't replaced by the default.
     func setFavouriteClub(_ club: Club) {
-        guard club != favouriteClub else { return }
+        guard club != favouriteClub || !hasChosenClub else { return }
         clubStorage.save(club)
         favouriteClub = club
+        hasChosenClub = true
     }
 
     /// The home town, or the favourite club's ground. Nil if neither has been chosen, as the club shown then is only a default.
     var home: HomeTown? {
         profile.homeTown ?? (hasChosenClub ? clubHome(favouriteClub) : nil)
     }
-
-    var hasChosenClub: Bool { clubStorage.hasChoice }
 
     /// Nil if the club has left the data.
     func clubHome(_ club: Club) -> HomeTown? {

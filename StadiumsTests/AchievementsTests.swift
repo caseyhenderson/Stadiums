@@ -45,7 +45,7 @@ final class AchievementsTests: XCTestCase {
         // Earned badges are saved under these, so none may change or go.
         XCTAssertEqual(ids, [
             "grounds-1", "grounds-10", "grounds-20", "grounds-30", "grounds-40", "grounds-50", "grounds-60", "grounds-70", "grounds-80",
-            "grounds-90", "grounds-all",
+            "grounds-90", "grounds-all", "mighty-rovers",
             "league-international", "league-premier", "league-championship", "league-one", "league-two",
             "miles-100", "miles-500", "miles-1000", "miles-2500", "miles-5000", "miles-10000", "miles-25000",
             "goals-25", "goals-100", "goals-250", "seasons-5", "seasons-10", "return-5",
@@ -102,7 +102,7 @@ final class AchievementsTests: XCTestCase {
 
     func testHomeIsTheChosenClubsGroundUntilItsChanged() throws {
         let (userData, _) = try makeApp()
-        XCTAssertNil(userData.home, "Arsenal is only shown because nothing has been chosen")
+        XCTAssertNil(userData.home, "Doncaster Rovers are only shown because nothing has been chosen")
         userData.setFavouriteClub(Club(id: "everton", name: "Everton"))
         let everton = try XCTUnwrap(stadiums.first { $0.clubID == "everton" })
         XCTAssertEqual(userData.home?.coordinates, everton.coordinates)
@@ -112,6 +112,16 @@ final class AchievementsTests: XCTestCase {
         XCTAssertEqual(UserData(stadiums: stadiums, storage: FavouritesStorage(defaults: defaults)).home, leeds, "It's saved")
         userData.profile.homeTown = nil
         XCTAssertEqual(UserData(stadiums: stadiums, storage: FavouritesStorage(defaults: defaults)).home?.coordinates, everton.coordinates)
+    }
+
+    func testAnyoneWhoVisitsDoncasterEarnsTheMightyRovers() throws {
+        let keepmoat = try ground("Keepmoat Stadium")
+        let visits = [Visit(stadiumID: keepmoat.id, date: try date("2024-03-02")), Visit(stadiumID: keepmoat.id, date: try date("2023-08-05"))]
+        XCTAssertEqual(try badge("mighty-rovers", in: Journey(visits: visits, stadiums: stadiums, home: nil)).reached, try date("2023-08-05"))
+        XCTAssertNotNil(try badge("mighty-rovers", in: Journey(visits: visits, stadiums: [], home: nil)).reached, "Even if its ground leaves the data")
+        let elsewhere = try badge("mighty-rovers", in: Journey(visits: [Visit(stadiumID: stadiums[0].id)], stadiums: stadiums, home: nil))
+        XCTAssertNil(elsewhere.reached)
+        XCTAssertEqual(elsewhere.progress, 0)
     }
 
     func testEarlierVisitsAreQuietAndNewOnesAreCelebratedOnce() async throws {

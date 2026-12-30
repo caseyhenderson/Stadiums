@@ -79,7 +79,7 @@ class AccessibilityTests: StadiumsUITestCase {
     }
 
     func testProfileAndBadges() throws {
-        open(favourites: [1002, 1076, 1003])
+        open(favourites: [1001, 1002, 1076, 1003])
         app.buttons["Profile"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
         try check("Profile")
@@ -91,6 +91,9 @@ class AccessibilityTests: StadiumsUITestCase {
         try check("All badges")
         tap(app.buttons["The Journey Begins, 1 ground"].firstMatch)
         try check("Badge")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons["The Mighty Rovers, A visit to Doncaster Rovers"].firstMatch, within: 40)
+        try check("The Mighty Rovers")
     }
 
     // MARK: - Helpers

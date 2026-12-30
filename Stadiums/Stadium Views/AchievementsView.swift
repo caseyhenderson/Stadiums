@@ -75,7 +75,7 @@ private struct BadgeCell: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            BadgePictureView(group: badge.group, isEarned: earned != nil).frame(width: 88, height: 88)
+            BadgePictureView(badge: badge, isEarned: earned != nil).frame(width: 88, height: 88)
             Text(badge.name).font(.subheadline.bold())
             Text(badge.goal).font(.caption)
             if let earned {
@@ -111,12 +111,21 @@ private extension Achievement.Group {
     }
 }
 
-/// The app's badge, with a symbol for its group.
+/// The app's badge, with a symbol for its group. The Mighty Rovers has a drawing of its own.
 struct BadgePictureView: View {
-    let group: Achievement.Group
+    let badge: Achievement
     var isEarned = true
 
     var body: some View {
+        Group {
+            if badge.id == Achievement.mightyRovers { ShieldAndAxes() } else { standard }
+        }
+        .grayscale(isEarned ? 0 : 1)
+        .opacity(isEarned ? 1 : 0.45)
+        .accessibilityHidden(true)
+    }
+
+    private var standard: some View {
         GeometryReader { space in
             let side = min(space.size.width, space.size.height)
             VisitedBadge()
@@ -124,7 +133,7 @@ struct BadgePictureView: View {
                 .scaleEffect(side / 300)
                 .frame(width: side, height: side)
                 .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: group.symbol)
+                    Image(systemName: badge.group.symbol)
                         .font(.system(size: side * 0.17))
                         .foregroundStyle(.white)
                         .frame(width: side * 0.34, height: side * 0.34)
@@ -134,9 +143,6 @@ struct BadgePictureView: View {
                         .accessibilityHidden(true)
                 }
         }
-        .grayscale(isEarned ? 0 : 1)
-        .opacity(isEarned ? 1 : 0.45)
-        .accessibilityHidden(true)
     }
 }
 
@@ -151,7 +157,7 @@ struct AchievementDetail: View {
             if let achievements, let badge = achievements.all.first(where: { $0.id == id }) {
                 let earned = achievements.earned[id]
                 VStack(spacing: 16) {
-                    BadgePictureView(group: badge.group, isEarned: earned != nil).frame(width: 200, height: 200)
+                    BadgePictureView(badge: badge, isEarned: earned != nil).frame(width: 200, height: 200)
                     Text(badge.name).font(.title.bold())
                     Text(badge.goal).font(.title3)
                     if let earned {
@@ -208,7 +214,7 @@ private struct BadgeCard: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            BadgePictureView(group: badge.group).frame(width: 170, height: 170)
+            BadgePictureView(badge: badge).frame(width: 170, height: 170)
             Text(badge.name).font(.system(size: 32, weight: .bold)).lineLimit(2).minimumScaleFactor(0.6)
             Text(badge.goal).font(.title3)
             Text(earned, format: .dateTime.day().month(.wide).year()).font(.subheadline)
@@ -244,7 +250,7 @@ struct BadgeBanner: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 12) {
-                BadgePictureView(group: badges[0].group).frame(width: 44, height: 44)
+                BadgePictureView(badge: badges[0]).frame(width: 44, height: 44)
                 VStack(alignment: .leading) {
                     Text(badges.count == 1 ? "New badge" : "Well done").font(.caption)
                     Text(title).font(.headline)

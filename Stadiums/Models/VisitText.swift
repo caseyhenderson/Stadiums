@@ -15,7 +15,7 @@ struct VisitTextMatcher {
     /// The team that usually plays at this ground.
     var homeTeam: String
     /// Who "we" are, if they're playing.
-    var favouriteTeam: String
+    var favouriteTeam: String?
     var today = Date.now
     var calendar = Calendar.current
 

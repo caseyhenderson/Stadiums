@@ -1072,8 +1072,9 @@ class FavouriteClubTests: XCTestCase {
         }
     }
 
-    func testDefaultsToArsenalAndSavesTheID() throws {
-        XCTAssertEqual(storage.load(from: stadiumData).name, "Arsenal")
+    func testDefaultsToDoncasterRoversAndSavesTheID() throws {
+        XCTAssertEqual(storage.load(from: stadiumData).name, "Doncaster Rovers")
+        XCTAssertTrue(Club.all(in: stadiumData).contains(.default), "The name and ID match the data")
         storage.save(try XCTUnwrap(Club.all(in: stadiumData).first { $0.name == "Everton" }))
         XCTAssertEqual(defaults.string(forKey: "favouriteClubID"), "everton")
         XCTAssertEqual(storage.load(from: stadiumData).name, "Everton")
@@ -1087,7 +1088,7 @@ class FavouriteClubTests: XCTestCase {
             defaults.removePersistentDomain(forName: suite)
             defaults.set(name, forKey: "clubFav")
             let club = storage.load(from: stadiumData)
-            if name != "Arsenal" { XCTAssertNotEqual(club, .default, name) }
+            if name != "Doncaster Rovers" { XCTAssertNotEqual(club, .default, name) }
             converted.insert(club.id)
         }
         XCTAssertEqual(converted.count, 91, "No two clubs should become the same one")
@@ -1130,6 +1131,19 @@ class FavouriteClubTests: XCTestCase {
         let everton = try XCTUnwrap(Club.all(in: stadiumData).first { $0.id == "everton" })
         relaunch().setFavouriteClub(everton)
         XCTAssertEqual(relaunch().favouriteClub, everton)
+    }
+
+    /// Its fans must be able to choose the club that everyone sees at first.
+    func testTheClubShownAtFirstCanBeChosen() throws {
+        func relaunch() -> UserData { UserData(storage: FavouritesStorage(defaults: defaults)) }
+        XCTAssertFalse(relaunch().hasChosenClub)
+        XCTAssertNil(relaunch().home)
+        let userData = relaunch()
+        userData.setFavouriteClub(.default)
+        XCTAssertTrue(userData.hasChosenClub)
+        XCTAssertEqual(userData.home?.name, "Keepmoat Stadium")
+        XCTAssertTrue(relaunch().hasChosenClub, "It's saved")
+        XCTAssertEqual(relaunch().favouriteClub, .default)
     }
 
     private let savedNames = [

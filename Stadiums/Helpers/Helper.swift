@@ -82,7 +82,8 @@ struct Club: Hashable, Identifiable {
     let id: String
     let name: String
 
-    static let `default` = Club(id: "arsenal", name: "Arsenal")
+    /// Shown until someone chooses. It isn't treated as their club: see `UserData.hasChosenClub`.
+    static let `default` = Club(id: "doncaster-rovers", name: "Doncaster Rovers")
 
     /// The clubs in the stadium data, in alphabetical order.
     static func all(in stadiums: [Stadium]) -> [Club] {

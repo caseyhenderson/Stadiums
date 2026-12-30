@@ -10,6 +10,8 @@ struct Achievement: Identifiable, Equatable {
         case matches = "Matches"
     }
 
+    static let mightyRovers = "mighty-rovers"
+
     /// Never change one, as earned badges are saved under it.
     var id: String
     var name: String
@@ -88,6 +90,10 @@ struct Journey: Equatable {
             (80, "By Far The Greatest Team"), (90, "Everywhere We Go!"),
         ])
         achievements += collection("grounds-all", "Champion!", "Every ground in the app", .grounds, of: stadiums)
+        // A nod to the app's own club, for anyone who visits.
+        let rovers = Self.roversGrounds.compactMap { firstVisits[$0] }.min()
+        achievements.append(Achievement(id: Achievement.mightyRovers, name: "The Mighty Rovers", goal: "A visit to Doncaster Rovers",
+                                        group: .grounds, target: 1, progress: rovers == nil ? 0 : 1, reached: rovers))
         for league in Stadium.Category.allCases {
             let (id, name) = league.badge
             achievements += collection(id, name, "Every \(league.rawValue) ground", .leagues, of: stadiums.filter { $0.category == league })
@@ -106,6 +112,9 @@ struct Journey: Equatable {
             id: "return-5", name: "Second Home", goal: "5 visits to one ground", group: .matches, target: 5,
             progress: returns.map(\.count).max() ?? 0, reached: returns.compactMap { Self.date(reaching: 5, in: $0) }.min()))
     }
+
+    /// Any one of them earns the badge. Keepmoat Stadium.
+    private static let roversGrounds: Set = [1001]
 
     private static func total(_ steps: [Step]) -> Int {
         Int(steps.reduce(0) { $0 + $1.amount })

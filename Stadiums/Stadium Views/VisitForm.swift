@@ -183,7 +183,7 @@ struct VisitForm: View {
     }
 
     private var matcher: VisitTextMatcher {
-        VisitTextMatcher(clubs: clubs, homeTeam: groundTeam, favouriteTeam: userData.favouriteClub.name)
+        VisitTextMatcher(clubs: clubs, homeTeam: groundTeam, favouriteTeam: userData.hasChosenClub ? userData.favouriteClub.name : nil)
     }
 
     /// Filling in again starts from what the person entered, not from the last attempt.

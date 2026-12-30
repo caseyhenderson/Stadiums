@@ -13,7 +13,8 @@ struct ProfileHost: View {
     @Environment(UserData.self) private var userData
     @State private var isEditing = false
     @State private var draftProfile = Profile.default
-    @State private var draftClub = Club.default
+    /// Nil until someone has chosen one.
+    @State private var draftClub: Club?
 
     var body: some View {
         Group {
@@ -51,12 +52,12 @@ struct ProfileHost: View {
 
     private func edit() {
         draftProfile = userData.profile
-        draftClub = userData.favouriteClub
+        draftClub = userData.hasChosenClub ? userData.favouriteClub : nil
         isEditing = true
     }
 
     private func save() {
-        userData.setFavouriteClub(draftClub)
+        if let draftClub { userData.setFavouriteClub(draftClub) }
         userData.profile = draftProfile
         isEditing = false
     }
