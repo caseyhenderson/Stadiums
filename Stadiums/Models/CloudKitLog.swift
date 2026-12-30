@@ -434,6 +434,24 @@ extension LogItem {
             values["companions"] = visit.companions
             values["note"] = visit.note
             values["isQuick"] = visit.isQuick ? 1 : 0
+            values["kickOff"] = visit.extras.kickOff
+            values["attendance"] = visit.extras.attendance
+            values["rating"] = visit.extras.rating
+            values["ratedBy"] = visit.extras.ratedBy
+            values["atmosphere"] = visit.extras.atmosphere
+            values["journey"] = visit.extras.journey
+            values["food"] = visit.extras.food
+            values["facilities"] = visit.extras.facilities
+            values["competition"] = visit.extras.competition
+            values["division"] = visit.extras.division
+            values["seat"] = visit.extras.seat
+            values["weather"] = visit.extras.weather
+            values["weatherSource"] = visit.extras.weatherSource
+            values["transport"] = visit.extras.transport
+            values["playerOfTheMatch"] = visit.extras.playerOfTheMatch
+            values["events"] = visit.extras.events.json
+            values["votes"] = visit.extras.votes.json
+            values["tripID"] = visit.extras.tripID?.uuidString
             values["created"] = visit.created.timeIntervalSinceReferenceDate
             values["changed"] = visit.changed.timeIntervalSinceReferenceDate
             values["isDeleted"] = visit.isDeleted ? 1 : 0
@@ -461,7 +479,7 @@ extension LogItem {
                 homeClubID: values["homeClubID"] as? String, awayClubID: values["awayClubID"] as? String,
                 homeScore: values["homeScore"] as? Int, awayScore: values["awayScore"] as? Int,
                 companions: values["companions"] as? String ?? "", note: values["note"] as? String ?? "",
-                isQuick: values["isQuick"] as? Int == 1, created: created, changed: changed,
+                isQuick: values["isQuick"] as? Int == 1, extras: VisitExtras(values), created: created, changed: changed,
                 isDeleted: values["isDeleted"] as? Int == 1))
         case .photo(let id):
             guard let visitID = (values["visitID"] as? String).flatMap(UUID.init(uuidString:)), let created = date("created") else { return nil }
@@ -474,6 +492,19 @@ extension LogItem {
         case nil:
             return nil
         }
+    }
+}
+
+private extension VisitExtras {
+    init(_ values: any CKRecordKeyValueSetting) {
+        func text(_ key: String) -> String { values[key] as? String ?? "" }
+        func number(_ key: String) -> Int? { values[key] as? Int }
+        self.init(kickOff: number("kickOff"), competition: text("competition"), division: text("division"), seat: text("seat"),
+                  weather: text("weather"), weatherSource: text("weatherSource"), attendance: number("attendance"),
+                  transport: text("transport"), events: .init(json: values["events"] as? Data),
+                  playerOfTheMatch: text("playerOfTheMatch"), rating: number("rating"), ratedBy: number("ratedBy"),
+                  votes: .init(json: values["votes"] as? Data), atmosphere: number("atmosphere"), journey: number("journey"),
+                  food: number("food"), facilities: number("facilities"), tripID: UUID(uuidString: text("tripID")))
     }
 }
 

@@ -574,7 +574,7 @@ class CloudKitLogTests: XCTestCase {
     func testRecordsKeepEverythingExactly() throws {
         var visit = VisitCopy(id: UUID(), stadiumID: 1083, date: Date(timeIntervalSinceReferenceDate: 700_000_000.123_456_7),
                               homeTeam: "Liverpool", awayTeam: "Everton", homeClubID: "liverpool", awayClubID: "everton",
-                              homeScore: 2, awayScore: 0, companions: "Dad", note: "Freezing ❄️", created: .now, changed: .now + 0.000_123)
+                              homeScore: 2, awayScore: 0, companions: "Dad", note: "Freezing ❄️", extras: .full, created: .now, changed: .now + 0.000_123)
         let photo = PhotoCopy(id: UUID(), visitID: visit.id, created: .now, data: Data("photo".utf8))
         let list = WantToVisitList(stadiumIDs: [1, 2], changed: [1: .now, 3: .now + 0.000_123])
         for item in [LogItem.visit(visit), .photo(photo), .wantToVisit(list), .visit(VisitCopy(id: UUID(), stadiumID: 1, created: .now, changed: .now))] {
@@ -590,6 +590,19 @@ class CloudKitLogTests: XCTestCase {
         try LogItem.visit(visit).fill(record)
         XCTAssertEqual(LogItem(record: record), .visit(visit))
         XCTAssertNil(record.encryptedValues["date"])
+        XCTAssertNil(record.encryptedValues["votes"])
+        XCTAssertNil(record.encryptedValues["tripID"])
+    }
+
+    /// Once the layout is live its fields are permanent, so a wrong name would be too.
+    func testVisitsUseExactlyTheFieldsInTheLayout() throws {
+        let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "CloudKit/schema.ckdb")
+        let layout = try String(contentsOf: file, encoding: .utf8)
+        let fields = try XCTUnwrap(layout.components(separatedBy: "RECORD TYPE Visit (").last?.components(separatedBy: ");").first)
+        let names = fields.matches(of: #/(\w+) ENCRYPTED/#).map { String($0.1) }
+        let visit = VisitCopy(id: UUID(), stadiumID: 1083, date: .now, homeTeam: "Liverpool", awayTeam: "Everton", homeClubID: "liverpool",
+                              awayClubID: "everton", homeScore: 2, awayScore: 0, extras: .full, created: .now, changed: .now)
+        XCTAssertEqual(try record(.visit(visit)).encryptedValues.allKeys().sorted(), names.sorted())
     }
 
     func testOnlyThePhotoFileIsLeftToCloudKitToEncrypt() throws {
@@ -718,5 +731,114 @@ class CloudKitLogTests: XCTestCase {
         cloudLog = CloudKitLog(sync: device.sync, defaults: defaults)
         cloudLog.turnOff()
         XCTAssertEqual(CloudKitLog(sync: device.sync, defaults: defaults).isOn, false)
+    }
+}
+
+private extension VisitExtras {
+    /// Everything filled in, with a code and an event from a later version of the app.
+    static let full = VisitExtras(
+        kickOff: 15 * 60, competition: Competition.league.rawValue, division: "Premier League", seat: "106, 12, 84", weather: "hail",
+        weatherSource: "apple", attendance: 60_123, transport: Transport.train.rawValue,
+        events: [MatchEvent(kind: MatchEvent.Kind.goal.rawValue, player: "Salah", minute: 90, addedTime: 2, isHome: true), MatchEvent(kind: "drone")],
+        playerOfTheMatch: "Alisson", rating: 4, ratedBy: 3, votes: [Vote(name: "Sam", rating: 5), Vote(name: "Priya", rating: 4)],
+        atmosphere: 5, journey: 2, food: 3, facilities: 4, tripID: UUID())
+}
+
+/// The details that nobody has to fill in.
+@MainActor
+final class VisitExtrasTests: XCTestCase {
+    private var file: URL!
+    private var suite: String!
+    private var userData: UserData!
+
+    override func setUp() async throws {
+        file = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).store")
+        suite = UUID().uuidString
+        userData = UserData(storage: FavouritesStorage(defaults: try XCTUnwrap(UserDefaults(suiteName: suite))))
+    }
+
+    override func tearDown() async throws {
+        UserDefaults().removePersistentDomain(forName: suite)
+        for end in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: file.path() + end) }
+    }
+
+    private func openLog() throws -> VisitLog {
+        try VisitLog(userData: userData, configuration: ModelConfiguration(url: file, cloudKitDatabase: .none))
+    }
+
+    func testTheyAreSavedAndSurviveAnEdit() throws {
+        let anfield = try XCTUnwrap(userData.stadiums.first { $0.id == 1083 })
+        var details = VisitDetails(newVisitTo: anfield)
+        details.awayTeam = "Everton"
+        details.extras = .full
+        details.extras.seat = " 106, 12, 84 "
+        try openLog().add(details, to: anfield)
+
+        let log = try openLog()
+        let visit = try XCTUnwrap(log.visits.first)
+        XCTAssertEqual(visit.extras, .full, "Saved without the spaces")
+        var edit = VisitDetails(visit, at: anfield)
+        edit.note = "Freezing"
+        try log.update(visit, with: edit, at: anfield)
+        XCTAssertEqual(log.visits.first?.extras, .full)
+        XCTAssertEqual(VisitCopy(id: visit.id, stadiumID: 1083, extras: .full, created: .now, changed: .now).deleted.extras, VisitExtras())
+    }
+
+    func testALogFromBeforeTheyExistedStillOpens() throws {
+        let id = UUID(), day = Date(timeIntervalSinceReferenceDate: 700_000_000)
+        do {
+            let container = try ModelContainer(for: Before.Visit.self, configurations: ModelConfiguration(url: file, cloudKitDatabase: .none))
+            let visit = Before.Visit()
+            (visit.id, visit.stadiumID, visit.date, visit.homeTeam, visit.homeScore, visit.note) = (id, 1083, day, "Liverpool", 2, "Freezing")
+            container.mainContext.insert(visit)
+            let photo = Before.VisitPhoto()
+            photo.data = Data("photo".utf8)
+            container.mainContext.insert(photo)
+            photo.visit = visit
+            try container.mainContext.save()
+        }
+        let log = try openLog()
+        let visit = try XCTUnwrap(log.visits.first { $0.id == id })
+        XCTAssertEqual(visit.stadiumID, 1083)
+        XCTAssertEqual(visit.date, day)
+        XCTAssertEqual(visit.homeTeam, "Liverpool")
+        XCTAssertEqual(visit.homeScore, 2)
+        XCTAssertEqual(visit.note, "Freezing")
+        XCTAssertEqual(visit.sortedPhotos.first?.data, Data("photo".utf8))
+        XCTAssertEqual(visit.extras, VisitExtras())
+    }
+
+    /// The saved log as it was before the details were added.
+    enum Before {
+        @Model
+        final class Visit {
+            var id = UUID()
+            var stadiumID = 0
+            var date: Date?
+            var homeTeam = ""
+            var awayTeam = ""
+            var homeClubID: String?
+            var awayClubID: String?
+            var homeScore: Int?
+            var awayScore: Int?
+            var companions = ""
+            var note = ""
+            var isQuick = false
+            var created = Date.now
+            var changed = Date.now
+            @Relationship(deleteRule: .cascade, inverse: \VisitPhoto.visit) var photos: [VisitPhoto]?
+
+            init() {}
+        }
+
+        @Model
+        final class VisitPhoto {
+            var id = UUID()
+            var created = Date.now
+            @Attribute(.externalStorage) var data: Data?
+            var visit: Visit?
+
+            init() {}
+        }
     }
 }

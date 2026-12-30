@@ -383,7 +383,7 @@ func changesLeft(_ records: [JSON], _ stadiums: [Ground]) throws -> Int {
 func checkLock(of environment: String) async throws {
     let database = try Database(environment)
     // The private ones come first, as nobody can add those here, not even with the Admin role.
-    for type in ["Visit", "VisitPhoto", "WantToVisit"] {
+    for type in ["Visit", "VisitPhoto", "WantToVisit", "Trip"] {
         do {
             try await database.save([record("lock-test", type: type, fields: [:])])
         } catch let problem as Problem where problem.description.contains("ACCESS_DENIED") {

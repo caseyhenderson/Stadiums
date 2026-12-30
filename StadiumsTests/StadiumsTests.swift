@@ -680,7 +680,7 @@ class VisitLogTests: XCTestCase {
         let visit = try XCTUnwrap(entities.first { $0.name == "Visit" })
         let photo = try XCTUnwrap(entities.first { $0.name == "VisitPhoto" })
         for relationship in Array(visit.relationships) + Array(photo.relationships) { XCTAssertTrue(relationship.isOptional) }
-        XCTAssertEqual(visit.attributes.count, 14)
+        XCTAssertEqual(visit.attributes.count, 32)
         for attribute in Array(visit.attributes) + Array(photo.attributes) {
             XCTAssertTrue(attribute.isOptional || attribute.defaultValue != nil, "\(attribute.name) needs a default")
             XCTAssertFalse(attribute.isUnique, "\(attribute.name) can't be unique")

@@ -14,6 +14,7 @@ struct VisitCopy: Codable, Equatable, Sendable {
     var companions = ""
     var note = ""
     var isQuick = false
+    var extras = VisitExtras()
     var created: Date
     /// When it was last edited. Each edit must be later than the one before, even if the clock has gone back.
     var changed: Date
@@ -45,6 +46,81 @@ struct VisitCopy: Codable, Equatable, Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         return (try? encoder.encode(self)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
+}
+
+/// The details of a visit that nobody has to fill in.
+///
+/// Choices are saved as codes, such as "faCup". One this version doesn't know came from a later version, so it's kept.
+/// Once iCloud's layout is live, none of these can be renamed or change meaning.
+struct VisitExtras: Codable, Equatable, Sendable {
+    /// Minutes after midnight, at the ground.
+    var kickOff: Int?
+    /// A `Competition`.
+    var competition = ""
+    /// The league the match was in, as a `Stadium.Category`. Clubs move, so today's league may be wrong.
+    var division = ""
+    var seat = ""
+    /// A `Weather`.
+    var weather = ""
+    /// "apple" if it came from Apple Weather, which must then be credited.
+    var weatherSource = ""
+    var attendance: Int?
+    /// A `Transport`.
+    var transport = ""
+    var events: [MatchEvent] = []
+    var playerOfTheMatch = ""
+    /// Ratings go from 1, "Sunday league", to 5, "Top flight".
+    var rating: Int?
+    /// How many people agreed the rating. Empty if it's only the user's own.
+    var ratedBy: Int?
+    var votes: [Vote] = []
+    var atmosphere: Int?
+    var journey: Int?
+    var food: Int?
+    var facilities: Int?
+    /// The trip this visit was filled in from.
+    var tripID: UUID?
+}
+
+enum Competition: String, CaseIterable {
+    case league, faCup, leagueCup, eflTrophy, playOff, friendly, other
+}
+
+enum Weather: String, CaseIterable {
+    case sun, cloud, rain, wind, snow, fog, freezing, hot
+}
+
+/// A goal or a card. It never changes the score.
+struct MatchEvent: Codable, Equatable, Sendable {
+    enum Kind: String, CaseIterable { case goal, penalty, ownGoal, yellowCard, redCard }
+
+    /// A `Kind`, or one from a later version of the app.
+    var kind: String
+    var player: String?
+    var minute: Int?
+    /// The 2 in "90+2".
+    var addedTime: Int?
+    var isHome: Bool?
+}
+
+/// What one person thought of the day. Never shown in a widget or a shared picture.
+struct Vote: Codable, Equatable, Sendable {
+    var name: String
+    var rating: Int
+}
+
+extension Array where Element: Codable {
+    /// Empty if there's nothing to read.
+    init(json: Data?) {
+        self = json.flatMap { try? JSONDecoder().decode(Self.self, from: $0) } ?? []
+    }
+
+    /// Nil when empty. The keys are sorted, so the same list always gives the same data.
+    var json: Data? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return isEmpty ? nil : try? encoder.encode(self)
     }
 }
 

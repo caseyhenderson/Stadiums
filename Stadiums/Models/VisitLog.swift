@@ -22,6 +22,26 @@ final class Visit {
     var note = ""
     /// Marked with one tap and never edited, so there's nothing to lose by unmarking it.
     var isQuick = false
+    // `VisitExtras` explains these. The app reads and changes them through `extras`.
+    private var kickOff: Int?
+    private var competition = ""
+    private var division = ""
+    private var seat = ""
+    private var weather = ""
+    private var weatherSource = ""
+    private var attendance: Int?
+    private var transport = ""
+    /// Lists are saved as JSON, the same as in iCloud.
+    private var events: Data?
+    private var playerOfTheMatch = ""
+    private var rating: Int?
+    private var ratedBy: Int?
+    private var votes: Data?
+    private var atmosphere: Int?
+    private var journey: Int?
+    private var food: Int?
+    private var facilities: Int?
+    private var tripID: UUID?
     var created = Date.now
     var changed = Date.now
     /// Deleting a visit deletes its photos.
@@ -44,7 +64,7 @@ final class Visit {
     var copy: VisitCopy {
         VisitCopy(id: id, stadiumID: stadiumID, date: date, homeTeam: homeTeam, awayTeam: awayTeam, homeClubID: homeClubID,
                   awayClubID: awayClubID, homeScore: homeScore, awayScore: awayScore, companions: companions, note: note,
-                  isQuick: isQuick, created: created, changed: changed)
+                  isQuick: isQuick, extras: extras, created: created, changed: changed)
     }
 
     /// Takes on another device's version, except for its photos, which are sent separately.
@@ -60,8 +80,38 @@ final class Visit {
         companions = copy.companions
         note = copy.note
         isQuick = copy.isQuick
+        extras = copy.extras
         created = copy.created
         changed = copy.changed
+    }
+
+    var extras: VisitExtras {
+        get {
+            VisitExtras(kickOff: kickOff, competition: competition, division: division, seat: seat, weather: weather,
+                        weatherSource: weatherSource, attendance: attendance, transport: transport, events: .init(json: events),
+                        playerOfTheMatch: playerOfTheMatch, rating: rating, ratedBy: ratedBy, votes: .init(json: votes),
+                        atmosphere: atmosphere, journey: journey, food: food, facilities: facilities, tripID: tripID)
+        }
+        set {
+            kickOff = newValue.kickOff
+            competition = newValue.competition
+            division = newValue.division
+            seat = newValue.seat
+            weather = newValue.weather
+            weatherSource = newValue.weatherSource
+            attendance = newValue.attendance
+            transport = newValue.transport
+            events = newValue.events.json
+            playerOfTheMatch = newValue.playerOfTheMatch
+            rating = newValue.rating
+            ratedBy = newValue.ratedBy
+            votes = newValue.votes.json
+            atmosphere = newValue.atmosphere
+            journey = newValue.journey
+            food = newValue.food
+            facilities = newValue.facilities
+            tripID = newValue.tripID
+        }
     }
 }
 
@@ -74,6 +124,7 @@ struct VisitDetails: Equatable {
     var awayScore: Int?
     var companions = ""
     var note = ""
+    var extras = VisitExtras()
     var photos: [DraftPhoto] = []
 
     init(newVisitTo stadium: Stadium, on date: Date? = .now) {
@@ -89,6 +140,7 @@ struct VisitDetails: Equatable {
         awayScore = visit.awayScore
         companions = visit.companions
         note = visit.note
+        extras = visit.extras
         photos = visit.sortedPhotos.compactMap { photo in photo.data.map { DraftPhoto(id: photo.id, data: $0) } }
     }
 
@@ -302,6 +354,10 @@ final class VisitLog {
         visit.awayScore = details.awayScore
         visit.companions = trimmed(details.companions)
         visit.note = trimmed(details.note)
+        var extras = details.extras
+        extras.seat = trimmed(extras.seat)
+        extras.playerOfTheMatch = trimmed(extras.playerOfTheMatch)
+        visit.extras = extras
         setPhotos(details.photos, of: visit, before: photosBefore)
     }
 
