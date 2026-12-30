@@ -11,14 +11,7 @@ import XCTest
 import CoreLocation
 
 @MainActor
-class StadiumsUITests: XCTestCase {
-    private let app = XCUIApplication()
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-        XCUIDevice.shared.orientation = .portrait
-    }
-
+class StadiumsUITests: StadiumsUITestCase {
     func testProfileShowsLeagueProgressForSavedFavourites() {
         launch(favourites: [1083, 1076, 1002])
         app.buttons["Profile"].firstMatch.tap()
@@ -642,45 +635,6 @@ class StadiumsUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// Scrolls to it first if it's off the screen.
-    private func tap(_ element: XCUIElement) {
-        reveal(element)
-        element.tap()
-    }
-
-    /// Forms only create the rows near the screen, so this looks further down, then back up.
-    private func reveal(_ element: XCUIElement) {
-        _ = element.waitForExistence(timeout: 3)
-        for _ in 0..<8 where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
-        for _ in 0..<12 where !(element.exists && element.isHittable) { scroll(from: 0.45, to: 0.75) }
-        XCTAssertTrue(element.exists && element.isHittable, "Couldn't find \(element)")
-    }
-
-    /// Starts near the middle, clear of the tab bar, the keyboard and a stadium's map, which all take swipes themselves.
-    private func scroll(from start: CGFloat, to end: CGFloat) {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
-            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
-    }
-
-    /// Typing in a test counts as a physical keyboard, so an iPad hides its own, then slides it back up to two seconds later.
-    /// A tap during that slide is lost.
-    private func waitForKeyboardToSettle() {
-        let keyboard = app.keyboards.firstMatch
-        guard keyboard.waitForExistence(timeout: 5) else { return }
-        var last = CGRect.zero
-        for _ in 0..<20 where keyboard.exists && keyboard.frame != last {
-            last = keyboard.frame
-            Thread.sleep(forTimeInterval: 0.5)
-        }
-    }
-
-    private func type(_ text: String, into field: String) {
-        let field = app.textFields[field]
-        reveal(field)
-        field.tap()
-        field.typeText(text)
-    }
-
     private func travel(to place: CLLocationCoordinate2D) {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: place.latitude, longitude: place.longitude))
     }
@@ -707,31 +661,5 @@ class StadiumsUITests: XCTestCase {
         // The label is part of the switch, so tap the control at its right-hand end.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         app.buttons["Done"].firstMatch.tap()
-    }
-
-    /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
-    /// `photos` chooses the made-up library. `reader` is "pretend", or "none" as on a device without Apple Intelligence.
-    private func launch(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none", reader: String = "none",
-                        asksAboutICloud: Bool = false, isOnMac: Bool = false) {
-        func list(_ ids: [Int]) -> String {
-            "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
-        }
-        app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
-                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
-                               "-pretendPhotos", photos,
-                               "-awayDayMiles", "50",
-                               // Already checked today, so the tests never use the real database.
-                               "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
-        // Not now, so the question only appears in its own test.
-        if !asksAboutICloud { app.launchArguments += ["-syncsVisitsWithICloud", "NO"] }
-        if isOnMac { app.launchArguments += ["-pretendMac", "YES"] }
-        app.launch()
-    }
-
-    private func openFullList() {
-        let link = app.staticTexts["See All"]
-        for _ in 0..<12 where !(link.exists && link.isHittable) { app.swipeUp() }
-        link.tap()
-        XCTAssertTrue(app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5))
     }
 }

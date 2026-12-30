@@ -1,0 +1,91 @@
+import XCTest
+
+/// Opens the app with made-up data, and finds things on its screens. The UI tests build on this.
+@MainActor
+class StadiumsUITestCase: XCTestCase {
+    let app = XCUIApplication()
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Scrolls to it first if it's off the screen.
+    func tap(_ element: XCUIElement) {
+        reveal(element)
+        element.tap()
+    }
+
+    /// Forms only create the rows near the screen, so this looks further down, then back up.
+    func reveal(_ element: XCUIElement) {
+        _ = element.waitForExistence(timeout: 3)
+        for _ in 0..<8 where !(element.exists && element.isHittable) { scroll(from: 0.6, to: 0.3) }
+        for _ in 0..<12 where !(element.exists && element.isHittable) { scroll(from: 0.45, to: 0.75) }
+        XCTAssertTrue(element.exists && element.isHittable, "Couldn't find \(element)")
+    }
+
+    /// Starts near the middle, clear of the tab bar, the keyboard and a stadium's map, which all take swipes themselves.
+    func scroll(from start: CGFloat, to end: CGFloat) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+    }
+
+    /// Typing in a test counts as a physical keyboard, so an iPad hides its own, then slides it back up to two seconds later.
+    /// A tap during that slide is lost.
+    func waitForKeyboardToSettle() {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 5) else { return }
+        var last = CGRect.zero
+        for _ in 0..<20 where keyboard.exists && keyboard.frame != last {
+            last = keyboard.frame
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+    }
+
+    func type(_ text: String, into field: String) {
+        let field = app.textFields[field]
+        reveal(field)
+        // With the largest text the label sits above the field, and only the lower half takes a tap.
+        // The new visit form fixes that. Then this can tap the middle again.
+        let place = field.frame.height > 100 ? 0.8 : 0.5
+        let target = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: place))
+        // Clear of the keyboard, and of the bottom of the form, which is a smaller window on an iPad.
+        for _ in 0..<4 where place > 0.5 && target.screenPoint.y > app.frame.height * 0.55 { scroll(from: 0.45, to: 0.25) }
+        target.tap()
+        // An iPad loses a tap while its keyboard slides back up.
+        for _ in 0..<4 where field.value(forKey: "hasKeyboardFocus") as? Bool != true {
+            Thread.sleep(forTimeInterval: 1)
+            target.tap()
+        }
+        field.typeText(text)
+    }
+
+    /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
+    /// `photos` chooses the made-up library. `reader` is "pretend", or "none" as on a device without Apple Intelligence.
+    func launch(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none", reader: String = "none",
+                        asksAboutICloud: Bool = false, isOnMac: Bool = false, extraArguments: [String] = []) {
+        func list(_ ids: [Int]) -> String {
+            "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
+        }
+        app.launchArguments = ["-favouriteStadiumIDs", list(favourites), "-wantToVisitStadiumIDs", list(wantToVisit),
+                               "-notificationsEnabled", "NO", "-usesTemporaryVisitLog", "YES", "-visitReader", reader, "-usesAppleIntelligence", "YES",
+                               "-pretendPhotos", photos,
+                               "-awayDayMiles", "50",
+                               // Already checked today, so the tests never use the real database.
+                               "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
+        // Not now, so the question only appears in its own test.
+        if !asksAboutICloud { app.launchArguments += ["-syncsVisitsWithICloud", "NO"] }
+        if isOnMac { app.launchArguments += ["-pretendMac", "YES"] }
+        app.launchArguments += extraArguments
+        app.launch()
+    }
+
+    func openFullList() {
+        let link = app.staticTexts["See All"]
+        for _ in 0..<12 where !(link.exists && link.isHittable) { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        // With the largest text, it's further down than the list has loaded.
+        _ = app.staticTexts["Anfield (Liverpool F.C.)"].waitForExistence(timeout: 5)
+    }
+}

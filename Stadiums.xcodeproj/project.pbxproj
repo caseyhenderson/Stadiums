@@ -313,6 +313,7 @@
 		9AF5C0DE2F00001D00A1B2C3 /* WidgetUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D3A2EFE000100C10D01 /* WidgetUpdater.swift */; };
 		9AF5C0DE2F00001E00A1B2C3 /* WatchStadiumsWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9AF5C0DE2F00001F00A1B2C3 /* OnThisDayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */; };
+		9A5C1D512EFE000100C10D01 /* StadiumsUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -594,6 +595,7 @@
 		9AF5C0DE2F00000700A1B2C3 /* StadiumsWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StadiumsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AF5C0DE2F00000800A1B2C3 /* WatchStadiumsWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WatchStadiumsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AF5C0DE2F00000900A1B2C3 /* OnThisDayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnThisDayWidget.swift; sourceTree = "<group>"; };
+		9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumsUITestCase.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -744,6 +746,7 @@
 			isa = PBXGroup;
 			children = (
 				9A35C50C2435EB7300580C20 /* StadiumsUITests.swift */,
+				9A5C1D502EFE000100C10D01 /* StadiumsUITestCase.swift */,
 				9A35C50E2435EB7300580C20 /* Info.plist */,
 			);
 			path = StadiumsUITests;
@@ -1510,6 +1513,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9A35C50D2435EB7300580C20 /* StadiumsUITests.swift in Sources */,
+				9A5C1D512EFE000100C10D01 /* StadiumsUITestCase.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
