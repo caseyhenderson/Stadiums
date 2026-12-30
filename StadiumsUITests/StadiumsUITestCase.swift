@@ -53,6 +53,16 @@ class StadiumsUITestCase: XCTestCase {
         }
     }
 
+    /// A closing keyboard moves the button at the bottom of the screen, and a tap would miss it.
+    func tapOnceStill(_ element: XCUIElement) {
+        var last = CGRect.zero
+        for _ in 0..<20 where element.frame != last {
+            last = element.frame
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        element.tap()
+    }
+
     func type(_ text: String, into field: String) {
         let field = app.textFields[field]
         reveal(field)
@@ -82,7 +92,7 @@ class StadiumsUITestCase: XCTestCase {
     /// Launch arguments override `UserDefaults` for one run, so nothing saved on the device changes.
     /// `photos` chooses the made-up library. `reader` is "pretend", or "none" as on a device without Apple Intelligence.
     func launch(favourites: [Int], wantToVisit: [Int] = [], photos: String = "none", reader: String = "none",
-                        asksAboutICloud: Bool = false, isOnMac: Bool = false, extraArguments: [String] = []) {
+                        asksAboutICloud: Bool = false, isOnMac: Bool = false, isNew: Bool = false, extraArguments: [String] = []) {
         func list(_ ids: [Int]) -> String {
             "<array>" + ids.map { "<integer>\($0)</integer>" }.joined() + "</array>"
         }
@@ -95,6 +105,8 @@ class StadiumsUITestCase: XCTestCase {
                                "-stadiumsLastChecked", "<date>\(Date.now.formatted(.iso8601))</date>"]
         // Not now, so the question only appears in its own test.
         if !asksAboutICloud { app.launchArguments += ["-syncsVisitsWithICloud", "NO"] }
+        // The welcome appears only in its own tests. For those, any club chosen by an earlier test is forgotten.
+        app.launchArguments += isNew ? ["-hasSeenWelcome", "NO", "-favouriteClubID", "", "-clubFav", ""] : ["-hasSeenWelcome", "YES"]
         if isOnMac { app.launchArguments += ["-pretendMac", "YES"] }
         app.launchArguments += extraArguments
         app.launch()

@@ -498,6 +498,61 @@ class StadiumsUITests: StadiumsUITestCase {
         XCTAssertTrue(app.staticTexts["Your visits are only on this device."].waitForExistence(timeout: 5))
     }
 
+    /// Two of these are always in view when searching, whatever the size of the device.
+    private func tick(_ names: [String]) {
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        for name in names {
+            search.tap()
+            search.typeText(name)
+            waitForKeyboardToSettle()
+            XCTAssertTrue(ground(name).waitForExistence(timeout: 5))
+            ground(name).tap()
+            XCTAssertTrue(ground(name).isSelected)
+            search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: name.count))
+        }
+    }
+
+    func testTheWelcomeFillsTheStand() {
+        launch(favourites: [], isNew: true)
+        XCTAssertTrue(app.navigationBars["Welcome to Stadiums"].waitForExistence(timeout: 10))
+        let next = app.buttons["I don't have a club"]
+        XCTAssertTrue(next.exists)
+        next.tap()
+        XCTAssertTrue(app.buttons["None yet"].waitForExistence(timeout: 5))
+        tick(["Anfield", "Old Trafford"])
+        let add = app.buttons["Add 2 grounds"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        tapOnceStill(add)
+        XCTAssertTrue(app.staticTexts["This is your stand"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.images["Your stand: 2 of 93 seats filled, 0 on your list"].waitForExistence(timeout: 5))
+        app.buttons["Start exploring"].tap()
+        XCTAssertTrue(app.staticTexts["2, of 93 grounds"].waitForExistence(timeout: 5))
+    }
+
+    func testTheWelcomeCanBeSkipped() {
+        launch(favourites: [], isNew: true)
+        XCTAssertTrue(app.navigationBars["Welcome to Stadiums"].waitForExistence(timeout: 10))
+        app.buttons["Skip"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Welcome to Stadiums"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["0, of 93 grounds"].exists)
+    }
+
+    func testAddingPastVisitsAllAtOnce() {
+        launch(favourites: [1002])
+        app.buttons["Journal"].firstMatch.tap()
+        openSettings()
+        tap(app.buttons["Add past visits"].firstMatch)
+        XCTAssertTrue(app.buttons["Choose some grounds"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Choose some grounds"].isEnabled)
+        XCTAssertFalse(ground("Wembley").isEnabled, "Already visited")
+        tick(["Anfield"])
+        tapOnceStill(app.buttons["Add 1 ground"])
+        XCTAssertTrue(app.buttons["Add 1 ground"].waitForNonExistence(timeout: 5))
+        app.buttons["Journal"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Anfield'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testSettingsAreSavedAsTheyChange() {
         launch(favourites: [1083])
         openSettings()

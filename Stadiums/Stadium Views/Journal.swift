@@ -8,6 +8,7 @@ struct Journal: View {
     /// The key of the chosen team. Empty shows them all.
     @State private var team = ""
     @State private var isFindingPastVisits = false
+    @State private var isAddingPastVisits = false
 
     var body: some View {
         NavigationStack {
@@ -17,8 +18,10 @@ struct Journal: View {
                         ContentUnavailableView {
                             Label("No visits yet", systemImage: "book")
                         } description: {
-                            Text("Open a ground and log a visit to start your journal, or look for past visits in your photos.").foregroundStyle(Color.quiet)
+                            Text("Open a ground and log a visit, tick off the grounds you've been to, or look for past visits in your photos.").foregroundStyle(Color.quiet)
                         } actions: {
+                            Button("Add past visits") { isAddingPastVisits = true }
+                                .buttonStyle(MainButtonStyle())
                             Button("Find past visits") { isFindingPastVisits = true }
                                 .buttonStyle(.bordered)
                                 .controlSize(.large)
@@ -37,6 +40,9 @@ struct Journal: View {
             .opensStadiumsAndVisits()
             .sheet(isPresented: $isFindingPastVisits) {
                 if let visitLog { PastVisitsView(visitLog: visitLog) }
+            }
+            .sheet(isPresented: $isAddingPastVisits) {
+                if let visitLog { BeenBeforeView(visitLog: visitLog) }
             }
             .navigationDestination(for: RecapLink.self) { _ in SeasonRecapView() }
         }

@@ -16,6 +16,7 @@ struct CategoryHome: View {
     @Environment(\.dynamicTypeSize) private var textSize
     /// The screens open now.
     @State private var path = NavigationPath()
+    @State private var isAddingPastVisits = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -45,6 +46,9 @@ struct CategoryHome: View {
                 }
             }
             .opensStadiumsAndVisits()
+            .sheet(isPresented: $isAddingPastVisits) {
+                if let visitLog { BeenBeforeView(visitLog: visitLog) }
+            }
         }
         // `initial` covers an alert that opened the app, as it's tapped before this appears.
         .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
@@ -96,6 +100,13 @@ struct CategoryHome: View {
                 }
                 .buttonStyle(.plain)
             }
+        } else if let visitLog, visitLog.visits.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Been somewhere already?").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                Text("Tick off the grounds you know. Dates and scores can wait.")
+                Button("Add past visits") { isAddingPastVisits = true }.buttonStyle(MainButtonStyle())
+            }
+            .card()
         }
     }
 

@@ -16,7 +16,9 @@ struct MainTabs: View {
     @Environment(UserData.self) private var userData
     @Environment(Achievements.self) private var achievements: Achievements?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(VisitLog.self) private var visitLog: VisitLog?
     @State private var tab = Tab.stadiums
+    @State private var isWelcoming = false
     @State private var profilePath = NavigationPath()
 
     var body: some View {
@@ -41,6 +43,11 @@ struct MainTabs: View {
             if !userData.profile.celebrates { achievements?.finishCelebrating() }
         }
         .animation(.default, value: achievements?.toCelebrate)
+        .sheet(isPresented: $isWelcoming) { WelcomeView(visitLog: visitLog).roomierText(userData.profile.hasRoomierText) }
+        // Not when an alert opened the app, as that person has somewhere to go.
+        .onAppear {
+            if alertTaps?.stadiumID == nil, WelcomeView.isNeeded(for: userData, visits: visitLog?.visits.count ?? 0) { isWelcoming = true }
+        }
         // `CategoryHome` opens the stadium.
         .onChange(of: alertTaps?.stadiumID, initial: true) { _, id in
             if id != nil { tab = .stadiums }

@@ -194,6 +194,14 @@ final class VisitLog {
         userData.setVisited(true, stadiumID: stadiumID)
     }
 
+    /// Marks several stadiums as visited at once. Any already visited are left alone.
+    func markVisited(stadiumIDs: Set<Int>) throws {
+        let new = stadiumIDs.subtracting(userData.favouriteIDs).sorted()
+        for id in new { context.insert(Visit(stadiumID: id, isQuick: true)) }
+        try save()
+        for id in new { userData.setVisited(true, stadiumID: id) }
+    }
+
     /// Adds a visit to fill in later. Returns nil if there's already one for that day.
     func addQuickVisit(stadiumID: Int, on date: Date) throws -> Visit? {
         let isLogged = visits(to: stadiumID).contains { visit in

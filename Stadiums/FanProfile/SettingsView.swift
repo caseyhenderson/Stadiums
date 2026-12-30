@@ -11,6 +11,8 @@ enum SettingsLink: Hashable {
 struct SettingsView: View {
     @Environment(UserData.self) private var userData
     @Environment(StadiumAlerts.self) private var stadiumAlerts
+    @Environment(VisitLog.self) private var visitLog: VisitLog?
+    @State private var isAddingPastVisits = false
 
     var body: some View {
         // Lets the switches below change `userData` directly. `@Bindable` replaces `@ObservedObject` for this.
@@ -31,6 +33,12 @@ struct SettingsView: View {
             }
             reading($userData.profile)
             CloudSyncSection()
+            if let visitLog {
+                Section(titled: "Past visits") {
+                    Button("Add past visits") { isAddingPastVisits = true }
+                        .sheet(isPresented: $isAddingPastVisits) { BeenBeforeView(visitLog: visitLog) }
+                }
+            }
             Section {
                 NavigationLink(value: SettingsLink.about) { Text("About Stadiums") }
                 NavigationLink(value: SettingsLink.privacy) { Text("Privacy") }

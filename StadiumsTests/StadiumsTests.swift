@@ -1173,6 +1173,17 @@ class FavouriteClubTests: XCTestCase {
         XCTAssertTrue(link.hasPrefix("https://maps.apple.com/?ll=\(ground.coordinates.latitude),\(ground.coordinates.longitude)&q=St%20Andrew"), link)
     }
 
+    func testTheWelcomeIsOnlyForSomeoneNew() throws {
+        let data = UserData(storage: FavouritesStorage(defaults: defaults))
+        XCTAssertTrue(WelcomeView.isNeeded(for: data, visits: 0, defaults: defaults))
+        XCTAssertFalse(WelcomeView.isNeeded(for: data, visits: 1, defaults: defaults))
+        data.setFavouriteClub(.default)
+        XCTAssertFalse(WelcomeView.isNeeded(for: data, visits: 0, defaults: defaults), "They've used it before")
+        defaults.removePersistentDomain(forName: suite)
+        defaults.set(true, forKey: WelcomeView.seenKey)
+        XCTAssertFalse(WelcomeView.isNeeded(for: UserData(storage: FavouritesStorage(defaults: defaults)), visits: 0, defaults: defaults), "It never comes back")
+    }
+
     func testDistancesInEitherUnit() {
         XCTAssertEqual(DistanceUnit.miles.text(miles: 50), "50 miles")
         XCTAssertTrue(DistanceUnit.kilometres.text(miles: 50).hasPrefix("80 kilomet"))

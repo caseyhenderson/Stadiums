@@ -81,8 +81,33 @@ class AccessibilityTests: StadiumsUITestCase {
         app.buttons["Journal"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Find past visits"].firstMatch.waitForExistence(timeout: 5))
         try check("Empty journal")
+        tap(app.buttons["Add past visits"].firstMatch)
+        XCTAssertTrue(app.buttons["Choose some grounds"].waitForExistence(timeout: 5))
+        try check("Where have you been?", above: app.buttons["Choose some grounds"])
+        reveal(app.buttons["Look through my photos"].firstMatch)
+        try check("Where have you been?, further down", above: app.buttons["Choose some grounds"])
+        app.buttons["Cancel"].firstMatch.tap()
         tap(app.buttons["Find past visits"].firstMatch)
         try check("Past visits")
+    }
+
+    func testWelcome() throws {
+        launch(favourites: [], isNew: true, extraArguments: extraArguments)
+        let next = app.buttons["I don't have a club"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        try check("Welcome, club", above: next)
+        next.tap()
+        let none = app.buttons["None yet"]
+        XCTAssertTrue(none.waitForExistence(timeout: 5))
+        // With the largest text it starts behind the bar at the bottom, which would take the tap.
+        for _ in 0..<8 where !ground("Wembley").exists || ground("Wembley").frame.midY > none.frame.minY - 16 { scroll(from: 0.6, to: 0.3) }
+        ground("Wembley").tap()
+        try check("Welcome, grounds", above: app.buttons["Add 1 ground"])
+        app.buttons["Add 1 ground"].tap()
+        XCTAssertTrue(app.buttons["Start exploring"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1, of 93 grounds"].exists)
+        try check("Welcome, stand", above: app.buttons["Start exploring"])
+        app.buttons["Start exploring"].tap()
     }
 
     func testMapAndPlanner() throws {
@@ -143,7 +168,8 @@ class AccessibilityTests: StadiumsUITestCase {
         launch(favourites: favourites, wantToVisit: wantToVisit, photos: photos, extraArguments: extraArguments)
     }
 
-    private func check(_ screen: String) throws {
+    /// - Parameter button: The main button at the bottom, if the screen has one. Words sliding under its bar are meant to fade.
+    private func check(_ screen: String, above button: XCUIElement? = nil) throws {
         // Lets the screen finish sliding in, or its words are measured while they're still faint.
         Thread.sleep(forTimeInterval: 1)
         let tabBar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
@@ -159,6 +185,8 @@ class AccessibilityTests: StadiumsUITestCase {
             issues.append(issue)
             return true
         }
+        // The bar has 16 points of space above its button.
+        let bottomBar = button.map { $0.frame.minY - 16 } ?? .infinity
         for issue in issues {
             // Without an element there's nothing to look at. These are mostly words in photos and on the map, which Apple's
             // check reads from the picture. `ContrastTests` checks the app's own colours exactly.
@@ -173,6 +201,7 @@ class AccessibilityTests: StadiumsUITestCase {
             // Words sliding under a bar are meant to fade.
             if issue.auditType == .contrast {
                 let place = element.frame
+                if place.maxY > bottomBar && element.label != button?.label { continue }
                 if place.intersects(tabBar) || topBars.contains(where: { $0.frame.intersects(place) && !$0.contents.contains(place) }) { continue }
             }
             let problem = Problem(screen: screen, kind: issue.compactDescription, name: element.label, element: element.elementType)
@@ -294,7 +323,10 @@ private struct Exception {
 private extension AccessibilityTests {
     /// Home's headings and leagues, which change from a row to a column when the text needs it. Apple's check calls them cut off
     /// while it makes the text larger. This never applies in `LargestTextAccessibilityTests`, which checks them for real.
-    static let swapped = ["Home", "Home, further down", "Home with a visit"].map { screen in
+    /// The button for photos moves off the screen instead.
+    static let swapped = ["Where have you been?", "Where have you been?, further down"].map { screen in
+        Exception(screen: screen, kind: "Text clipped", names: ["Look through my photos"], reason: "It fits at every size.")
+    } + ["Home", "Home, further down", "Home with a visit"].map { screen in
         Exception(screen: screen, kind: "Text clipped",
                   names: ["Want to visit", "By league", "International", "Premier League", "EFL Championship", "EFL League One", "EFL League Two"],
                   reason: "They fit at every size.")

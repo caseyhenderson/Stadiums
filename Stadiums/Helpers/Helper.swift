@@ -127,7 +127,7 @@ struct FavouriteClubStorage {
     var hasChoice: Bool { savedID() != nil }
 
     private func savedID() -> String? {
-        if let id = defaults.string(forKey: Self.key) { return id }
+        if let id = defaults.string(forKey: Self.key), !id.isEmpty { return id }
         guard let oldName = defaults.string(forKey: Self.oldKey), let id = Self.oldNames[oldName] else { return nil }
         defaults.set(id, forKey: Self.key)
         return id

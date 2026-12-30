@@ -70,6 +70,9 @@ struct SettingRow: View {
 /// Every club, with a search. Choosing one saves it straight away.
 struct ClubPicker: View {
     @Environment(UserData.self) private var userData
+    var title = "My club"
+    /// Shown above the clubs, until someone searches.
+    var introduction: String?
     @State private var searchText = ""
 
     /// Includes the saved club even if it has left the data.
@@ -81,24 +84,29 @@ struct ClubPicker: View {
     }
 
     var body: some View {
-        List(clubs) { club in
-            let isChosen = userData.hasChosenClub && club == userData.favouriteClub
-            Button { userData.setFavouriteClub(club) } label: {
-                HStack {
-                    Text(club.name).foregroundStyle(Color.primary)
-                    Spacer()
-                    if isChosen { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
-                }
-                .contentShape(Rectangle())
-            }
-            .accessibilityAddTraits(isChosen ? .isSelected : [])
+        List {
+            if let introduction, searchText.isEmpty { Section { Text(introduction) } }
+            Section { ForEach(clubs, content: row) }
         }
         .overlay {
             if clubs.isEmpty { ContentUnavailableView.search(text: searchText) }
         }
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Club")
-        .navigationTitle("My club")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ club: Club) -> some View {
+        let isChosen = userData.hasChosenClub && club == userData.favouriteClub
+        return Button { userData.setFavouriteClub(club) } label: {
+            HStack {
+                Text(club.name).foregroundStyle(Color.primary)
+                Spacer()
+                if isChosen { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }
 

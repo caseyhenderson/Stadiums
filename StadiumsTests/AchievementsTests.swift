@@ -139,6 +139,18 @@ final class AchievementsTests: XCTestCase {
         XCTAssertTrue(Achievements(userData: userData, log: log, defaults: defaults).toCelebrate.isEmpty, "Not again at the next launch")
     }
 
+    func testAddingManyGroundsAtOnceKeepsEarlierVisits() async throws {
+        let (userData, log) = try makeApp()
+        log.markVisited(stadiumID: stadiums[0].id)
+        let achievements = Achievements(userData: userData, log: log, defaults: defaults)
+        try log.markVisited(stadiumIDs: Set(stadiums[0..<12].map(\.id)))
+        try await settle()
+        XCTAssertEqual(log.visits.count, 12, "The first ground isn't added twice")
+        XCTAssertEqual(userData.favouriteIDs.count, 12)
+        XCTAssertTrue(log.visits.allSatisfy { $0.date == nil })
+        XCTAssertTrue(achievements.toCelebrate.contains { $0.id == "grounds-10" }, "One message covers them all")
+    }
+
     func testRemovingAMistakeRemovesItsBadge() async throws {
         let (userData, log) = try makeApp()
         let achievements = Achievements(userData: userData, log: log, defaults: defaults)
