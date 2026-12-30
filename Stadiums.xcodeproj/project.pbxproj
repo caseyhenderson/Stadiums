@@ -178,6 +178,7 @@
 		9A5C1D082EFE000100C10D01 /* VisitSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D072EFE000100C10D01 /* VisitSync.swift */; };
 		9A5C1D092EFE000100C10D01 /* VisitSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D072EFE000100C10D01 /* VisitSync.swift */; };
 		9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */; };
+		9A5C1D712EFE000100C10D01 /* MatchResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D702EFE000100C10D01 /* MatchResults.swift */; };
 		9A5C1D212EFE000100C10D01 /* CheckIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D202EFE000100C10D01 /* CheckIn.swift */; };
 		9A5C1D232EFE000100C10D01 /* LogVisitIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */; };
 		9A5C1D392EFE000100C10D01 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */; };
@@ -192,6 +193,7 @@
 		9A5C1D412EFE000100C10D01 /* AwayDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D402EFE000100C10D01 /* AwayDayView.swift */; };
 		9A5C1D4D2EFE000100C10D01 /* AchievementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D4C2EFE000100C10D01 /* AchievementsView.swift */; };
 		9A5C1D432EFE000100C10D01 /* AwayDayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */; };
+		9A5C1D732EFE000100C10D01 /* MatchResultsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D722EFE000100C10D01 /* MatchResultsTests.swift */; };
 		9A5C1D4F2EFE000100C10D01 /* AchievementsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D4E2EFE000100C10D01 /* AchievementsTests.swift */; };
 		9A5C1D452EFE000100C10D01 /* SeasonRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D442EFE000100C10D01 /* SeasonRecap.swift */; };
 		9A5C1D472EFE000100C10D01 /* SeasonRecapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D462EFE000100C10D01 /* SeasonRecapView.swift */; };
@@ -331,6 +333,7 @@
 		9A5C1D6B2EFE000100C10D01 /* BeenBefore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D6A2EFE000100C10D01 /* BeenBefore.swift */; };
 		9A5C1D6D2EFE000100C10D01 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5C1D6C2EFE000100C10D01 /* WelcomeView.swift */; };
 		9A5C1D6F2EFE000100C10D01 /* LargePhotos in Resources */ = {isa = PBXBuildFile; fileRef = 9A5C1D6E2EFE000100C10D01 /* LargePhotos */; };
+		9A5C1D752EFE000100C10D01 /* results.csv.zlib in Resources */ = {isa = PBXBuildFile; fileRef = 9A5C1D742EFE000100C10D01 /* results.csv.zlib */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -493,6 +496,7 @@
 		9A5C1D042EFE000100C10D01 /* CloudKitStadiums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitStadiums.swift; sourceTree = "<group>"; };
 		9A5C1D072EFE000100C10D01 /* VisitSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitSync.swift; sourceTree = "<group>"; };
 		9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
+		9A5C1D702EFE000100C10D01 /* MatchResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchResults.swift; sourceTree = "<group>"; };
 		9A5C1D202EFE000100C10D01 /* CheckIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckIn.swift; sourceTree = "<group>"; };
 		9A5C1D222EFE000100C10D01 /* LogVisitIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogVisitIntent.swift; sourceTree = "<group>"; };
 		9A5C1D382EFE000100C10D01 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
@@ -507,6 +511,7 @@
 		9A5C1D402EFE000100C10D01 /* AwayDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayDayView.swift; sourceTree = "<group>"; };
 		9A5C1D4C2EFE000100C10D01 /* AchievementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsView.swift; sourceTree = "<group>"; };
 		9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwayDayTests.swift; sourceTree = "<group>"; };
+		9A5C1D722EFE000100C10D01 /* MatchResultsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchResultsTests.swift; sourceTree = "<group>"; };
 		9A5C1D4E2EFE000100C10D01 /* AchievementsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsTests.swift; sourceTree = "<group>"; };
 		9A5C1D442EFE000100C10D01 /* SeasonRecap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonRecap.swift; sourceTree = "<group>"; };
 		9A5C1D462EFE000100C10D01 /* SeasonRecapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonRecapView.swift; sourceTree = "<group>"; };
@@ -626,6 +631,7 @@
 		9A5C1D6A2EFE000100C10D01 /* BeenBefore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeenBefore.swift; sourceTree = "<group>"; };
 		9A5C1D6C2EFE000100C10D01 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		9A5C1D6E2EFE000100C10D01 /* LargePhotos */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LargePhotos; sourceTree = "<group>"; };
+		9A5C1D742EFE000100C10D01 /* results.csv.zlib */ = {isa = PBXFileReference; lastKnownFileType = file; path = results.csv.zlib; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -769,6 +775,7 @@
 				9A5C1D3C2EFE000100C10D01 /* WidgetTests.swift */,
 				9A5C1D322EFE000100C10D01 /* PastVisitTests.swift */,
 				9A5C1D422EFE000100C10D01 /* AwayDayTests.swift */,
+				9A5C1D722EFE000100C10D01 /* MatchResultsTests.swift */,
 				9A5C1D4E2EFE000100C10D01 /* AchievementsTests.swift */,
 				9A5C1D482EFE000100C10D01 /* SeasonRecapTests.swift */,
 				9A5C1D542EFE000100C10D01 /* ContrastTests.swift */,
@@ -797,6 +804,7 @@
 				9A5C1D042EFE000100C10D01 /* CloudKitStadiums.swift */,
 				9A5C1D072EFE000100C10D01 /* VisitSync.swift */,
 				9A5C1D0A2EFE000100C10D01 /* VisitLog.swift */,
+				9A5C1D702EFE000100C10D01 /* MatchResults.swift */,
 				9A5C1D162EFE000100C10D01 /* LogMerge.swift */,
 				9A5C1D1A2EFE000100C10D01 /* LogSync.swift */,
 				9A5C1D1C2EFE000100C10D01 /* CloudKitLog.swift */,
@@ -903,6 +911,7 @@
 				9A2A755A2493D63700EA286E /* wba.jpg */,
 				9A2A75812497B47E00EA286E /* amex.jpg */,
 				9A5C1D6E2EFE000100C10D01 /* LargePhotos */,
+				9A5C1D742EFE000100C10D01 /* results.csv.zlib */,
 				9A2A758B2497B47E00EA286E /* anfield.jpg */,
 				9A2A758D2497B47E00EA286E /* bramall.jpg */,
 				9A2A757C2497B47D00EA286E /* carrow.jpg */,
@@ -1313,6 +1322,7 @@
 				9AF2C0DE2F00001700A1B2C3 /* thehive.jpg in Resources */,
 				9AF2C0DE2F00001A00A1B2C3 /* yorkcommunity.jpg in Resources */,
 				9A5C1D6F2EFE000100C10D01 /* LargePhotos in Resources */,
+				9A5C1D752EFE000100C10D01 /* results.csv.zlib in Resources */,
 				9A2A759E2497B47F00EA286E /* anfield.jpg in Resources */,
 				9AB2021224742703008A81F1 /* ccs.jpg in Resources */,
 				9AB2020F24742703008A81F1 /* abbey.jpg in Resources */,
@@ -1499,6 +1509,7 @@
 				9A5C1D052EFE000100C10D01 /* CloudKitStadiums.swift in Sources */,
 				9A5C1D082EFE000100C10D01 /* VisitSync.swift in Sources */,
 				9A5C1D0B2EFE000100C10D01 /* VisitLog.swift in Sources */,
+				9A5C1D712EFE000100C10D01 /* MatchResults.swift in Sources */,
 				9A5C1D172EFE000100C10D01 /* LogMerge.swift in Sources */,
 				9A5C1D1B2EFE000100C10D01 /* LogSync.swift in Sources */,
 				9A5C1D1D2EFE000100C10D01 /* CloudKitLog.swift in Sources */,
@@ -1557,6 +1568,7 @@
 				9A5C1D3D2EFE000100C10D01 /* WidgetTests.swift in Sources */,
 				9A5C1D332EFE000100C10D01 /* PastVisitTests.swift in Sources */,
 				9A5C1D432EFE000100C10D01 /* AwayDayTests.swift in Sources */,
+				9A5C1D732EFE000100C10D01 /* MatchResultsTests.swift in Sources */,
 				9A5C1D4F2EFE000100C10D01 /* AchievementsTests.swift in Sources */,
 				9A5C1D492EFE000100C10D01 /* SeasonRecapTests.swift in Sources */,
 				9A5C1D552EFE000100C10D01 /* ContrastTests.swift in Sources */,

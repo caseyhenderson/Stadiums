@@ -33,7 +33,10 @@ struct VisitForm: View {
     @FocusState private var isDescribing: Bool
     @State private var readingResult: String?
     @State private var pickedTicket: PhotosPickerItem?
-    private enum Source { case description, ticket }
+    private enum Source { case description, ticket, results }
+    /// The match at this ground on the chosen day, if the app has it.
+    @State private var match: MatchResult?
+    @State private var hasDeclinedMatch = false
     /// The details before and after they were last filled in from each.
     @State private var fills: [Source: (before: VisitDetails, after: VisitDetails)] = [:]
 
@@ -68,6 +71,7 @@ struct VisitForm: View {
                             .marked(isFilledIn(\.date))
                     }
                 }
+                matchSection
                 Section {
                     TeamField(title: "Home team", name: $details.homeTeam, clubs: clubs).marked(isFilledIn(\.homeTeam))
                     TeamField(title: "Away team", name: $details.awayTeam, clubs: clubs).marked(isFilledIn(\.awayTeam))
@@ -109,8 +113,59 @@ struct VisitForm: View {
                 Text("Check that your device has free space, then try again.")
             }
         }
+        // Runs again whenever the day changes, and stops if the form closes. It replaces `onAppear` with `onChange`.
+        .task(id: day) { await findMatch() }
         // Swiping the sheet away would lose what's been typed.
         .interactiveDismissDisabled(hasChanges || isLoadingPhotos)
+    }
+
+    private var stadiumID: Int {
+        switch subject {
+        case .new(let stadium): stadium.id
+        case .existing(let visit, _, _): visit.stadiumID
+        }
+    }
+
+    /// Always in the ordinary calendar, whichever one the device uses.
+    private var day: String? { details.date.map { PastVisitFinder.day(of: $0, in: Calendar(identifier: .gregorian)) } }
+
+    @ViewBuilder private var matchSection: some View {
+        if let match {
+            if fills[.results] != nil, details.isBetween(match) {
+                // The form has no fields for these yet.
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Filled in from the results").font(.headline)
+                        Text(match.occasion).font(.subheadline).foregroundStyle(Color.quiet)
+                    }
+                    .padding(.vertical, 8)
+                    .accessibilityElement(children: .combine)
+                }
+            } else if !hasDeclinedMatch, details.couldBe(match) {
+                Section {
+                    MatchSuggestion(match: match) { useMatch(match) } decline: { withAnimation { hasDeclinedMatch = true } }
+                }
+            }
+        }
+    }
+
+    private func findMatch() async {
+        let found: MatchResult? = if let day { await MatchResults.shared.match(at: stadiumID, on: day) } else { nil }
+        guard !Task.isCancelled, found != match else { return }
+        // The old day's match no longer applies, so take out what it filled in.
+        if let fill = fills.removeValue(forKey: .results) { details = details.undoing(from: fill.before, to: fill.after) }
+        withAnimation {
+            match = found
+            hasDeclinedMatch = false
+        }
+        if let found, details.couldBe(found) {
+            AccessibilityNotification.Announcement("Was it \(found.homeTeam) against \(found.awayTeam)?").post()
+        }
+    }
+
+    private func useMatch(_ match: MatchResult) {
+        _ = fill(from: .results) { $0.filledIn(from: match) }
+        AccessibilityNotification.Announcement(Self.filledIn).post()
     }
 
     private var descriptionSection: some View {
@@ -230,6 +285,8 @@ struct VisitForm: View {
     }
 
     private func save() {
+        // If the teams were changed after a match was filled in, its kick-off and league no longer apply.
+        if let match, let fill = fills[.results], !details.isBetween(match) { details.extras = fill.before.extras }
         do {
             switch subject {
             case .new(let stadium): try visitLog?.add(details, to: stadium)
@@ -247,6 +304,29 @@ private extension View {
     func marked(_ isMarked: Bool) -> some View {
         accessibilityHint(isMarked ? "Filled in for you" : "")
             .listRowBackground(isMarked ? FilledInBackground() : nil)
+    }
+}
+
+/// Asks before anything is filled in, as there may have been another match that day.
+private struct MatchSuggestion: View {
+    let match: MatchResult
+    let accept: () -> Void
+    let decline: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Was it this one?").font(.headline).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 4) {
+                // Joined by invisible characters, or a score can be split over two lines.
+                Text("\(match.homeTeam) \(match.homeScore)\u{2060}–\u{2060}\(match.awayScore) \(match.awayTeam)").font(.title3.bold())
+                Text(match.occasion).font(.subheadline).foregroundStyle(Color.quiet)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(match.homeTeam) \(match.homeScore)–\(match.awayScore) \(match.awayTeam), \(match.occasion)")
+            Button("Yes, fill it in", action: accept).buttonStyle(MainButtonStyle())
+            Button("No, it was something else", action: decline).buttonStyle(QuietButtonStyle())
+        }
+        .padding(.vertical, 8)
     }
 }
 

@@ -83,6 +83,10 @@ struct CreditsView: View {
             Section {
                 Text("Every photo has a free licence or is in the public domain. Club names belong to the clubs. Maps and places come from Apple.")
             }
+            Section(titled: "Match results") {
+                Text("The results since 2010 come from openfootball, whose volunteers share them with everyone. Some recent and cup matches are missing.")
+                Link("openfootball on GitHub", destination: URL(staticString: "https://github.com/openfootball/england"))
+            }
             Section(titled: "Photos") {
                 ForEach(userData.stadiums.sorted { $0.name < $1.name }) { stadium in
                     VStack(alignment: .leading, spacing: 4) {

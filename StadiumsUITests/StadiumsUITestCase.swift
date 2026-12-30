@@ -112,6 +112,21 @@ class StadiumsUITestCase: XCTestCase {
         app.launch()
     }
 
+    /// Adds a visit from the made-up photos, then opens its form.
+    func openAPastVisitToDeanCourt(isLaunched: Bool = false) {
+        if !isLaunched { launch(favourites: [], photos: "all") }
+        app.buttons["Journal"].firstMatch.tap()
+        tap(app.buttons["Find past visits"].firstMatch)
+        let visit = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 April 2023'")).firstMatch
+        XCTAssertTrue(visit.waitForExistence(timeout: 10))
+        tap(visit)
+        app.buttons["Add visits"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Add visits"].waitForNonExistence(timeout: 5))
+        tap(visit)
+        tap(app.buttons["Edit"].firstMatch)
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+    }
+
     func openSettings() {
         app.buttons["Profile"].firstMatch.tap()
         let gear = app.buttons["Settings"].firstMatch

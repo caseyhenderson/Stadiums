@@ -91,6 +91,17 @@ class AccessibilityTests: StadiumsUITestCase {
         try check("Past visits")
     }
 
+    func testMatchSuggestion() throws {
+        launch(favourites: [], photos: "all", extraArguments: extraArguments)
+        openAPastVisitToDeanCourt(isLaunched: true)
+        reveal(app.buttons["Yes, fill it in"])
+        // The same form as in `testStadiumAndVisit`, so it has the same name here.
+        try check("Log a visit")
+        tap(app.buttons["Yes, fill it in"])
+        XCTAssertTrue(app.staticTexts["Was it this one?"].waitForNonExistence(timeout: 5))
+        try check("Log a visit")
+    }
+
     func testWelcome() throws {
         launch(favourites: [], isNew: true, extraArguments: extraArguments)
         let next = app.buttons["I don't have a club"]

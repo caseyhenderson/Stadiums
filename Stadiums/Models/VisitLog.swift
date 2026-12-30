@@ -156,6 +156,7 @@ struct VisitDetails: Equatable {
         }
         if companions == after.companions { details.companions = before.companions }
         if note == after.note { details.note = before.note }
+        if extras == after.extras { details.extras = before.extras }
         return details
     }
 }

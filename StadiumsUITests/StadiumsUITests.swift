@@ -310,6 +310,30 @@ class StadiumsUITests: StadiumsUITestCase {
         app.buttons["Cancel"].tap()
     }
 
+    /// The made-up photos include the day Bournemouth beat Fulham.
+    func testFillingInTheMatchFromTheResults() {
+        openAPastVisitToDeanCourt()
+        reveal(app.buttons["Yes, fill it in"])
+        XCTAssertTrue(app.descendants(matching: .any)["AFC Bournemouth 2–1 Fulham, 15:00, Premier League"].firstMatch.exists)
+        tap(app.buttons["No, it was something else"])
+        XCTAssertTrue(app.staticTexts["Was it this one?"].waitForNonExistence(timeout: 5))
+        reveal(app.textFields["Away team"])
+        XCTAssertEqual(app.textFields["Away team"].value as? String, "Any team", "Nothing is filled in")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForNonExistence(timeout: 5))
+
+        tap(app.buttons["Edit"].firstMatch)
+        reveal(app.buttons["Yes, fill it in"])
+        app.buttons["Yes, fill it in"].tap()
+        let filledIn = app.descendants(matching: .any)["Filled in from the results, 15:00, Premier League"].firstMatch
+        XCTAssertTrue(filledIn.waitForExistence(timeout: 5))
+        reveal(app.textFields["Away team"])
+        XCTAssertEqual(app.textFields["Away team"].value as? String, "Fulham")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'AFC Bournemouth 2–1 Fulham'")).firstMatch
+            .waitForExistence(timeout: 5))
+    }
+
     /// A long press opens the same menu as a right-click.
     func testHidingAPastVisitWithoutSwiping() {
         findPastVisits(photos: "all", isOnMac: true)
